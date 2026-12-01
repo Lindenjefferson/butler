@@ -2,6 +2,12 @@
 
 O que cada versão entregou e o que muda para quem atualiza. O arquivo vai junto com cada versão instalada: a skill `atualizar` lê o **Ao atualizar** de cada versão pulada, da mais antiga para a mais nova. Termine o pedido em andamento no vault antes de atualizar (a skill `atualizar` confere). As ideias que ainda não viraram versão estão no [roadmap](../../docs/roadmap.md). O que é major, minor e patch está no [`CLAUDE.md`](../../CLAUDE.md).
 
+## 0.12.1 — Novidades agrupada por nota de destino
+
+A `novidades` agrupava por pasta/assunto; agora o subtítulo é a nota de destino em si (`### [[Nota de destino]]`), com os itens dela embaixo — pedido do dono, pra ficar fácil de ver o que falta ler quando o mesmo destino recebe várias notas triadas.
+
+**Ao atualizar:** nada muda em quem já tem `Sistema/Novidades.md` preenchida no formato antigo (por pasta/assunto) — ela só passa a ser escrita no formato novo dali em diante. Reagrupar o que já está lá é opcional, pelo `butler:gerente`.
+
 ## 0.12.0 — skill `novidades`
 
 Dona de `Sistema/Novidades.md` no vault: acumula o que a `triagem` moveu do Inbox para o destino final, agrupado por assunto/pasta, para o dono revisar o conteúdo sem abrir nota por nota. Só sai do item quando o dono avisar que já viu.

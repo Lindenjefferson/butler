@@ -9,14 +9,14 @@ A nota é a de `novidades` em `## Caminhos` de `Sistema/Regras do Butler.md`, de
 
 ## Formato
 
-Seção `## Itens`, com um subtítulo por pasta/assunto de destino (`### <pasta ou nota de destino>`) e, dentro dele, uma linha por nota triada:
+Seção `## Itens`, com um subtítulo por nota de destino (`### [[Nota de destino]]`) e, dentro dele, uma linha por nota triada que foi para ali:
 
 ```
-- [[Nota ou lista de destino]] (nome original, se diferente do destino) — resumo de 1 frase do que entrou (desde AAAA-MM-DD)
+- (nome original, se diferente do destino) — resumo de 1 frase do que entrou (desde AAAA-MM-DD)
 ```
 
-- O link é para onde o conteúdo foi: a nota nova, ou a lista/nota que recebeu a linha ou a seção.
-- O nome original entre parênteses só aparece quando é diferente do título do destino.
+- O subtítulo é o link para onde o conteúdo foi: a nota nova, ou a lista/nota que recebeu a linha ou a seção. Mais de uma nota triada para o mesmo destino vira mais de uma linha, sob o mesmo subtítulo — nunca repita o subtítulo.
+- O nome original entre parênteses só aparece quando é diferente do título do destino; sem ele, a linha vai direto `- resumo de 1 frase (desde AAAA-MM-DD)`, sem o travessão solto.
 - O resumo é a mesma frase curta que a triagem já escreveu ao mover a nota — sem reler nada de novo só para preencher esta nota.
 - Subtítulo sem nenhum item (porque todos saíram) é removido.
 
@@ -26,7 +26,7 @@ Só a skill `butler:triagem` acrescenta, logo depois de mover uma nota (ver o pa
 
 ## Consultar
 
-"O que é novidade?", "o que foi triado recentemente?", "o que mudou essa semana?" é leitura: sem preâmbulo. Leia a nota e responda agrupada por assunto/pasta, com o link e o resumo de cada item. Nota vazia: diga que não há novidades.
+"O que é novidade?", "o que foi triado recentemente?", "o que mudou essa semana?" é leitura: sem preâmbulo. Leia a nota e responda agrupada por nota de destino — o nome da nota, e os itens dela como subtópico — para ficar fácil de ver o que falta ler. Nota vazia: diga que não há novidades.
 
 ## Sair
 
