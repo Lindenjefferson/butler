@@ -2,6 +2,15 @@
 
 O que cada versão entregou e o que muda para quem atualiza. O arquivo vai junto com cada versão instalada: a skill `atualizar` lê o **Ao atualizar** de cada versão pulada, da mais antiga para a mais nova. Termine o pedido em andamento no vault antes de atualizar (a skill `atualizar` confere). As ideias que ainda não viraram versão estão no [roadmap](../../docs/roadmap.md). O que é major, minor e patch está no [`CLAUDE.md`](../../CLAUDE.md).
 
+## 0.12.0 — skill `novidades`
+
+Dona de `Sistema/Novidades.md` no vault: acumula o que a `triagem` moveu do Inbox para o destino final, agrupado por assunto/pasta, para o dono revisar o conteúdo sem abrir nota por nota. Só sai do item quando o dono avisar que já viu.
+
+- **`novidades`:** consulta direta ("o que é novidade?"), sem preâmbulo do gerente; entrada só pela `triagem`, logo depois de mover cada nota.
+- **`triagem`:** novo passo, depois de mover a nota, acrescenta a linha em Novidades com o mesmo resumo de 1 frase já escrito; o arquivo entra no `B ponto` daquela nota.
+
+**Ao atualizar:** vault sem `Sistema/Novidades.md` precisa da nota criada antes da próxima triagem (frontmatter de `Pendências.md`, seção `## Itens` vazia), registrada em `Início.md` e com o caminho em `Sistema/Regras do Butler.md` — pelo `butler:gerente`.
+
 ## 0.11.0 — pesquisa num subagente
 
 A pesquisa sai da conversa do vault (pedido do dono, para não encher o contexto). Design em [`2026-11-17-delegar-design.md`](../../docs/superpowers/specs/2026-11-17-delegar-design.md). PR #14.
