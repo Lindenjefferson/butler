@@ -34,6 +34,12 @@ pela skill. Títulos de seção, comparados sem acento e sem maiúsculas:
 - `## Preferências`: cada item é uma frase, `- <preferência>`, sobre como o Butler conduz e mostra as coisas neste
   vault (o formato de um plano, o que não precisa ser perguntado de novo). O script só repassa, em `preferencias`; a
   skill lê. Uma preferência nunca dispensa uma parada.
+- `## Pessoa padrão`: `- \\`<valor>\\` — <explicação>`, de quem é uma nota nova quando o conteúdo não indica outra
+  pessoa. Vale o primeiro item com trecho em código que não começa com `<` (o molde não preenchido); devolvida em
+  `pessoa_padrao` (`None` sem a seção).
+- `## Fila`: `- tamanho do lote: \\`<N>\\`` (inteiro maior que zero; outro valor conta como não declarado) e um
+  `- pular: \\`<nome do bloco>\\` — <motivo>` por bloco (um nome que começa com `<` é o molde e não vale), o que a
+  `butler:fila` não pergunta de novo. Devolvida em `fila`, `{"tamanho_lote": <N ou None>, "pular": [<blocos>]}`.
 
 O `CLAUDE.md` da raiz e a própria nota de regras são sempre protegidos, estejam ou não na lista.
 """
@@ -61,6 +67,8 @@ class Regras:
         self.nuvem_ignorada = []
         self.sem_supervisao = {}
         self.preferencias = []
+        self.pessoa_padrao = None
+        self.fila = {"tamanho_lote": None, "pular": []}
         secao, em_codigo = None, False
         for linha in texto.splitlines():
             if linha.lstrip().startswith(("```", "~~~")):
@@ -76,6 +84,18 @@ class Regras:
                 continue
             corpo = item.group(1)
             codigos = _CODIGO.findall(corpo)
+            if secao == "pessoa padrao":
+                if self.pessoa_padrao is None and codigos and not codigos[0].strip().startswith("<"):
+                    self.pessoa_padrao = codigos[0].strip()
+                continue
+            if secao == "fila":
+                par = re.match(r"^([^:`]+):\s*`([^`]+)`", corpo)
+                nome, valor = (sem_acento(par.group(1)), par.group(2).strip()) if par else ("", "")
+                if nome == "tamanho do lote" and valor.isdigit() and int(valor) > 0:
+                    self.fila["tamanho_lote"] = int(valor)
+                elif nome == "pular" and not valor.startswith("<"):
+                    self.fila["pular"].append(valor)
+                continue
             if secao in ("caminhos", "listas para fichar", "listas da colheita", "modo sem supervisao"):
                 par = re.match(r"^([^:`]+):\s*`([^`]+)`", corpo)
                 if par:
@@ -135,7 +155,7 @@ class Regras:
                 "liberacoes": sorted(self.liberacoes),
                 "binarios_liberados": self.binarios_liberados, "caminhos": self.caminhos, "colheita": self.colheita,
                 "nuvem_ignorada": self.nuvem_ignorada, "sem_supervisao": self.sem_supervisao,
-                "preferencias": self.preferencias}
+                "preferencias": self.preferencias, "pessoa_padrao": self.pessoa_padrao, "fila": self.fila}
 
 
 def calado(regras, caminho, codigo):

@@ -68,6 +68,19 @@ Onde um item entra direto, no lugar do destino normal de uma nota: o garimpo cla
 - viagem: `<pasta>/<destino>.md` — a nota da viagem com o mesmo destino
 - receita: `<pasta>/<lista de receitas>.md` — um item por receita para testar
 
+## Pessoa padrão
+
+De quem é uma nota nova quando o conteúdo não indica outra pessoa. Tire a seção se o vault não usa o campo de pessoa ou se você prefere ser perguntado.
+
+- `<valor do campo de pessoa>` — <quem é>
+
+## Fila
+
+O que a `butler:fila` não pergunta de novo. Tire a seção se não há fila de links.
+
+- tamanho do lote: `<N>`
+- pular: `<nome do bloco>` — <motivo>
+
 ## Modo sem supervisão
 
 Só para quem roda o Butler sem ninguém para responder o sim de `--forcar` (um serviço de pé). Tire a seção se alguém acompanha os pedidos, que é o caso comum: sem ela, uma trava de outra sessão só sai depois de um sim, como sempre.

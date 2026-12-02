@@ -27,6 +27,8 @@ Diga sempre, antes de mais nada (primeira vez ou rodando de novo, seção 4 incl
    - **Formato rígido:** as notas cujo formato o `CLAUDE.md` (ou a própria nota) dita: inventários, históricos, registros de links, a nota de pendências.
    - **Caminhos:** a pasta do Inbox, a nota índice, a nota de pendências, a de registro de links (se houver) e o título da seção de links do fim das notas, como o `CLAUDE.md` os chama. O caminho da nuvem e as pastas fora da varredura (se houver) vêm da seção 2b, abaixo.
    - **Listas para fichar:** as listas em que o `CLAUDE.md` manda gravar direto um item (filme, lugar de viagem, receita, ou outra classificação que o vault usar), se ele tiver essa regra. Lista que ainda não existe fica declarada assim mesmo: a triagem, ao fichar, propõe criá-la na primeira nota daquele tipo, na triagem. Sem a regra no `CLAUDE.md`, pergunte se o usuário quer isso; com o não, tire as linhas.
+   - **Pessoa padrão:** se o `CLAUDE.md` do vault define o campo de pessoa, pergunte quem é o padrão (uma pessoa só usa o vault: é ela). Sem o campo, tire a seção.
+   - **Fila:** tire a seção; a `butler:fila` propõe as linhas no primeiro lote.
    - **Escritas toleradas do painel:** deixe as três do molde se o usuário usa algum painel externo; senão, a seção fica com "Nenhuma".
    - **Liberações:** as que saíram da seção 1.
    - **Preferências:** a seção nasce vazia; quem a preenche é o "Aprender com o uso" do gerente.
