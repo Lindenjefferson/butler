@@ -78,4 +78,4 @@ Num clone novo, instale o `pre-commit` de segredos e caracteres invisíveis, ven
 - Trabalho numa branch `feat/...` ou `fix/...` a partir da `main`, entregue por PR. Mudança só de documentação fora do que se instala vai numa branch `docs/...`, sem subir a versão.
 - **Major, minor e patch.** Major quando um `estado.json`, uma nota de regras ou um histórico da versão anterior deixam de ser legíveis; minor quando há comportamento novo; patch quando é só correção.
 - Cada release sobe a `version` de `plugin.json` e ganha uma seção no [`UPGRADING.md`](plugins/butler/UPGRADING.md) com os itens entregues, o PR e o parágrafo **Ao atualizar** ("nada muda" quando nada muda).
-- Merge e instalação do plugin atualizado só com pedido explícito do dono.
+- Merge e instalação do plugin atualizado só com pedido explícito do dono; a instalação é pela skill `butler:atualizar`, que aplica o **Ao atualizar**, não por `claude plugin install` à mão.
