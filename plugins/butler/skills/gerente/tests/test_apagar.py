@@ -54,5 +54,20 @@ def test_apagar_recusa_o_que_nao_e_nota_do_pedido():
         amb.fechar()
 
 
+def test_apagar_devolve_quem_apontava_para_a_nota():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Velha.md", nota("Velha"))
+        amb.escrever("Casa/Cita.md", nota("Cita", "Ver [[Velha|a velha]] e [[Geladeira]].", links=("Velha", "Início")))
+        amb.preparar()
+        token = amb.inicio("remove")["token"]
+        resposta = amb.rodar("apagar", "--token", token, "--rotulo", "remove", "--fora-do-inbox", "Casa/Velha.md")
+        assert resposta["apontam"] == [{"arquivo": "Casa/Cita.md", "alvo": "Velha"}]
+        fim = amb.rodar("fim", "--token", token)
+        assert fim["ok"] and fim["links_quebrados_novos"] == [{"arquivo": "Casa/Cita.md", "alvo": "Velha"}]
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())

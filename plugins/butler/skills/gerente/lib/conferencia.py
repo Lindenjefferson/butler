@@ -30,6 +30,10 @@ cala, em `## Exceções aprendidas` nas regras):
 O `CLAUDE.md` da raiz não é nota: passa só pela detecção de dado sensível. O arquivo também diz se a nota é protegida ou de formato rígido, para a skill aplicar a regra dela. A conferência
 ignora o BOM no começo do arquivo.
 
+`links_quebrados` lista todo wikilink sem destino no vault (menos onde a exceção aprendida cala o `link_quebrado`), e
+`quebrados_por` só os que uma mudança deixou: os das notas tocadas e os que apontavam para uma nota que saiu. Servem
+o `apontam` do `apagar`, o `links_quebrados_novos` do `fim` e o aviso das mudanças de fora.
+
 `revisar` aplica a conferência a todas as notas e acrescenta:
 
 - `arvore`: cada pasta, com as notas que ficam direto nela;
@@ -175,6 +179,30 @@ def conferir(vault, relativo, regras, nomes=None, bases=None, fontes_do_vault=No
         else:
             achados.append(_achado("link_quebrado", f"[[{alvo}]] não aponta para nada", alvo=alvo))
     return _filtrar(resultado, regras)
+
+
+def links_quebrados(vault, regras, lista=None):
+    """Todo wikilink do vault que não aponta para nada: [{"arquivo", "alvo"}], um por alvo em cada nota, sem as notas
+    em que uma exceção aprendida cala o `link_quebrado`. O `CLAUDE.md` não é nota."""
+    lista = notas.arquivos(vault) if lista is None else lista
+    nomes, saida = notas.indice(lista), []
+    for caminho in lista:
+        if not caminho.lower().endswith(".md") or caminho == "CLAUDE.md" or calado(regras, caminho, "link_quebrado"):
+            continue
+        try:
+            texto, _ = notas.ler_texto(vault, caminho)
+        except OSError:
+            continue
+        saida += [{"arquivo": caminho, "alvo": alvo}
+                  for alvo in sorted({a for a in notas.wikilinks(texto) if not notas.link_existe(a, nomes)})]
+    return saida
+
+
+def quebrados_por(vault, regras, tocados=(), removidos=()):
+    """Os links quebrados que uma mudança deixou: os das notas `tocados` e os que apontavam para um dos `removidos`."""
+    sumidos = notas.indice(removidos)
+    return [q for q in links_quebrados(vault, regras)
+            if q["arquivo"] in tocados or notas.link_existe(q["alvo"], sumidos)]
 
 
 def _filtrar(resultado, regras):

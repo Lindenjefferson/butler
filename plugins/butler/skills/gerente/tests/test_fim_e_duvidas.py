@@ -258,5 +258,20 @@ def test_fim_recusa_rotulo_com_dado_sensivel():
         amb.fechar()
 
 
+def test_fim_avisa_so_o_link_quebrado_que_o_pedido_deixou():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Antiga.md", nota("Antiga", links=("Nunca existiu",)))  # já estava quebrado: não é do pedido
+        amb.preparar()
+        token = amb.inicio("anota")["token"]
+        amb.escrever("Casa/Nova.md", nota("Nova", links=("Errado", "Início")))
+        amb.rodar("ponto", "--token", token, "--rotulo", "anota: Nova", "Casa/Nova.md")
+        assert amb.rodar("fim", "--token", token)["links_quebrados_novos"] == [{"arquivo": "Casa/Nova.md", "alvo": "Errado"}]
+        token = amb.inicio("outro")["token"]
+        assert amb.rodar("fim", "--token", token)["links_quebrados_novos"] == []
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())

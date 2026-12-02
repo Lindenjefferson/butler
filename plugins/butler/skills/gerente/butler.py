@@ -46,7 +46,8 @@ Subcomandos:
       rótulo do pedido, com aspas do POSIX: tire dela o que o pedido não tocou. Depois grava o resumo no estado.json
       (campos `notas`, `garimpo`, `colhidos`, `perguntas`, estas somadas às `duvidas` anotadas e às de pedidos anteriores ainda sem resposta), limpa os avisos já mostrados e
       solta a trava. `respondidas` no resumo (itens com `pergunta` e/ou `nota`) tira da lista as perguntas de
-      pedidos anteriores que já foram respondidas.
+      pedidos anteriores que já foram respondidas. `links_quebrados_novos`: os links sem destino que os pontos do
+      pedido deixaram (nas notas tocadas, ou apontando para uma que saiu); só avisa, nunca recusa.
   aviso [--sessao ID]
       O aviso do início da sessão: com a trava livre, pega a trava em nome da sessão, grava as mudanças de fora e
       solta; devolve `linha`. Com BUTLER_SO_LEITURA=1 (uma consulta pelo painel, por exemplo), não grava nada.
@@ -73,7 +74,8 @@ Subcomandos:
       Apaga os arquivos e grava a saída deles num ponto: é por aqui que uma nota é apagada, nunca por um `rm`.
       Recusa tudo (saída 2, nada apagado) se algum não for um arquivo do vault, ficar fora do Inbox sem
       `--fora-do-inbox`, ou tiver uma versão que o histórico não guarda (sem ponto, ou fora dele por dado sensível
-      ou binário): o desfazer não o devolveria. A pasta fica, mesmo vazia.
+      ou binário): o desfazer não o devolveria. A pasta fica, mesmo vazia. `apontam` lista os links que ficaram
+      apontando para o que saiu ({"arquivo", "alvo"}).
   conferir ARQUIVO...
       A mesma conferência do `ponto`, sem gravar: para olhar uma nota antes de tocar (ver lib/conferencia.py).
   sensivel ARQUIVO...
@@ -479,7 +481,17 @@ def cmd_fim(args):
     diario.registrar(ctx.pasta_estado, quando=ultimo["fim"], evento="fim", pedido=atual["pedido"],
                      rotulo=atual["rotulo"], pontos=pontos, perguntas_pendentes=len(perguntas))
     return saida(dict({"ok": True, "pedido": atual["pedido"], "pontos": pontos, "sem_ponto": sem_ponto,
+                       "links_quebrados_novos": _quebrados_do_pedido(ctx, atual["pedido"]),
                        "estado_gravado": gravado}, **ponto))
+
+
+def _quebrados_do_pedido(ctx, pedido):
+    """Os links quebrados que os pontos do pedido deixaram (só avisa); sem histórico, nenhum."""
+    if not ctx.git_ok:
+        return []
+    arquivos = {a for c in operacoes.commits_do_pedido(ctx.hist, pedido) for a in ctx.hist.arquivos_do_commit(c["sha"])}
+    existe = {a for a in arquivos if os.path.isfile(notas.absoluto(ctx.vault, a))}
+    return conferencia.quebrados_por(ctx.vault, ctx.regras, tocados=existe, removidos=arquivos - existe)
 
 
 def cmd_diario(args):
@@ -690,6 +702,7 @@ def cmd_apagar(args):
     if ctx.ok:
         sha, _, nao = ctx.hist.gravar(caminhos, "nota", args.rotulo, atual["pedido"], rotulo_pedido=atual["rotulo"])
     return saida({"ok": True, "apagados": caminhos, "ponto": sha, "recusados": nao, "historico_ok": ctx.ok,
+                  "apontam": conferencia.quebrados_por(ctx.vault, ctx.regras, removidos=caminhos),
                   "estado_gravado": ctx.gravar_estado()})
 
 
