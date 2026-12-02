@@ -24,7 +24,8 @@ lista os pedidos que a mudaram depois: quem chama mostra as duas versões e pede
 `[[Nome#seção]]`, `![[Nome]]` e a forma com caminho), mantendo apelido e seção. Quando o nome muda, troca também o
 `title` do frontmatter e o primeiro H1 fora de código da própria nota, só se forem exatamente o nome antigo (as aspas
 que havia ficam; o nome novo que o YAML leria errado, como `Nota #1`, ganha aspas duplas). Um título diferente do nome
-fica como está.
+fica como está. Uma pasta (`renomear_pasta`) vai inteira, num `os.rename` só, e os links com caminho para o que
+estava dentro dela passam a apontar para o lugar novo; o link só com o nome continua valendo.
 """
 import os
 import re
@@ -308,6 +309,55 @@ def publico(plano, conteudo=()):
 
 
 # -- renomear ----------------------------------------------------------------------------------------------------
+
+def renomear_pasta(vault, de, para):
+    """Move a pasta inteira e reescreve os wikilinks com caminho (`[[de/Nota]]` vira `[[para/Nota]]`). Link só com
+    o nome continua valendo, porque os nomes não mudam. Recusa quando `para` já existe ou fica dentro de `de`.
+    Devolve (movidos, tocadas, ilegiveis): `movidos` é a lista de (caminho antigo, caminho novo) de cada arquivo."""
+    de, para = de.strip("/"), para.strip("/")
+    origem, destino = notas.absoluto(vault, de), notas.absoluto(vault, para)
+    if not os.path.isdir(origem):
+        raise FileNotFoundError(f"{de} não existe")
+    if (para + "/").lower().startswith(de.lower() + "/"):
+        raise FileExistsError(f"{para} fica dentro de {de}")
+    if os.path.exists(destino):
+        raise FileExistsError(f"{para} já existe")
+    nfc = lambda texto: unicodedata.normalize("NFC", texto).lower()
+    prefixo = nfc(de) + "/"
+    lista = notas.arquivos(vault)
+    movidos = [(c, para + c[len(de):]) for c in lista if c.lower().startswith(de.lower() + "/")]
+    novo_de = dict(movidos)
+
+    def trocar(casado, codigo):
+        inteiro, dentro = casado.group(0), casado.group(1)
+        alvo, resto = re.match(r"^([^|#^]*)(.*)$", dentro, re.S).groups()
+        limpo = alvo.strip().lstrip("/")
+        if not nfc(limpo).startswith(prefixo) or codigo(casado.start()):
+            return inteiro
+        return f"{'![[' if inteiro.startswith('!') else '[['}{para}{limpo[len(de):]}{resto}]]"
+
+    novos, ilegiveis = {}, []
+    for caminho in lista:
+        if not caminho.lower().endswith(".md"):
+            continue
+        with open(notas.absoluto(vault, caminho), "rb") as arquivo:
+            bruto = arquivo.read()
+        try:
+            texto = bruto.decode("utf-8")
+        except UnicodeDecodeError:
+            ilegiveis.append(novo_de.get(caminho, caminho))
+            continue
+        codigo = notas.em_codigo(texto)
+        novo = re.sub(r"!?\[\[([^\]\n]+?)\]\]", lambda casado: trocar(casado, codigo), texto)
+        if novo != texto:
+            novos[novo_de.get(caminho, caminho)] = novo
+    os.makedirs(os.path.dirname(destino), exist_ok=True)
+    os.rename(origem, destino)  # um passo só: a pasta inteira
+    for caminho, novo in novos.items():
+        with open(notas.absoluto(vault, caminho), "wb") as arquivo:
+            arquivo.write(novo.encode("utf-8"))
+    return movidos, list(novos), ilegiveis
+
 
 _PEDE_ASPAS = re.compile(r"""^[\[{&*!|>'"%@`-]| #|: """)  # o YAML leria outra coisa sem aspas
 

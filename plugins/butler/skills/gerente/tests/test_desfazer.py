@@ -189,5 +189,27 @@ def test_renomear_acerta_title_e_h1_iguais_ao_nome_antigo():
         amb.fechar()
 
 
+def test_renomear_pasta_leva_as_notas_e_os_links_com_caminho():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Cozinha/Fogão.md", nota("Fogão"))
+        amb.escrever("Casa/Cita.md", nota("Cita", "[[Casa/Cozinha/Fogão|o fogão]] e [[Fogão]]"))
+        amb.preparar()
+        inicio = amb.inicio("reforma")
+        amb.rodar("renomear", "--token", inicio["token"], "Casa", "Inventários", esperado=2)  # já existe
+        amb.rodar("renomear", "--token", inicio["token"], "Casa", "Casa/Sub", esperado=2)  # dentro dela mesma
+        resposta = amb.rodar("renomear", "--token", inicio["token"], "Casa", "Lar")
+        assert {"de": "Casa/Cozinha/Fogão.md", "para": "Lar/Cozinha/Fogão.md"} in resposta["movidos"]
+        assert resposta["links_atualizados"] == ["Lar/Cita.md"]
+        assert "[[Lar/Cozinha/Fogão|o fogão]] e [[Fogão]]" in amb.ler("Lar/Cita.md")
+        assert not amb.existe("Casa") and amb.git("status", "--porcelain").strip() == ""
+        amb.rodar("fim", "--token", inicio["token"])
+        token = amb.inicio("desfaz")["token"]
+        amb.rodar("desfazer", "--token", token, "--pedido", inicio["pedido"], "--aplicar")
+        assert amb.existe("Casa/Cozinha/Fogão.md") and not amb.existe("Lar/Cita.md")
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())

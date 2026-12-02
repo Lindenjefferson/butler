@@ -67,7 +67,8 @@ Subcomandos:
       ocupa vai para `nome_ocupado`, que aceitar não resolve.
   renomear --token T DE PARA
       Move a nota, reescreve os wikilinks que apontam para ela e grava tudo num ponto, com o filtro do `ponto`.
-      `titulo_atualizado: true` quer dizer que o `title` e/ou o H1, que eram o nome antigo, viraram o novo.
+      `DE` pasta: move a pasta inteira de uma vez (`movidos`, cada um com `de` e `para`), reescreve os links com
+      caminho e recusa se `PARA` já existe ou fica dentro de `DE`. `titulo_atualizado: true` quer dizer que o `title` e/ou o H1, que eram o nome antigo, viraram o novo.
       `links_markdown: true` quer dizer que o vault usa links em Markdown, que ele não reescreve.
       `links_nao_conferidos` lista as notas que não são UTF-8: ficam como estão, com os links por conferir à mão.
       `links_ambiguos` lista as notas com link só pelo nome antigo quando outra nota tem esse nome: não são trocados.
@@ -662,25 +663,32 @@ def cmd_desfazer(args):
 def cmd_renomear(args):
     ctx = Contexto(args.vault)
     atual = _token(ctx, args)
-    de, para = ctx.relativo(args.de), ctx.relativo(args.para)
+    de, para = ctx.relativo(args.de).strip("/"), ctx.relativo(args.para).strip("/")
+    pasta = os.path.isdir(notas.absoluto(ctx.vault, de))
+    extra = {}
     try:
-        tocadas, ilegiveis, ambiguas, titulo = operacoes.renomear(ctx.vault, de, para)
+        if pasta:
+            pares, tocadas, ilegiveis = operacoes.renomear_pasta(ctx.vault, de, para)
+            extra["movidos"] = [{"de": velho, "para": novo} for velho, novo in pares]
+            rotulo = f"renomeia a pasta {de} para {para}"
+        else:
+            tocadas, ilegiveis, ambiguas, titulo = operacoes.renomear(ctx.vault, de, para)
+            pares, rotulo = [(de, para)], f"renomeia {de} para {para}"
+            extra.update(links_ambiguos=ambiguas, titulo_atualizado=titulo)
     except (FileNotFoundError, FileExistsError) as erro:
         return saida({"ok": False, "erro": str(erro)}, USO)
     sha, recusados = None, []
     if ctx.ok:
-        gravar, recusados = ctx.filtrar([de, para, *tocadas])
-        if para in {r["arquivo"] for r in recusados}:
-            # Sem o destino, gravar só a saída da origem deixaria o histórico com a nota sumida.
-            gravar = [c for c in gravar if c != de]
+        gravar, recusados = ctx.filtrar([*(v for v, _ in pares), *(n for _, n in pares), *tocadas])
+        # Sem o destino, gravar só a saída da origem deixaria o histórico com a nota sumida.
+        sem_destino = {velho for velho, novo in pares if novo in {r["arquivo"] for r in recusados}}
+        gravar = [c for c in gravar if c not in sem_destino]
         if gravar:
-            sha, _, nao = ctx.hist.gravar(gravar, "nota", f"renomeia {de} para {para}", atual["pedido"],
-                                          rotulo_pedido=atual["rotulo"])
+            sha, _, nao = ctx.hist.gravar(gravar, "nota", rotulo, atual["pedido"], rotulo_pedido=atual["rotulo"])
             recusados += nao
-    return saida({"ok": True, "de": de, "para": para, "links_atualizados": tocadas,
-                  "links_nao_conferidos": ilegiveis, "links_ambiguos": ambiguas, "titulo_atualizado": titulo, "ponto": sha,
-                  "recusados": recusados, "historico_ok": ctx.ok,
-                  "links_markdown": notas.usa_links_markdown(ctx.vault)})
+    return saida(dict({"ok": True, "de": de, "para": para, "links_atualizados": tocadas,
+                       "links_nao_conferidos": ilegiveis, "ponto": sha, "recusados": recusados,
+                       "historico_ok": ctx.ok, "links_markdown": notas.usa_links_markdown(ctx.vault)}, **extra))
 
 
 def cmd_apagar(args):
