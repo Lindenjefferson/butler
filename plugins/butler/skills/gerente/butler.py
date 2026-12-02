@@ -1,7 +1,8 @@
 """Butler: o que o gerente do vault confere e grava sem depender de um modelo.
 
-Uso: python butler.py <subcomando> [--vault PASTA] [opções]. Sem `--vault`, usa o vault configurado que contém a
-pasta atual (ou a própria pasta atual). Todo subcomando imprime um JSON em UTF-8 e sai com:
+Uso: python butler.py [--vault PASTA] <subcomando> [--vault PASTA] [opções] (dado nos dois lugares, vale o do
+subcomando). Sem `--vault`, usa o vault configurado que contém a pasta atual (ou a própria pasta atual). Todo
+subcomando imprime um JSON em UTF-8 e sai com:
 0 ok; 2 erro de uso, de pasta ou de arquivo (o JSON traz `erro`); 3 trava ocupada por outro pedido; 4 sem histórico
 para o que foi pedido; 5 token que não é o da trava em vigor; 6 o `fim` achou arquivo mudado sem ponto. `ponto`, `fim`, `inicio` e `desfazer` devolvem
 `estado_gravado: false` quando não deu para gravar o estado.json.
@@ -31,7 +32,7 @@ Subcomandos:
   duvida --token T --pergunta P [--proposta X] [--nota ARQ]
       Anota na trava uma dúvida de um Lote, na hora em que ela aparece: volta na retomada e entra nas `perguntas`
       do `fim`, mesmo que a conversa tenha sido compactada no meio.
-  fim --token T [--resumo ARQ.json | --resumo -] [--sem-ponto-ok]
+  fim --token T [--resumo ARQ.json | --resumo - | --resumo '{...}'] [--sem-ponto-ok]
       Com histórico, confere antes se algum arquivo do vault mudou desde o último ponto (fora da `.obsidian`). Se
       mudou, sai com 6 e a lista em `sem_ponto`, sem soltar a trava: grave o ponto do que o pedido tocou e rode de
       novo; `--sem-ponto-ok` solta mesmo assim (o resto mudou por fora e entra no próximo pedido como mudança de
@@ -409,7 +410,12 @@ def cmd_fim(args):
     resumo = {}
     if args.resumo:
         try:
-            texto = sys.stdin.read() if args.resumo == "-" else open(args.resumo, encoding="utf-8").read()
+            if args.resumo == "-":
+                texto = sys.stdin.read()
+            elif args.resumo.lstrip().startswith("{"):
+                texto = args.resumo  # o próprio JSON, sem arquivo
+            else:
+                texto = open(args.resumo, encoding="utf-8").read()
             resumo = json.loads(texto) if texto.strip() else {}
         except (OSError, ValueError) as erro:
             return saida({"ok": False, "erro": f"resumo ilegível: {erro}"}, USO)
@@ -678,11 +684,12 @@ def cmd_revisar(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="butler.py", description="Gerente do vault: histórico, trava e conferência.")
+    parser.add_argument("--vault")
     sub = parser.add_subparsers(dest="comando", required=True)
 
     def novo(nome, funcao):
         p = sub.add_parser(nome)
-        p.add_argument("--vault")
+        p.add_argument("--vault", default=argparse.SUPPRESS)  # sem isto, o subparser apagaria o --vault de antes
         p.set_defaults(funcao=funcao)
         return p
 

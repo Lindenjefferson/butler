@@ -120,7 +120,7 @@ Antes de gravar, confira se a nota mudou desde que você a leu (o usuário pode 
   - **Como desfazer**: "diga *desfaz <rótulo do pedido>*".
 
   No Direto, uma linha.
-- **Fim:** `B fim --token <token> --resumo -`, com um JSON no stdin:
+- **Fim:** `B fim --token <token> --resumo '<JSON>'`, com o JSON entre aspas simples; se o texto tiver apóstrofo, `--resumo -` com o JSON no stdin:
 
   ```json
   {"notas": [{"acao": "movida", "de": "Inbox/X.md", "para": "Casa/X.md"}],

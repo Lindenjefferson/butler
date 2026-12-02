@@ -150,5 +150,28 @@ def test_mesma_duvida_reescrita_no_resumo_nao_duplica():
         amb.fechar()
 
 
+def test_resumo_aceita_o_json_direto():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        token = amb.inicio("anota", sessao="s")["token"]
+        amb.rodar("fim", "--token", token, "--resumo", ' {"notas": [{"acao": "criada", "para": "Inbox/X.md"}]}')
+        assert amb.estado()["ultimo_pedido"]["notas"] == [{"acao": "criada", "para": "Inbox/X.md"}]
+    finally:
+        amb.fechar()
+
+
+def test_resumo_direto_ilegivel_nao_solta_a_trava():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        token = amb.inicio("anota", sessao="s")["token"]
+        resposta = amb.rodar("fim", "--token", token, "--resumo", '{"notas": [', esperado=2)
+        assert "resumo ilegível" in resposta["erro"]
+        assert os.path.exists(os.path.join(amb.historico, "trava.json"))
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())

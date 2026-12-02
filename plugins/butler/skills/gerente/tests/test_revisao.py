@@ -208,5 +208,16 @@ def test_erro_vira_json():
         amb.fechar()
 
 
+def test_vault_vale_antes_e_depois_do_subcomando():
+    amb = Ambiente()
+    try:
+        for args in (("--vault", amb.vault, "situacao"), ("situacao", "--vault", amb.vault),
+                     ("--vault", amb.raiz, "situacao", "--vault", amb.vault)):
+            resposta = amb.rodar(*args, cwd=amb.raiz)
+            assert os.path.samefile(resposta["vault"], amb.vault), args
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())
