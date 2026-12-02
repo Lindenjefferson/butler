@@ -1,6 +1,7 @@
 """O fim confere o que ficou sem ponto, e as dúvidas de um Lote sobrevivem à compactação."""
 import json
 import os
+import shlex
 
 from apoio import Ambiente, nota, rodar_testes
 
@@ -168,6 +169,90 @@ def test_resumo_direto_ilegivel_nao_solta_a_trava():
         token = amb.inicio("anota", sessao="s")["token"]
         resposta = amb.rodar("fim", "--token", token, "--resumo", '{"notas": [', esperado=2)
         assert "resumo ilegível" in resposta["erro"]
+        assert os.path.exists(os.path.join(amb.historico, "trava.json"))
+    finally:
+        amb.fechar()
+
+
+def test_fim_com_arquivos_grava_o_ponto_e_solta():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        token = amb.inicio("anota", sessao="s")["token"]
+        amb.escrever("Inbox/X.md", nota("X"))
+        resposta = amb.rodar("fim", "--token", token, "--arquivos", "Inbox/X.md")
+        assert resposta["ok"] and resposta["ponto"] and resposta["gravados"] == ["Inbox/X.md"]
+        assert resposta["pontos"] == 1 and resposta["conferencia"] == [] and resposta["sem_ponto"] == []
+        assert amb.git("log", "-1", "--format=%s").strip() == "[nota] anota"
+        assert amb.inicio("outro", sessao="t")["retomada"] is False
+    finally:
+        amb.fechar()
+
+
+def test_fim_com_rotulo_proprio_para_o_ponto():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        token = amb.inicio("anota", sessao="s")["token"]
+        amb.escrever("Inbox/X.md", nota("X"))
+        amb.rodar("fim", "--token", token, "--arquivos", "Inbox/X.md", "--rotulo", "anota: X")
+        assert amb.git("log", "-1", "--format=%s").strip() == "[nota] anota: X"
+    finally:
+        amb.fechar()
+
+
+def test_fim_com_arquivos_ainda_recusa_o_que_ficou_sem_ponto():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        token = amb.inicio("anota", sessao="s")["token"]
+        amb.escrever("Inbox/X.md", nota("X"))
+        amb.escrever("Casa/Copo d'água.md", nota("Copo d'água"))
+        resposta = amb.rodar("fim", "--token", token, "--arquivos", "Inbox/X.md", esperado=6)
+        assert resposta["gravados"] == ["Inbox/X.md"]
+        assert [i["arquivo"] for i in resposta["sem_ponto"]] == ["Casa/Copo d'água.md"]
+        assert os.path.exists(os.path.join(amb.historico, "trava.json"))
+        pronto = shlex.split(resposta["ponto_pronto"])
+        assert pronto[:5] == ["ponto", "--token", token, "--rotulo", "anota"]
+        assert amb.rodar(*pronto)["gravados"] == ["Casa/Copo d'água.md"]
+        assert amb.rodar("fim", "--token", token)["ok"]
+    finally:
+        amb.fechar()
+
+
+def test_fim_com_arquivo_sensivel_nao_grava_e_nao_solta():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        token = amb.inicio("anota", sessao="s")["token"]
+        amb.escrever("Inbox/X.md", nota("X", "Senha: hunter22"))
+        resposta = amb.rodar("fim", "--token", token, "--arquivos", "Inbox/X.md", esperado=6)
+        assert resposta["ponto"] is None and resposta["recusados"][0]["motivo"] == "dado sensível"
+        assert amb.rodar("fim", "--token", token, "--sem-ponto-ok")["ok"]
+    finally:
+        amb.fechar()
+
+
+def test_fim_com_arquivos_sem_historico_fecha_sem_ponto():
+    amb = Ambiente()
+    try:
+        token = amb.inicio("anota", sessao="s")["token"]
+        amb.escrever("Inbox/X.md", nota("X"))
+        resposta = amb.rodar("fim", "--token", token, "--arquivos", "Inbox/X.md")
+        assert resposta["ok"] and resposta["ponto"] is None
+    finally:
+        amb.fechar()
+
+
+def test_fim_recusa_rotulo_com_dado_sensivel():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        token = amb.inicio("anota", sessao="s")["token"]
+        amb.escrever("Inbox/X.md", nota("X"))
+        resposta = amb.rodar("fim", "--token", token, "--arquivos", "Inbox/X.md", "--rotulo",
+                             "CNPJ 11.222.333/0001-81", esperado=2)
+        assert resposta["rotulo_recusado"] == ["cnpj"]
         assert os.path.exists(os.path.join(amb.historico, "trava.json"))
     finally:
         amb.fechar()

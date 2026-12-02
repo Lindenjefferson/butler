@@ -32,4 +32,4 @@ Só a skill `butler:triagem` acrescenta, logo depois de mover uma nota (ver o pa
 
 - O usuário diz que já viu um item, um assunto (a seção inteira) ou "pode limpar tudo": a(s) linha(s) saem sem deixar marca. O histórico guarda o que saiu.
 - **Nunca tire um item por achar que o usuário já deve ter visto:** pergunte ou espere o aviso dele.
-- Tirar a(s) linha(s): preâmbulo do gerente, edição, `B ponto`, `B fim`.
+- Tirar a(s) linha(s): preâmbulo do gerente, edição, `B fim --arquivos <nota>`.

@@ -34,12 +34,17 @@ Subcomandos:
   duvida --token T --pergunta P [--proposta X] [--nota ARQ]
       Anota na trava uma dúvida de um Lote, na hora em que ela aparece: volta na retomada e entra nas `perguntas`
       do `fim`, mesmo que a conversa tenha sido compactada no meio.
-  fim --token T [--resumo ARQ.json | --resumo - | --resumo '{...}'] [--sem-ponto-ok]
+  fim --token T [--arquivos ARQUIVO ...] [--rotulo R] [--resumo ARQ.json | --resumo - | --resumo '{...}']
+      [--sem-ponto-ok]
+      Com `--arquivos` e histórico, grava antes um ponto com esses arquivos, como o `ponto` (rótulo `--rotulo` ou,
+      sem ele, o do pedido), e a resposta traz `ponto`, `gravados`, `recusados` e `conferencia`, também na saída 6;
+      sem histórico, ignora os arquivos (`ponto: null`). É assim que um Direto fecha numa chamada só.
       Com histórico, confere antes se algum arquivo do vault mudou desde o último ponto (fora da `.obsidian`). Se
       mudou, sai com 6 e a lista em `sem_ponto`, sem soltar a trava: grave o ponto do que o pedido tocou e rode de
       novo; `--sem-ponto-ok` solta mesmo assim (o resto mudou por fora e entra no próximo pedido como mudança de
-      fora). Depois grava o resumo no estado.json (campos `notas`, `garimpo`, `colhidos`, `perguntas`, estas
-      somadas às `duvidas` anotadas e às de pedidos anteriores ainda sem resposta), limpa os avisos já mostrados e
+      fora). Na saída 6, `ponto_pronto` traz a linha de argumentos do `ponto` com todos os arquivos sem ponto e o
+      rótulo do pedido, com aspas do POSIX: tire dela o que o pedido não tocou. Depois grava o resumo no estado.json
+      (campos `notas`, `garimpo`, `colhidos`, `perguntas`, estas somadas às `duvidas` anotadas e às de pedidos anteriores ainda sem resposta), limpa os avisos já mostrados e
       solta a trava. `respondidas` no resumo (itens com `pergunta` e/ou `nota`) tira da lista as perguntas de
       pedidos anteriores que já foram respondidas.
   aviso [--sessao ID]
@@ -88,6 +93,7 @@ formato que o painel lê), regras.py (a nota de regras do vault), sensivel.py, c
 import argparse
 import json
 import os
+import shlex
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -369,22 +375,27 @@ def cmd_inicio(args):
     return saida(resposta)
 
 
+def _gravar_ponto(ctx, atual, arquivos, rotulo):
+    """Grava um ponto com só esses arquivos, pelo filtro do `ponto`, e confere as notas gravadas que ainda existem."""
+    gravar, recusados = ctx.filtrar(arquivos)
+    try:
+        sha, gravados, nao = (ctx.hist.gravar(gravar, "nota", rotulo, atual["pedido"],
+                                              rotulo_pedido=atual["rotulo"]) if gravar else (None, [], []))
+    except ErroGit as erro:
+        raise SystemExit(saida({"ok": False, "erro": str(erro)}, SEM_HISTORICO))
+    existentes = [c for c in gravados if os.path.isfile(notas.absoluto(ctx.vault, c))]
+    return {"ponto": sha, "gravados": gravados, "recusados": recusados + nao,
+            "conferencia": [r for r in _conferencia(ctx, existentes) if r["achados"]]}
+
+
 def cmd_ponto(args):
     _rotulo_limpo(args.rotulo)
     ctx = Contexto(args.vault)
     atual = _token(ctx, args)
     if not ctx.ok:
         return saida({"ok": False, "historico_ok": False, "motivo": ctx.motivo}, SEM_HISTORICO)
-    gravar, recusados = ctx.filtrar(args.arquivos)
-    try:
-        sha, gravados, nao = (ctx.hist.gravar(gravar, "nota", args.rotulo, atual["pedido"],
-                                              rotulo_pedido=atual["rotulo"]) if gravar else (None, [], []))
-    except ErroGit as erro:
-        return saida({"ok": False, "erro": str(erro)}, SEM_HISTORICO)
-    existentes = [c for c in gravados if os.path.isfile(notas.absoluto(ctx.vault, c))]
-    return saida({"ok": True, "ponto": sha, "gravados": gravados, "recusados": recusados + nao,
-                  "conferencia": [r for r in _conferencia(ctx, existentes) if r["achados"]],
-                  "estado_gravado": ctx.gravar_estado()})
+    gravado = _gravar_ponto(ctx, atual, args.arquivos, args.rotulo)
+    return saida(dict({"ok": True}, **gravado, estado_gravado=ctx.gravar_estado()))
 
 
 def cmd_duvida(args):
@@ -412,15 +423,23 @@ def _sem_ponto(ctx):
 
 
 def cmd_fim(args):
+    _rotulo_limpo(args.rotulo)
     ctx = Contexto(args.vault)
     atual = _token(ctx, args)
+    ponto = {}
+    if args.arquivos:
+        ponto = (_gravar_ponto(ctx, atual, args.arquivos, args.rotulo or atual["rotulo"]) if ctx.ok
+                 else {"ponto": None, "gravados": [], "recusados": [], "conferencia": []})
     sem_ponto = _sem_ponto(ctx)
     if sem_ponto and not args.sem_ponto_ok:
         diario.registrar(ctx.pasta_estado, quando=trava.agora(), evento="fim_recusado_sem_ponto",
                          pedido=atual["pedido"], rotulo=atual["rotulo"], sem_ponto=sem_ponto)
-        return saida({"ok": False, "sem_ponto": sem_ponto,
-                      "erro": "há arquivo mudado sem ponto: grave o ponto do que o pedido tocou e rode o fim de "
-                              "novo, ou use --sem-ponto-ok se o resto mudou por fora"}, SEM_PONTO)
+        pronto = shlex.join(["ponto", "--token", args.token, "--rotulo", atual["rotulo"],
+                             *[item["arquivo"] for item in sem_ponto]])
+        return saida(dict({"ok": False, "sem_ponto": sem_ponto, "ponto_pronto": pronto,
+                           "erro": "há arquivo mudado sem ponto: grave o ponto do que o pedido tocou e rode o fim de "
+                                   "novo, ou use --sem-ponto-ok se o resto mudou por fora; `ponto_pronto` traz o "
+                                   "comando com todos eles: tire o que o pedido não tocou"}, **ponto), SEM_PONTO)
     resumo = {}
     if args.resumo:
         try:
@@ -458,8 +477,8 @@ def cmd_fim(args):
     pontos = len(_pontos_do_pedido(ctx, atual["pedido"]))
     diario.registrar(ctx.pasta_estado, quando=ultimo["fim"], evento="fim", pedido=atual["pedido"],
                      rotulo=atual["rotulo"], pontos=pontos, perguntas_pendentes=len(perguntas))
-    return saida({"ok": True, "pedido": atual["pedido"], "pontos": pontos, "sem_ponto": sem_ponto,
-                  "estado_gravado": gravado})
+    return saida(dict({"ok": True, "pedido": atual["pedido"], "pontos": pontos, "sem_ponto": sem_ponto,
+                       "estado_gravado": gravado}, **ponto))
 
 
 def cmd_diario(args):
@@ -733,6 +752,8 @@ def main(argv=None):
     p.add_argument("--nota")
     p = novo("fim", cmd_fim)
     p.add_argument("--token", required=True)
+    p.add_argument("--arquivos", nargs="+")
+    p.add_argument("--rotulo")
     p.add_argument("--resumo")
     p.add_argument("--sem-ponto-ok", action="store_true")
     p = novo("aviso", cmd_aviso)

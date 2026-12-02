@@ -26,7 +26,7 @@ O que entra: o que o usuário mandar deixar para depois e as perguntas do Butler
 
 1. Preâmbulo do gerente.
 2. Acrescente a linha no fim de `## Itens`. É acréscimo: segue direto.
-3. `B ponto`, `B fim`, e confirme em uma linha.
+3. `B fim --arquivos <nota>`, e confirme em uma linha.
 
 ## Consultar
 
@@ -38,7 +38,7 @@ O que entra: o que o usuário mandar deixar para depois e as perguntas do Butler
 - **Nunca tire um item por achar que foi resolvido:** pergunte.
 - A exceção é a pergunta do próprio Butler: quando o usuário responde, a linha dela sai.
 - O clique "feito" no painel tira a linha pela escrita tolerada dele, sem passar por aqui.
-- Mudar ou tirar a linha: preâmbulo, edição, `B ponto`, `B fim`.
+- Mudar ou tirar a linha: preâmbulo, edição, `B fim --arquivos <nota>`.
 
 ## O que já estava na memória do Claude
 
