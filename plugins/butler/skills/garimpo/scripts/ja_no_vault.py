@@ -1,6 +1,12 @@
 """Confere se links já estão no vault, olhando as URLs do frontmatter de todas as notas e o registro de links.
 
-Uso: python ja_no_vault.py <pasta do vault> [--registro <nota do registro>] [--lista <lista> ...] URL1 [URL2 ...]
+Uso: python ja_no_vault.py <pasta do vault> [--registro <nota do registro>] [--lista <lista> ...] [--nome <nome> ...]
+                           [URL1 URL2 ...]
+
+Pelo menos uma URL ou um `--nome`. Cada `--nome` (uma ferramenta ou um repositório citado) acrescenta, depois dos itens
+das URLs, um item `{"nome", "notas", "registro", "descartado"}`: as notas cujo nome de arquivo ou texto traz o nome como
+palavra inteira, sem contar acento nem maiúsculas (a nota do registro fica fora); as linhas do registro cujo destino o
+traz, com `codigo`, `status` e `destino`; e `descartado`, se alguma dessas linhas tem "descartad" no status ou no destino.
 
 Compara pela identidade do conteúdo, não pela URL inteira:
 - Instagram: o código do post (/p/<id>/, /reel/<id>/ e /reels/<id>/ são o mesmo);
@@ -116,6 +122,39 @@ def registro(vault, relativo):
     return mapa
 
 
+def por_nome(vault, nomes, registrados, nota_registro=None):
+    """Um item por nome de ferramenta ou repositório: as notas que o citam (nome do arquivo ou texto, como palavra
+    inteira, sem acento nem maiúsculas; a nota do registro fica fora), as linhas do registro cujo destino o cita e se
+    alguma delas foi descartada."""
+    padroes = [re.compile(r"(?<!\w)" + re.escape(sem_acento(n)) + r"(?!\w)") for n in nomes]
+    registro_rel = (nota_registro or "").replace("\\", "/").strip("/")
+    achados = [set() for _ in nomes]
+    for raiz, pastas, arquivos in os.walk(vault):
+        pastas[:] = [p for p in pastas if p not in IGNORAR]
+        for nome in arquivos:
+            if not nome.endswith(".md"):
+                continue
+            caminho = os.path.join(raiz, nome)
+            relativo = os.path.relpath(caminho, vault).replace("\\", "/")
+            if relativo == registro_rel:
+                continue
+            try:
+                with open(caminho, encoding="utf-8-sig", errors="replace") as arquivo:
+                    texto = sem_acento(nome[:-3] + "\n" + arquivo.read())
+            except OSError:
+                continue
+            for i, padrao in enumerate(padroes):
+                if padrao.search(texto):
+                    achados[i].add(relativo)
+    saida = []
+    for nome, padrao, notas in zip(nomes, padroes, achados):
+        linhas = [{"codigo": chave_reg.split(":", 1)[1], "status": r["status"], "destino": r["destino"]}
+                  for chave_reg, r in registrados.items() if padrao.search(sem_acento(r["destino"]))]
+        descartado = any("descartad" in sem_acento(l["status"] + " " + l["destino"]) for l in linhas)
+        saida.append({"nome": nome, "notas": sorted(notas), "registro": linhas, "descartado": descartado})
+    return saida
+
+
 def main():
     args = sys.argv[1:]
     nota_registro = None
@@ -123,14 +162,16 @@ def main():
         posicao = args.index("--registro")
         nota_registro = args[posicao + 1] if posicao + 1 < len(args) else None
         del args[posicao:posicao + 2]
-    listas = []
-    while "--lista" in args:
-        posicao = args.index("--lista")
-        if posicao + 1 < len(args):
-            listas.append(args[posicao + 1])
-        del args[posicao:posicao + 2]
-    if len(args) < 2:
-        sys.exit("uso: python ja_no_vault.py <pasta do vault> [--registro <nota>] [--lista <lista> ...] URL1 [URL2 ...]")
+    listas, nomes = [], []
+    for opcao, destino in (("--lista", listas), ("--nome", nomes)):
+        while opcao in args:
+            posicao = args.index(opcao)
+            if posicao + 1 < len(args):
+                destino.append(args[posicao + 1])
+            del args[posicao:posicao + 2]
+    if not args or len(args) < 2 and not nomes:
+        sys.exit("uso: python ja_no_vault.py <pasta do vault> [--registro <nota>] [--lista <lista> ...] "
+                 "[--nome <nome> ...] [URL1 URL2 ...]")
     vault, urls = args[0], args[1:]
     if not os.path.isdir(vault):
         sys.exit(f"pasta do vault não encontrada: {vault}")
@@ -142,6 +183,8 @@ def main():
         if item["chave"] in registrados:
             item["registro"] = registrados[item["chave"]]
         saida.append(item)
+    if nomes:
+        saida += por_nome(vault, nomes, registrados, nota_registro)
     sys.stdout.reconfigure(encoding="utf-8")
     print(json.dumps(saida, ensure_ascii=False, indent=2))
 

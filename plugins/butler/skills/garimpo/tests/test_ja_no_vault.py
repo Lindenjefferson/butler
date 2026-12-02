@@ -70,9 +70,30 @@ def test_registro_com_coluna_leitura():
         assert resultado[1]["registro"] == {"status": "triado", "destino": "Nota B"}
 
 
+def test_nome_de_ferramenta_no_vault_e_no_registro():
+    with tempfile.TemporaryDirectory() as vault:
+        os.makedirs(os.path.join(vault, "Sistema"))
+        os.makedirs(os.path.join(vault, "Ferramentas"))
+        with open(os.path.join(vault, "Sistema", "Registro.md"), "w", encoding="utf-8") as arquivo:
+            arquivo.write("| Código | Status | Destino (nota) | Registrado em |\n|---|---|---|---|\n"
+                          "| AbCdE12345x | descartado | Ômegatool (descartada) | 2026-01-01 |\n")
+        with open(os.path.join(vault, "Ferramentas", "Lista.md"), "w", encoding="utf-8") as arquivo:
+            arquivo.write("# Lista\n\n- **Zetaflux**: editor de fluxos.\n")
+        with open(os.path.join(vault, "Outra.md"), "w", encoding="utf-8") as arquivo:
+            arquivo.write("# Outra\n\nZetafluxos não é a mesma coisa.\n")
+        resultado = rodar(vault, "--registro", "Sistema/Registro.md", "--nome", "Zetaflux", "--nome", "omegatool")
+        assert resultado[0] == {"nome": "Zetaflux", "notas": ["Ferramentas/Lista.md"], "registro": [],
+                                "descartado": False}, resultado
+        assert resultado[1] == {"nome": "omegatool", "notas": [],
+                                "registro": [{"codigo": "AbCdE12345x", "status": "descartado",
+                                              "destino": "Ômegatool (descartada)"}],
+                                "descartado": True}, resultado
+
+
 if __name__ == "__main__":
     test_registro_e_frontmatter()
     test_nota_com_bom()
     test_url_no_corpo_de_uma_lista_para_fichar()
     test_registro_com_coluna_leitura()
+    test_nome_de_ferramenta_no_vault_e_no_registro()
     print("ALL PASS")
