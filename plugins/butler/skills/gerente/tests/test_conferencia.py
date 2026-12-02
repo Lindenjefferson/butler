@@ -1,8 +1,9 @@
 """Conferência do toque, avisos das mudanças de fora e revisão do vault."""
+import datetime
 import os
 import unicodedata
 
-from apoio import Ambiente, nota, rodar_testes
+from apoio import REGRAS, Ambiente, nota, rodar_testes
 
 
 def achados(amb, caminho):
@@ -132,6 +133,129 @@ def test_revisar_relata_sem_corrigir():
         assert "Veículo/Histórico de Manutenção.md" not in relatorio["fora_do_indice"]
         com_link = [n for n in relatorio["notas"] if n["arquivo"] == "Casa/Solta.md"][0]
         assert [a["codigo"] for a in com_link["achados"]] == ["link_quebrado"]
+    finally:
+        amb.fechar()
+
+
+def test_ponto_devolve_a_conferencia_das_notas_gravadas():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Velha.md", nota("Velha"))
+        amb.preparar()
+        token = amb.inicio()["token"]
+        amb.escrever("Casa/Boa.md", nota("Boa"))
+        amb.escrever("Casa/Torta.md", nota("Torta", links=("Não Existe",)))
+        amb.escrever("Início.md", amb.ler("Início.md") + "- [[Boa]]\n")  # sem_veja_tambem calado nas regras
+        amb.apagar("Casa/Velha.md")
+        resposta = amb.rodar("ponto", "--token", token, "--rotulo", "x", "Casa/Boa.md", "Casa/Torta.md",
+                             "Início.md", "Casa/Velha.md")
+        assert len(resposta["gravados"]) == 4
+        assert [c["arquivo"] for c in resposta["conferencia"]] == ["Casa/Torta.md"]
+        assert [a["codigo"] for a in resposta["conferencia"][0]["achados"]] == ["link_quebrado"]
+    finally:
+        amb.fechar()
+
+
+def test_escape_invalido_entre_aspas_duplas_e_frontmatter_invalido():
+    amb = Ambiente()
+    try:
+        amb.escrever("Inbox/Caminho.md", nota("Caminho", extra='origem: "C:\\Tools\\x"\n'))
+        assert achados(amb, "Inbox/Caminho.md") == ["frontmatter_invalido"]
+        amb.escrever("Inbox/Simples.md", nota("Simples", extra="origem: 'C:\\Tools\\x'\n"))
+        amb.escrever("Inbox/Valido.md", nota("Valido", extra='origem: "a\\nb \\"c\\" C:\\\\Tools"\n'))
+        assert achados(amb, "Inbox/Simples.md") == [] and achados(amb, "Inbox/Valido.md") == []
+    finally:
+        amb.fechar()
+
+
+def test_source_repetido_em_outra_nota():
+    amb = Ambiente()
+    try:
+        fonte = "source: teste\n"
+        amb.escrever("Inbox/A.md", nota("A").replace(fonte, "source: https://exemplo.com/p/ABC/\n"))
+        amb.escrever("Inbox/B.md", nota("B").replace(fonte, "source: https://exemplo.com/p/abc\n"))
+        amb.escrever("Inbox/C.md", nota("C").replace(fonte, "source: https://exemplo.com/p/XYZ\n"))
+        resposta = amb.rodar("conferir", "Inbox/A.md", "Inbox/C.md")["notas"]
+        assert [(a["codigo"], a["outras"]) for a in resposta[0]["achados"]] == [("source_repetido", ["Inbox/B.md"])]
+        assert resposta[1]["achados"] == []
+    finally:
+        amb.fechar()
+
+
+def test_trilha_de_garimpo_so_fora_do_inbox_e_a_excecao_cala():
+    amb = Ambiente()
+    try:
+        corpo = "Texto.\n\n`Vale investigar?` num exemplo\n\n**Confiança geral:** média"
+        amb.escrever("Inbox/Garimpada.md", nota("Garimpada", corpo))
+        amb.escrever("Casa/Triada.md", nota("Triada", corpo))
+        amb.escrever("Casa/Limpa.md", nota("Limpa", "A confiança do time subiu."))
+        assert achados(amb, "Inbox/Garimpada.md") == [] and achados(amb, "Casa/Limpa.md") == []
+        achado = amb.rodar("conferir", "Casa/Triada.md")["notas"][0]["achados"]
+        assert [a["codigo"] for a in achado] == ["trilha_de_garimpo"]
+        assert amb.ler("Casa/Triada.md").splitlines()[achado[0]["linha"] - 1].startswith("**Confiança geral")
+        amb.escrever("Sistema/Regras do Butler.md", REGRAS.replace(
+            "## Liberações", "- `Casa/Triada.md` `trilha_de_garimpo` — citação\n\n## Liberações"))
+        assert achados(amb, "Casa/Triada.md") == []
+    finally:
+        amb.fechar()
+
+
+def test_updated_parado_so_quando_a_nota_mudou_desde_o_ultimo_ponto():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Fogão.md", nota("Fogão", "- 4 bocas"))
+        amb.preparar()
+        assert achados(amb, "Casa/Fogão.md") == []  # igual ao último ponto
+        amb.escrever("Casa/Fogão.md", nota("Fogão", "- 5 bocas"))
+        assert achados(amb, "Casa/Fogão.md") == ["updated_parado"]
+        hoje = datetime.date.today().isoformat()
+        amb.escrever("Casa/Fogão.md", nota("Fogão", "- 5 bocas").replace("updated: 2026-01-01", f"updated: {hoje}"))
+        assert achados(amb, "Casa/Fogão.md") == []
+        amb.escrever("Casa/Nova.md", nota("Nova"))  # o histórico não a tem
+        assert achados(amb, "Casa/Nova.md") == []
+    finally:
+        amb.fechar()
+
+
+def test_ponto_acusa_updated_parado_contra_o_ponto_anterior():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Fogão.md", nota("Fogão", "- 4 bocas"))
+        amb.preparar()
+        token = amb.inicio()["token"]
+        amb.escrever("Casa/Fogão.md", nota("Fogão", "- 5 bocas"))
+        resposta = amb.rodar("ponto", "--token", token, "--rotulo", "x", "Casa/Fogão.md")
+        assert [a["codigo"] for a in resposta["conferencia"][0]["achados"]] == ["updated_parado"]
+    finally:
+        amb.fechar()
+
+
+def test_mudancas_de_fora_dizem_o_que_quebraram():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Fogão.md", nota("Fogão"))
+        amb.preparar()
+        amb.apagar("Inventários/Geladeira.md")  # o índice aponta para ela
+        os.replace(amb.caminho("Casa/Fogão.md"), amb.caminho("Casa/Cooktop.md"))  # renomeada no Obsidian
+        resposta = amb.rodar("aviso")
+        assert "link quebrado por fora: Início.md" in resposta["linha"]
+        assert "título diferente do nome: Casa/Cooktop.md" in resposta["linha"]
+        fora = amb.inicio()["mudancas_de_fora"]  # o aviso já gravou o ponto: o inicio repete o que ele achou
+        assert fora["links_quebrados"] == [{"arquivo": "Início.md", "alvo": "Geladeira"}]
+        assert fora["titulos_diferentes"] == ["Casa/Cooktop.md"]
+    finally:
+        amb.fechar()
+
+
+def test_aviso_conta_os_links_quebrados():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        assert "quebrado" not in amb.rodar("aviso")["linha"]
+        amb.escrever("Casa/A.md", nota("A", links=("Sumiu", "Outro sumido")))
+        amb.escrever("Casa/B.md", nota("B", links=("Sumiu",)))
+        linha = amb.rodar("aviso", BUTLER_SO_LEITURA="1")["linha"]
+        assert '3 links quebrados em 2 notas (diga "revisa")' in linha
     finally:
         amb.fechar()
 

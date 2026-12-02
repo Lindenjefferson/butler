@@ -11,7 +11,8 @@ e o desfazer devolve a grafia certa.
 
 Cada ponto de retorno é um commit com a mensagem `[<tipo>] <rótulo>` e os trailers `Butler-Pedido: <id>`,
 `Butler-Rotulo: <rótulo do pedido, o do inicio>` e `Butler-Tipo: <tipo>`, com tipo `preparar` (a foto inicial), `fora` (mudanças feitas fora do Butler), `nota` (uma nota
-concluída dentro de um pedido) ou `desfaz` (uma restauração). Os caminhos são sempre relativos ao vault, com `/`.
+concluída dentro de um pedido), `desfaz` (uma restauração) ou `pergunta` (uma pergunta sem resposta que o `fim` passou
+para a nota de pendências; fica fora do `pedidos` sem `--todos` e do desfazer do pedido). Os caminhos são sempre relativos ao vault, com `/`.
 """
 import os
 import subprocess
@@ -42,7 +43,7 @@ CONFIG = {
     "gc.auto": "256",
     "advice.detachedHead": "false",
 }
-TIPOS = ("preparar", "fora", "nota", "desfaz")
+TIPOS = ("preparar", "fora", "nota", "desfaz", "pergunta")
 
 
 class ErroGit(Exception):
@@ -203,9 +204,10 @@ class Historico:
                          commit).stdout.decode("utf-8", "replace")
         return [caminho for caminho in saida.split("\0") if caminho]
 
-    def commits(self, limite=500, caminho=None, pedido=None):
+    def commits(self, limite=500, caminho=None, pedido=None, desde=None):
         """Commits do mais novo ao mais velho: dicts com sha, data, assunto, pedido, tipo e rotulo_pedido.
-        `pedido` busca só os daquele pedido, em todo o histórico (sem teto); `limite=None` também tira o teto."""
+        `pedido` busca só os daquele pedido, em todo o histórico (sem teto); `limite=None` também tira o teto;
+        `desde` é uma data que o git entende em `--since=`."""
         if not self.tem_commit():
             return []
         separador = "\x1f"
@@ -217,6 +219,8 @@ class Historico:
             args.append(f"--max-count={limite}")
         if pedido:
             args += ["-F", f"--grep=Butler-Pedido: {pedido}"]
+        if desde:
+            args.append(f"--since={desde}")
         if caminho:
             args += ["--", caminho]
         lista = []

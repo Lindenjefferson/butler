@@ -123,5 +123,45 @@ def test_vault_sem_registro_com_pedido_aberto_de_uma_subpasta_segue():
         amb.fechar()
 
 
+def test_negacao_depois_do_fim_diz_que_e_pedido_novo():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        token = amb.inicio("anota", sessao="sessao-teste")["token"]
+        amb.rodar("fim", "--token", token)
+        saida = guarda(amb, "Edit", {"file_path": amb.caminho("Inventários/Geladeira.md"), "old_string": "a",
+                                     "new_string": "b"})
+        assert saida["permissionDecision"] == "deny"
+        assert "pedido novo" in saida["permissionDecisionReason"]
+        assert "inicio" in saida["permissionDecisionReason"]
+    finally:
+        amb.fechar()
+
+
+def test_negacao_entra_no_diario_com_o_motivo():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        guarda(amb, "Write", {"file_path": amb.caminho("Inbox/Nova.md"), "content": nota("Nova")})
+        amb.inicio("anota", sessao="outra")
+        guarda(amb, "Write", {"file_path": amb.caminho("Inbox/Nova.md"), "content": nota("Nova")})
+        negadas = [e for e in amb.rodar("diario")["eventos"] if e["evento"] == "guarda_negou"]
+        assert [e["motivo"] for e in negadas] == ["sem_pedido", "outra_sessao"], negadas
+        assert negadas[0]["arquivo"] == "Inbox/Nova.md" and negadas[0]["ferramenta"] == "Write"
+    finally:
+        amb.fechar()
+
+
+def test_escrita_que_segue_nao_entra_no_diario():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        amb.inicio("anota", sessao="sessao-teste")
+        guarda(amb, "Write", {"file_path": amb.caminho("Inbox/Nova.md"), "content": nota("Nova")})
+        assert [e["evento"] for e in amb.rodar("diario")["eventos"]] == ["inicio"]
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())

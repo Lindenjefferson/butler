@@ -2,7 +2,7 @@
 
 `sessao.py inicio` (SessionStart): numa pasta que é um vault do Butler (preparado nesta máquina, ou com a nota de
 regras), roda o `aviso` do gerente, que grava as mudanças de fora quando a trava está livre, e devolve:
-- ao usuário, a linha do aviso (`systemMessage`);
+- ao usuário, a linha do aviso (`systemMessage`), que inclui quantos links quebrados o vault tem agora;
 - à sessão, a mesma linha, o id da sessão e a regra de entrada: pedido que altera o vault passa pela skill
   `butler:gerente`; consulta não (`additionalContext`).
 Fora de um vault do Butler, não imprime nada. Uma falha do aviso nunca impede a sessão de abrir: vira uma linha
@@ -14,12 +14,12 @@ máquina (a sessão pode ter escrito num vault de outra pasta). A trava de outra
 `sessao.py guarda` (PreToolUse de Write, Edit, MultiEdit e NotebookEdit): confere a escrita num arquivo de um vault
 do Butler (o vault é achado pelo caminho do arquivo, não pela pasta da sessão, com a mesma busca do `butler.py`).
 - Sem pedido em andamento, ou com o pedido de outra sessão, nega (`deny`) e diz para começar pelo
-  `butler:gerente`. Uma trava sem sessão (um `inicio` sem `--sessao`) não diz de quem é: não nega.
+  `butler:gerente`. Uma trava sem sessão (um `inicio` sem `--sessao`) não diz de quem é: não nega. Cada negação
+  fica no diário (ver lib/diario.py), com o motivo e o arquivo.
 - Com o pedido desta sessão, segue: a guarda não confere o conteúdo da escrita. Nota protegida e perda de
   informação continuam sendo paradas da skill `butler:gerente`, pelo próprio julgamento dela.
 Fora de um vault, ou com qualquer erro, não diz nada: a guarda nunca impede uma escrita fora do Butler.
-Só as ferramentas do Claude passam por aqui: escritas pelo Bash (o `butler.py`, um `mv`) e as escritas toleradas do
-painel, que o próprio app grava esperando a trava sair, não.
+Só as ferramentas do Claude passam por aqui: escritas pelo Bash (o `butler.py`, um `mv`), não.
 
 Lê do stdin o JSON que o Claude Code manda aos hooks (`session_id`, `cwd`, `source`, `tool_name`, `tool_input`).
 """
@@ -81,8 +81,9 @@ def inicio(entrada):
 
 
 FERRAMENTAS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
-ENTRADA_GERENTE = ("Escrita no vault do Butler sem um pedido desta sessão em andamento. Comece pela skill "
-                   "butler:gerente: o preâmbulo dela (`inicio --sessao <id desta sessão>`) pega a trava.")
+ENTRADA_GERENTE = ("Escrita no vault do Butler sem um pedido desta sessão em andamento. Correção ou acréscimo depois "
+                   "do `fim` é pedido novo: rode o preâmbulo da skill butler:gerente (`inicio --sessao <id desta "
+                   "sessão>`) antes de escrever.")
 
 
 def _decisao(decisao, motivo):
@@ -91,7 +92,7 @@ def _decisao(decisao, motivo):
 
 
 def _conferir_escrita(entrada):
-    from lib import config, trava  # noqa: E402
+    from lib import config, diario, trava  # noqa: E402
 
     ferramenta = entrada.get("tool_name")
     dados = entrada.get("tool_input") or {}
@@ -103,11 +104,19 @@ def _conferir_escrita(entrada):
     vault = config.achar_vault(os.path.dirname(absoluto))
     if not vault:
         return None
-    atual = trava.ler(config.pasta_de_estado(vault))
+    pasta = config.pasta_de_estado(vault)
+    atual = trava.ler(pasta)
+
+    def negar(motivo):
+        diario.registrar(pasta, quando=trava.agora(), evento="guarda_negou", motivo=motivo, sessao=sessao,
+                         ferramenta=ferramenta, arquivo=os.path.relpath(absoluto, vault).replace(os.sep, "/"))
+
     if atual is None or atual.get("corrompida") or str(atual.get("sessao", "")).startswith(trava.AVISO):
+        negar("sem_pedido")
         return _decisao("deny", ENTRADA_GERENTE)
     dona = atual.get("sessao") or ""
     if dona and dona != sessao:
+        negar("outra_sessao")
         return _decisao("deny", f"Outro pedido está em andamento neste vault ({atual.get('rotulo', '?')}), de outra "
                                 "sessão. Pergunte ao usuário se espera ou para, como o preâmbulo do butler:gerente "
                                 "manda; nunca force.")

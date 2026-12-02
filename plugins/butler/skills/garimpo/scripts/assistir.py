@@ -6,7 +6,9 @@ vídeo, e roda o watch.py do plugin com os cookies do navegador, motor local: fr
 WhisperX, tudo na máquina, nada sai dela. Poucos frames, largura 768 para ler o texto da tela.
 (O motor Gemini foi removido: na prática sempre retornava erro de alta demanda do serviço.)
 Só vídeos: se o post não tem vídeo (carrossel de imagens), o status fica "sem_video" e quem chamou decide.
-No fim grava <saida>/resultado.json e imprime o mesmo JSON, com os links na ordem recebida.
+No fim grava <saida>/resultado.json e imprime o mesmo JSON, com os links na ordem recebida, e
+`navegador_aberto`: se o navegador dos cookies estava aberto (o Firefox aberto trava o banco de cookies). Só
+informa; False também quando não dá para saber.
 Sai com código 1 se nenhum link deu certo e 2 se faltar ferramenta do plugin.
 
 Uso: python assistir.py URL [URL ...] [--saida PASTA] [--pausa 25] [--navegador firefox]
@@ -88,6 +90,17 @@ def metadados(url, navegador, executar=subprocess.run):
     return m
 
 
+def navegador_aberto(nome, executar=subprocess.run):
+    """True se o navegador dos cookies tem processo aberto; False também quando não dá para saber."""
+    cmd = (["tasklist", "/FI", "IMAGENAME eq %s.exe" % nome, "/NH"] if os.name == "nt" else ["pgrep", "-x", nome])
+    try:
+        r = executar(cmd, capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    # o tasklist sai com 0 mesmo sem achar nada: vale o nome na saída
+    return r.returncode == 0 and (os.name != "nt" or nome.lower() in (r.stdout or "").lower())
+
+
 def comando_watch(scripts, url, a, pasta):
     cmd = [sys.executable, os.path.join(scripts, "watch.py"), url, "--engine", "local",
            "--cookies-from-browser", a.navegador, "--out-dir", pasta]
@@ -140,7 +153,7 @@ def processar(n, url, a, scripts, env, pasta):
         linhas = [l for l in err.splitlines() if "ERROR" in l or "failed" in l]
         erro = evidencia.group(1).strip() if evidencia else (linhas[-1] if linhas else err.strip()[-300:])
         item["erro"] = "timeout" if estourou else (erro or "sem detalhe")
-        item["status"] = "sem_video" if any(m in err + out for m in SEM_VIDEO) else "falhou"
+        item["status"] = "sem_video" if any(m.lower() in (err + out).lower() for m in SEM_VIDEO) else "falhou"
     return item
 
 
@@ -176,6 +189,7 @@ def main():
     saida = a.saida or tempfile.mkdtemp(prefix="video-vault-")
     os.makedirs(saida, exist_ok=True)
     resultados = []
+    aberto = navegador_aberto(a.navegador)
 
     # enumerate sobre a lista: o número do vídeo é a posição, nunca uma chave de dicionário
     for n, url in enumerate(a.urls, start=1):
@@ -184,7 +198,7 @@ def main():
         if n < len(a.urls) and "instagram.com" in a.urls[n]:
             time.sleep(a.pausa)
 
-    texto = json.dumps({"saida": saida, "itens": resultados}, ensure_ascii=False, indent=2)
+    texto = json.dumps({"saida": saida, "navegador_aberto": aberto, "itens": resultados}, ensure_ascii=False, indent=2)
     with open(os.path.join(saida, "resultado.json"), "w", encoding="utf-8") as f:
         f.write(texto)
     print(texto)

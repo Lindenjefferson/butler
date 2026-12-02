@@ -33,9 +33,10 @@ def test_no_vault_da_o_aviso_e_a_regra_de_entrada():
     amb = Ambiente()
     try:
         amb.preparar()
-        amb.escrever("Inbox/Nova.md", nota("Nova"))
+        amb.escrever("Inbox/Nova.md", nota("Nova", links=("Sem destino",)))
         saida = hook(amb, "inicio", amb.caminho("Inbox"))
         assert saida["systemMessage"].startswith("Butler: Inbox com 1 nota")
+        assert "1 link quebrado em 1 nota" in saida["systemMessage"]
         contexto = saida["hookSpecificOutput"]["additionalContext"]
         assert "butler:gerente" in contexto and "sessao-teste" in contexto
         assert "Inbox/Nova.md" in amb.git("ls-files")

@@ -1,7 +1,7 @@
-"""O `estado.json`, que um painel externo lê para mostrar o vault sem ler o terminal.
+"""O `estado.json`: o que o `situacao` e um leitor de fora veem do vault sem ler o terminal.
 
 Fica na pasta de estado do vault (a do histórico, achada pela configuração da máquina), nunca dentro do vault. Não
-guarda conteúdo de nota nem dado sensível: só caminhos, títulos, vereditos e classificações. É regravado por
+guarda conteúdo de nota nem dado sensível: só caminhos, títulos e decisões. É regravado por
 `preparar-historico`, `inicio`, `ponto`, `fim`, `aviso`, `desfazer`, `soltar-sessao` e `liberar-trava`, sempre por arquivo temporário e
 `os.replace` (quem lê nunca vê o arquivo pela metade). O formato, versão 1:
 
@@ -18,23 +18,27 @@ guarda conteúdo de nota nem dado sensível: só caminhos, títulos, vereditos e
         "fora_do_historico": [{"arquivo": "Inbox/Nota.md", "motivo": "dado sensível" | "binário" | "ilegível (...)" | "<erro do git>"}],
         "nomes_nfd": ["Pasta/Nota.md"]
       },
-      "perguntas": [{"pergunta": "...", "proposta": "...", "nota": "Inbox/Nota.md"}],
+      "perguntas": [{"pergunta": "...", "proposta": "...", "nota": "Inbox/Nota.md", "desde": "2026-11-07"}],
       "ultimo_pedido": {
         "id", "rotulo", "inicio", "fim",
-        "notas": [{"acao": "movida" | "criada" | "alterada" | "apagada" | "renomeada", "de": "...", "para": "..."}],
-        "garimpo": [{"url", "nota", "veredito": "✅" | "🤔" | "❌", "classificacao", "destino_sugerido"}],
-        "colhidos": [{"url", "classificacao", "nota"}]
+        "notas": [{"acao": "movida" | "criada" | "alterada" | "apagada" | "renomeada", "de": "...", "para": "..."}]
       }
     }
 
 As `perguntas` do `fim` são as `duvidas` anotadas na trava durante o pedido, mais as do resumo, mais as de um
 pedido anterior que ainda não foram respondidas: elas se acumulam de um `fim` para o outro (sem repetir a mesma
 pergunta sobre a mesma nota) e saem da lista quando o resumo de um `fim` as traz em `respondidas`, ou quando a nota
-que citam deixa de existir no vault (foi fichada, fundida, apagada ou renomeada). Os `avisos` se acumulam do aviso do início da sessão até o `fim` do pedido seguinte, que os limpa depois de o pedido
+que citam deixa de existir no vault (foi fichada, fundida, apagada ou renomeada). `desde` é a data local em que a
+pergunta entrou (repetida, fica a mais velha); a de um estado antigo, sem `desde`, ganha a data do primeiro `fim`. A
+pergunta com mais de `PRAZO_PERGUNTA_DIAS` dias sai da lista quando o `fim` consegue gravá-la como linha `[eu]` na
+seção `## Itens` da nota de pendências; sem a nota, sem a seção, com a nota mudada sem ponto ou com dado sensível na
+linha, continua na lista. Os `avisos` se acumulam do aviso do início da sessão até o `fim` do pedido seguinte, que os limpa depois de o pedido
 os mostrar.
 
 `trava.json` é a fonte da trava; aqui ela é uma cópia. Um leitor que precise da trava exata lê o `trava.json` ao lado.
-Campos novos podem entrar sem subir a `versao`; renomear ou tirar um campo sobe a `versao`.
+Campos novos podem entrar sem subir a `versao`; renomear ou tirar um campo sobe a `versao`. `garimpo` e `colhidos`,
+que só o painel lia, deixaram de ser gravados em `ultimo_pedido`; eram opcionais, e um arquivo antigo que os tenha
+continua lido.
 """
 import datetime
 import json
@@ -43,6 +47,15 @@ import time
 
 ARQUIVO = "estado.json"
 VERSAO = 1
+PRAZO_PERGUNTA_DIAS = 7
+
+
+def vencida(pergunta, hoje):
+    """A pergunta tem `desde` legível e mais de PRAZO_PERGUNTA_DIAS dias em `hoje` (um datetime.date)."""
+    try:
+        return (hoje - datetime.date.fromisoformat(pergunta["desde"])).days > PRAZO_PERGUNTA_DIAS
+    except (TypeError, KeyError, ValueError):
+        return False
 
 
 def ler(pasta):

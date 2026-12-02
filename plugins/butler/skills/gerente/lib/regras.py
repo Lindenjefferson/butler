@@ -6,7 +6,6 @@ pela skill. Títulos de seção, comparados sem acento e sem maiúsculas:
 
 - `## Notas protegidas` e `## Formato rígido`: cada item é `- \\`<caminho ou glob>\\` — <explicação>`. Glob com `*`
   (dentro de uma pasta) e `**` (em qualquer profundidade), relativo ao vault, com `/`.
-- `## Escritas toleradas do painel`: lida pela skill; o script só a repassa.
 - `## Exceções aprendidas`: um item com dois trechos em código, `- \\`<glob>\\` \\`<código de achado>\\` — <por quê>`,
   cala aquele achado da conferência naquelas notas. Item sem o segundo trecho é só texto para a skill.
 - `## Liberações de dado sensível`: `- \\`<impressão digital>\\` — <arquivo e motivo>`, para um alarme falso ou um
@@ -14,23 +13,32 @@ pela skill. Títulos de seção, comparados sem acento e sem maiúsculas:
   libera os binários daquela pasta, nunca um dado sensível num texto. Um valor com cara de digital (hexadecimal)
   vale também como caminho, para uma pasta de nome hexadecimal não ser liberada calada pela metade.
 - `## Caminhos`: `- <nome>: \\`<caminho>\\``, com os nomes `inbox` (padrão `Inbox`), `indice` (a nota índice, sem
-  padrão), `pendencias` (sem padrão), `registro de links` (sem padrão), `veja tambem` (o título da seção de links
+  padrão), `pendencias` (sem padrão), `novidades` (sem padrão), `registro de links` (sem padrão), `veja tambem` (o título da seção de links
   no fim das notas, padrão `Veja também`) e `nuvem` (a raiz da nuvem sincronizada onde o vault está, sem padrão; um
   caminho absoluto do sistema operacional, não relativo ao vault).
 - `## Nuvem: pastas fora da varredura`: cada item é `- \\`<caminho ou glob>\\` — <explicação>`, igual a `Notas
   protegidas`, mas os caminhos são absolutos (fora do vault) e dizem o que a preparação e qualquer rotina que olhe a
   nuvem nunca devem varrer, por privacidade.
 - `## Listas para fichar` (ou `## Listas da colheita`, o título antigo, ainda aceito): `- <classificação>: \\`<caminho>\\`
-  — <explicação>`, a lista em que a skill `fichar` grava cada classificação do garimpo, qualquer uma, não só `filme`,
+  — <explicação>`, a lista em que a triagem, ao fichar, grava cada classificação do garimpo, qualquer uma, não só `filme`,
   `viagem` ou `receita`. `<destino>` no caminho quer dizer uma nota por destino (a nota de cada viagem). Classificação
   sem linha aqui vira nota no Inbox, como todo link. A chave no dicionário devolvido por `situacao` continua
-  `colheita`, por compatibilidade com quem já lê esse campo (ex.: o painel).
+  `colheita`, por compatibilidade com quem já lê esse campo.
 - `## Modo sem supervisão`: ausente, nada muda (uma trava de outra sessão só sai com `--forcar` depois de um sim,
   como sempre). Presente, com `- trava abandonada depois de: \\`<N> min\\``: uma trava mais velha que `<N>` minutos
   (pela `atualizado`) é tratada como abandonada e liberada sozinha pelo próprio `inicio`, sem pedir sim — pensado
   para quando não há ninguém para responder esse sim (um serviço de pé). Só minutos: um valor em outra unidade
   (`2 h`) conta como não declarado. Trava `corrompida` nunca entra nessa conta
   (a idade não é confiável): continua exigindo `--forcar`. Vale só para a trava; não muda nenhuma outra parada.
+- `## Preferências`: cada item é uma frase, `- <preferência>`, sobre como o Butler conduz e mostra as coisas neste
+  vault (o formato de um plano, o que não precisa ser perguntado de novo). O script só repassa, em `preferencias`; a
+  skill lê. Uma preferência nunca dispensa uma parada.
+- `## Pessoa padrão`: `- \\`<valor>\\` — <explicação>`, de quem é uma nota nova quando o conteúdo não indica outra
+  pessoa. Vale o primeiro item com trecho em código que não começa com `<` (o molde não preenchido); devolvida em
+  `pessoa_padrao` (`None` sem a seção).
+- `## Fila`: `- tamanho do lote: \\`<N>\\`` (inteiro maior que zero; outro valor conta como não declarado) e um
+  `- pular: \\`<nome do bloco>\\` — <motivo>` por bloco (um nome que começa com `<` é o molde e não vale), o que a
+  `butler:fila` não pergunta de novo. Devolvida em `fila`, `{"tamanho_lote": <N ou None>, "pular": [<blocos>]}`.
 
 O `CLAUDE.md` da raiz e a própria nota de regras são sempre protegidos, estejam ou não na lista.
 """
@@ -51,12 +59,15 @@ def sem_acento(texto):
 
 class Regras:
     def __init__(self, texto=""):
-        self.protegidas, self.rigidas, self.toleradas = [], [], []
+        self.protegidas, self.rigidas = [], []
         self.excecoes, self.liberacoes, self.caminhos = [], set(), dict(PADROES)
         self.binarios_liberados = []
         self.colheita = {}
         self.nuvem_ignorada = []
         self.sem_supervisao = {}
+        self.preferencias = []
+        self.pessoa_padrao = None
+        self.fila = {"tamanho_lote": None, "pular": []}
         secao, em_codigo = None, False
         for linha in texto.splitlines():
             if linha.lstrip().startswith(("```", "~~~")):
@@ -72,6 +83,18 @@ class Regras:
                 continue
             corpo = item.group(1)
             codigos = _CODIGO.findall(corpo)
+            if secao == "pessoa padrao":
+                if self.pessoa_padrao is None and codigos and not codigos[0].strip().startswith("<"):
+                    self.pessoa_padrao = codigos[0].strip()
+                continue
+            if secao == "fila":
+                par = re.match(r"^([^:`]+):\s*`([^`]+)`", corpo)
+                nome, valor = (sem_acento(par.group(1)), par.group(2).strip()) if par else ("", "")
+                if nome == "tamanho do lote" and valor.isdigit() and int(valor) > 0:
+                    self.fila["tamanho_lote"] = int(valor)
+                elif nome == "pular" and not valor.startswith("<"):
+                    self.fila["pular"].append(valor)
+                continue
             if secao in ("caminhos", "listas para fichar", "listas da colheita", "modo sem supervisao"):
                 par = re.match(r"^([^:`]+):\s*`([^`]+)`", corpo)
                 if par:
@@ -81,6 +104,9 @@ class Regras:
                     # `nuvem` é absoluto: a barra do começo de um caminho do Linux fica.
                     destino[nome] = valor if nome == "nuvem" else valor.lstrip("/")
                 continue
+            if secao == "preferencias":
+                self.preferencias.append(corpo.strip())
+                continue
             if not codigos:
                 continue
             if secao == "notas protegidas":
@@ -89,8 +115,6 @@ class Regras:
                 self.nuvem_ignorada.append(codigos[0].strip())
             elif secao == "formato rigido":
                 self.rigidas.append(codigos[0].strip())
-            elif secao == "escritas toleradas do painel":
-                self.toleradas.append(corpo.strip())
             elif secao == "excecoes aprendidas" and len(codigos) >= 2:
                 self.excecoes.append((codigos[0].strip(), codigos[1].strip()))
             elif secao.startswith("liberacoes"):
@@ -123,11 +147,12 @@ class Regras:
         return int(numero.group(1)) if numero else None
 
     def como_dict(self):
-        return {"protegidas": self.protegidas, "rigidas": self.rigidas, "toleradas": self.toleradas,
+        return {"protegidas": self.protegidas, "rigidas": self.rigidas,
                 "excecoes": [{"glob": g, "codigo": c} for g, c in self.excecoes],
                 "liberacoes": sorted(self.liberacoes),
                 "binarios_liberados": self.binarios_liberados, "caminhos": self.caminhos, "colheita": self.colheita,
-                "nuvem_ignorada": self.nuvem_ignorada, "sem_supervisao": self.sem_supervisao}
+                "nuvem_ignorada": self.nuvem_ignorada, "sem_supervisao": self.sem_supervisao,
+                "preferencias": self.preferencias, "pessoa_padrao": self.pessoa_padrao, "fila": self.fila}
 
 
 def calado(regras, caminho, codigo):

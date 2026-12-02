@@ -1,11 +1,11 @@
 ---
 name: novidades
-description: Dona da nota de novidades do vault. Guarda o que a triagem moveu do Inbox para o destino final recentemente, agrupado por assunto/pasta, para o usuário revisar o conteúdo sem abrir nota por nota. Responde "o que é novidade?", "o que foi triado recentemente?" e tira o item quando o usuário disser que já viu. Só a skill `butler:triagem` acrescenta itens; não use para registrar nada a pedido direto do usuário.
+description: Dona da nota de novidades do vault. Guarda o que a triagem moveu do Inbox para o destino final recentemente, agrupado por assunto/pasta, para o usuário revisar o conteúdo sem abrir nota por nota. Responde "o que é novidade?", "o que foi triado recentemente?" e tira o item quando o usuário disser que já viu. A triagem acrescenta sozinha; o usuário também pode pedir ("adiciona na lista de novidades", "joga no novidades o que triamos hoje") e tirar ("já vi", "já vi tudo", "remove da lista de novidades").
 ---
 
 # Novidades do vault
 
-A nota é a de `novidades` em `## Caminhos` de `Sistema/Regras do Butler.md`, de formato rígido. Só a skill `butler:triagem` acrescenta itens; esta skill só lê, responde e remove pelo aviso do usuário. `B` é o comando do `butler:gerente`.
+A nota é a de `novidades` em `## Caminhos` de `Sistema/Regras do Butler.md`, de formato rígido. A `butler:triagem` acrescenta a cada nota movida; esta skill responde, acrescenta por pedido explícito do usuário e remove pelo aviso dele. `B` é o comando do `butler:gerente`.
 
 ## Formato
 
@@ -22,7 +22,10 @@ Seção `## Itens`, com um subtítulo por nota de destino (`### [[Nota de destin
 
 ## Entrar
 
-Só a skill `butler:triagem` acrescenta, logo depois de mover uma nota (ver o passo dela no `skills/triagem/SKILL.md`). A escrita entra no mesmo pedido e no mesmo `B ponto` daquela nota — não abre um pedido próprio. Nunca acrescente por pedido direto do usuário ou de outra skill: isso descaracteriza a nota como "o que a triagem trouxe".
+- **Pela triagem,** logo depois de mover uma nota (ver o passo dela no `skills/triagem/SKILL.md`). A escrita entra no mesmo pedido e no mesmo `B ponto` daquela nota.
+- **Por pedido explícito do usuário,** para o que já está numa nota do vault: preâmbulo do gerente, uma linha sob o subtítulo da nota (`### [[Nota]]`, ou `### [[Nota#Seção]]` quando ele nomear um trecho), com um resumo de 1 frase tirado da nota, `B fim --arquivos <nota>`. "O que triamos hoje" sai de `B pedidos --desde hoje`. É acréscimo: segue direto.
+- O que não é uma nota do vault (uma coisa a fazer, uma ideia solta) não entra aqui: ofereça, em uma linha, guardar como pendência (`butler:pendencias`).
+- Outra skill nunca acrescenta por conta própria.
 
 ## Consultar
 
@@ -30,6 +33,6 @@ Só a skill `butler:triagem` acrescenta, logo depois de mover uma nota (ver o pa
 
 ## Sair
 
-- O usuário diz que já viu um item, um assunto (a seção inteira) ou "pode limpar tudo": a(s) linha(s) saem sem deixar marca. O histórico guarda o que saiu.
+- O usuário diz que já viu um item, um assunto (a seção inteira) "já vi tudo" ou "pode limpar tudo": a(s) linha(s) saem sem deixar marca. O histórico guarda o que saiu.
 - **Nunca tire um item por achar que o usuário já deve ter visto:** pergunte ou espere o aviso dele.
-- Tirar a(s) linha(s): preâmbulo do gerente, edição, `B ponto`, `B fim`.
+- Tirar a(s) linha(s): preâmbulo do gerente, edição, `B fim --arquivos <nota>`.

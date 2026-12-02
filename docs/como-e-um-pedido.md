@@ -20,35 +20,57 @@ Ao abrir o Claude Code na pasta do vault, o hook do início da sessão diz em um
 
 > tria o Inbox
 
-O `gerente` mede o pedido. Uma pergunta ("o que eu sei sobre o carro?") é respondida direto. Uma anotação é feita e dita em uma linha. Triar o Inbox é um **Lote**: várias notas, uma rotina conhecida.
+O `gerente` mede o pedido. Uma pergunta ("o que eu sei sobre o carro?") é respondida direto. Uma anotação é feita e dita em uma linha. A triagem tem o próprio modo, com plano, descrito na [`triagem`](../plugins/butler/skills/triagem/SKILL.md).
 
-Antes de tocar em qualquer nota, o preâmbulo:
+## 4. O plano do primeiro grupo
 
-- pega a trava, para que outra sessão (ou o painel) não escreva no vault ao mesmo tempo;
+A triagem lê as notas do Inbox, numera todas e mostra as primeiras, até 10, sem mexer em nada:
+
+> **Grupo 1 de 2** (notas 1 a 10 de 14)
+>
+> ### 1 - Furadeira nova
+> - **Status:** ✅ move — ferramenta da casa
+> - **Resumo:** furadeira de impacto comprada para a reforma.
+> - **Destino:** `Casa/Ferramentas/Furadeira nova.md`
+>
+> ### 2 - Receita de pão
+> - **Status:** ❓ precisa de você — é sua ou do casal? Eu poria "casal".
+> - **Resumo:** pão de fermentação natural.
+> - **Destino:** `Casa/Receitas/Receita de pão.md`
+>
+> ### 3 - Vídeo sobre produtividade
+> - **Status:** 🗑️ descarte recomendado — o garimpo deu veredito "não"
+> - ...
+>
+> **Recomendação de descarte:** 3 — veredito "não". É só recomendação: descarto apenas as que você citar.
+>
+> Responda **ok** para aplicar o que está com ✅, ou diga o que muda.
+
+## 5. O "ok" e o grupo aplicado
+
+> ok, a 2 é do casal, descarta a 3
+
+Um "ok" puro aplica só as ✅. Descarte, união de notas e item com ❓ só entram quando você os cita: a recomendação do Butler nunca vale como aprovação.
+
+Com a resposta, o grupo vira um pedido próprio. Antes de tocar em qualquer nota, o preâmbulo:
+
+- pega a trava, para que outra sessão não escreva no vault ao mesmo tempo;
 - grava num ponto próprio tudo o que mudou por fora, para que o desfazer nunca leve junto uma edição sua no Obsidian;
 - avisa em uma linha se uma nota protegida perdeu dados por fora, se há cópia de conflito, se um arquivo tem cara de dado sensível.
 
-## 4. Nota por nota
+Depois, nota por nota, a `triagem` confere a nota contra as regras do vault, move, completa o frontmatter e o "Veja também", atualiza o índice e grava um ponto de retorno só daquela nota. O que você não respondeu fica no Inbox.
 
-Para cada nota do Inbox, a `triagem` confere a nota contra as regras do vault, decide o destino pelo `CLAUDE.md`, move, completa o frontmatter e o "Veja também", atualiza o índice e grava um ponto de retorno só daquela nota.
+## 6. O resumo e o grupo seguinte
 
-Se uma nota tem dúvida (de quem é, para que pasta vai, um dado que contradiz outro), ela fica no Inbox e a triagem segue com as outras. Não há pergunta no meio.
-
-## 5. As dúvidas juntas no fim (✋)
-
-> Ficaram 2 dúvidas:
-> 1. *Receita de pão.md*: é sua, da Ana ou do casal? Eu poria "casal".
-> 2. *Furadeira nova.md*: entra em `Casa/Ferramentas` ou no projeto `Reforma da Varanda`? Eu poria em `Casa/Ferramentas`, que já tem as outras.
-
-Você responde e a triagem aplica. Se você mudar de assunto sem responder, cada dúvida vira uma linha da nota de pendências, e "ficou algo pendente?" a traz de volta.
-
-## 6. O resumo
-
-Todo Lote termina no mesmo formato:
+Cada grupo termina no mesmo formato:
 
 - **O que mudou**, nota por nota: de onde para onde, o que foi completado;
 - **O que ficou esperando você**;
-- **Como desfazer**: "diga *desfaz a triagem do Inbox*".
+- **Como desfazer**: "diga *desfaz a triagem do Inbox, grupo 1*".
+
+Na mesma resposta vem o plano do grupo seguinte, até a lista acabar ou você dizer "para". Se você mudar de assunto sem responder uma dúvida, ela vira uma linha da nota de pendências, e "ficou algo pendente?" a traz de volta.
+
+Quem pede "tria o Inbox sem confirmar" (ou grava isso em `## Preferências`) tem a triagem direta: todas as notas de uma vez, sem plano, com as dúvidas juntas no fim.
 
 ## 7. Desfazer, se precisar
 
@@ -58,8 +80,8 @@ O `gerente` acha o pedido no histórico e tira só o que ele mudou. Se depois vo
 
 > volta a nota do carro como estava ontem
 
-Mostra a diferença antes e só aplica depois do seu sim.
+Se ninguém mexeu na nota depois daquela data, volta direto. Se mexeu, mostra a diferença e o que se perderia, e só aplica depois do seu sim.
 
 ## 8. Aprender
 
-Se o resumo mostrar algo que você queria ter visto antes, diga isso: o Butler propõe uma linha nova em "Notas protegidas". Se uma pergunta for desnecessária, "isso não precisa perguntar" vira uma exceção. As duas só entram na nota de regras depois do seu sim, e você pode editá-las no Obsidian quando quiser.
+Se o resumo mostrar algo que você queria ter visto antes, diga isso: o Butler propõe uma linha nova em "Notas protegidas". Se uma pergunta for desnecessária, "isso não precisa perguntar" vira uma exceção. Um jeito de conduzir que você quer sempre ("quero o plano assim") vira uma linha em "Preferências". As três só entram na nota de regras depois do seu sim, e você pode editá-las no Obsidian quando quiser.

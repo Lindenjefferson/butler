@@ -77,31 +77,28 @@ O vault precisa de um `CLAUDE.md` na raiz com as regras dele (pastas, frontmatte
 |---|---|
 | [`gerente`](plugins/butler/skills/gerente/SKILL.md) | Entrada de todo pedido que altera o vault: mede, conduz, para nos pontos de risco, resume e desfaz; rotinas de revisar, registrar, remover e arquivar |
 | [`preparar`](plugins/butler/skills/preparar/SKILL.md) | Cria o histórico, a nota de regras e a de pendências; refaz só o que falta |
-| [`triagem`](plugins/butler/skills/triagem/SKILL.md) | Tria o Inbox pelas regras do vault, nota por nota |
+| [`triagem`](plugins/butler/skills/triagem/SKILL.md) | Tria o Inbox pelas regras do vault: plano por grupo de até 10 notas, aplicado com o seu ok (inclui fichar numa lista declarada e unir a uma nota existente) |
 | [`garimpo`](plugins/butler/skills/garimpo/SKILL.md) | Assiste ao vídeo ou lê a página de um link, investiga o que ele cita e grava a nota no Inbox |
 | [`fila`](plugins/butler/skills/fila/SKILL.md) | Conduz uma fila grande de links pelo garimpo, lote por lote, com progresso e triagem periódica |
-| [`fichar`](plugins/butler/skills/fichar/SKILL.md) | Chamada pela triagem: grava um filme, uma receita ou outra classificação com destino declarado — uma linha numa lista compartilhada, ou uma seção inteira numa nota por assunto (viagem) — e apaga a nota do Inbox |
-| [`fundir`](plugins/butler/skills/fundir/SKILL.md) | Chamada pela triagem: decide, com o usuário, se uma nota do Inbox entra como seção nova numa nota já existente do mesmo assunto (achada por busca, não declarada) |
 | [`pendencias`](plugins/butler/skills/pendencias/SKILL.md) | Guarda o que ficou para depois e responde o que está pendente |
-| [`consultar`](plugins/butler/skills/consultar/SKILL.md) | Responde "o que eu sei sobre X?" com os links das notas; só lê |
+| [`consultar`](plugins/butler/skills/consultar/SKILL.md) | Responde "o que eu sei sobre X?" com os links das notas e resume o Inbox; só lê |
 | [`redigir`](plugins/butler/skills/redigir/SKILL.md) | A forma do texto das notas, para quem lê: guia das outras skills e pedido direto de "melhora a leitura da nota X", com proposta antes e conferência de que nenhum dado saiu |
 | [`projeto`](plugins/butler/skills/projeto/SKILL.md) | Cria ou atualiza a nota curta de um projeto a partir do repositório dele |
 | [`ideia`](plugins/butler/skills/ideia/SKILL.md) | Desenvolve uma nota de ideia: pesquisa, funcionalidades, furos, veredito, promoção a projeto |
-| [`ideia-para-inbox`](plugins/butler/skills/ideia-para-inbox/SKILL.md) | Grava uma ideia curta (texto ou áudio transcrito) como nota nova no Inbox, sem pesquisar; feita para um serviço chamar, como um bot |
 | [`explorar`](plugins/butler/skills/explorar/SKILL.md) | Explora um pedaço já triado do vault (pasta, notas ou tema), pesquisa mais e propõe enxugar e organizar; aplica só o que o usuário aprovar, bloco por bloco |
 | [`pesquisador`](plugins/butler/agents/pesquisador.md) | Agente que pesquisa sem gravar nada: lê as notas indicadas e a web e devolve um relatório com fontes, que o gerente aplica com o texto à vista |
-| [`programas`](plugins/butler/skills/programas/SKILL.md) | Atualiza o inventário de programas da máquina e o JSON do winget |
+| [`programas`](plugins/butler/skills/programas/SKILL.md) | Atualiza o inventário de programas da máquina (com o JSON do winget) e o das ferramentas do Claude Code |
 | [`atualizar`](plugins/butler/skills/atualizar/SKILL.md) | Atualiza o plugin e aplica as notas de cada versão |
-| [`butler.py`](plugins/butler/skills/gerente/butler.py) | O que se confere sem modelo: histórico, trava, pontos, desfazer, renomear, apagar, conferência, revisão, dado sensível, `estado.json`, diário de pedidos |
+| [`butler.py`](plugins/butler/skills/gerente/butler.py) | O que se confere sem modelo: histórico, trava, pontos, desfazer, renomear, apagar, conferência, revisão, árvore, dado sensível, `estado.json`, diário de pedidos |
 | [`hooks`](plugins/butler/hooks/hooks.json) | Aviso de uma linha no início da sessão num vault do Butler; guarda que nega escrita no vault fora de um pedido do gerente; trava solta no fim |
 
 ## O que sai da sua máquina
 
 Nada além do que o Claude Code já envia na conversa. O histórico do vault fica só nesta máquina, sem remoto: o script recusa trabalhar com um remoto configurado. Arquivos com cara de dado sensível (senha, cartão, CPF, RG, token) e binários (imagens, PDFs) ficam fora do histórico até você liberá-los, e o script nunca mostra o valor achado, só o tipo e a linha.
 
-## Painel
+## Uso por um serviço de fora
 
-O Butler funciona sozinho, pelo terminal. Um painel externo pode mostrar o vault lendo o `estado.json` que o Butler grava na pasta do histórico (o formato está na docstring de [`lib/estado.py`](plugins/butler/skills/gerente/lib/estado.py)), ler `B diario` para o que não virou nota (trava ocupada, abandonada por prazo, `fim` recusado) e chamar as skills pelo nome (`/butler:triagem`, `/butler:garimpo <links>`, `/butler:consultar <pergunta>`, `/butler:gerente arquiva <nota>`).
+O Butler funciona sozinho, pelo terminal. Um serviço de fora pode ler o `estado.json` que o Butler grava na pasta do histórico (o formato está na docstring de [`lib/estado.py`](plugins/butler/skills/gerente/lib/estado.py)), ler `B diario` para o que não virou nota (trava ocupada, abandonada por prazo, `fim` recusado) e chamar as skills pelo nome (`/butler:triagem`, `/butler:garimpo <links>`, `/butler:consultar <pergunta>`, `/butler:gerente arquiva <nota>`).
 
 ## Para onde vai
 

@@ -28,18 +28,18 @@ Cada componente tem **uma** fonte de verdade, o próprio arquivo. Os outros docu
 
 | O quê | Onde |
 |---|---|
-| Medir o pedido, preâmbulo, paradas, conferência, pontos, resumo, aprender, desfazer | [`skills/gerente/SKILL.md`](plugins/butler/skills/gerente/SKILL.md); desfazer e as rotinas (revisar, registrar, remover, arquivar), em [`references/`](plugins/butler/skills/gerente/references/), um arquivo por rotina |
-| Cada rotina com skill própria | `plugins/butler/skills/<rotina>/SKILL.md` (`preparar`, `triagem`, `garimpo`, `fila`, `fichar`, `fundir`, `pendencias`, `consultar`, `redigir`, `projeto`, `ideia`, `ideia-para-inbox`, `explorar`, `programas`, `atualizar`) |
+| Medir o pedido, preâmbulo, paradas, conferência, pontos, resumo, aprender, desfazer | [`skills/gerente/SKILL.md`](plugins/butler/skills/gerente/SKILL.md); desfazer, aprender com o uso, trava ocupada e vault sem histórico, e as rotinas (revisar, registrar, remover, arquivar), em [`references/`](plugins/butler/skills/gerente/references/), um arquivo por assunto |
+| Cada rotina com skill própria | `plugins/butler/skills/<rotina>/SKILL.md` (`preparar`, `triagem`, `garimpo`, `fila`, `pendencias`, `consultar`, `redigir`, `projeto`, `ideia`, `explorar`, `programas`, `atualizar`); fichar e fundir, em [`skills/triagem/references/`](plugins/butler/skills/triagem/references/) |
 | Agente de pesquisa (só leitura) | [`agents/pesquisador.md`](plugins/butler/agents/pesquisador.md); o teste das ferramentas, em `hooks/tests/test_plugin_integrity.py` |
 | Subcomandos do script, códigos de saída | docstring de [`butler.py`](plugins/butler/skills/gerente/butler.py) |
 | Histórico fora do vault, configuração do git, pontos | docstring de [`lib/historico.py`](plugins/butler/skills/gerente/lib/historico.py) |
 | Onde fica o histórico de cada vault (`maquina.json`), pastas proibidas | docstring de [`lib/config.py`](plugins/butler/skills/gerente/lib/config.py) |
 | Trava, retomada, sessão que caiu | docstring de [`lib/trava.py`](plugins/butler/skills/gerente/lib/trava.py) |
-| Formato do `estado.json` (lido pelo painel) | docstring de [`lib/estado.py`](plugins/butler/skills/gerente/lib/estado.py) |
+| Formato do `estado.json` | docstring de [`lib/estado.py`](plugins/butler/skills/gerente/lib/estado.py) |
 | Formato da nota de regras do vault | docstring de [`lib/regras.py`](plugins/butler/skills/gerente/lib/regras.py); o molde, em [`skills/preparar/templates/`](plugins/butler/skills/preparar/templates/) |
 | O que conta como dado sensível | docstring de [`lib/sensivel.py`](plugins/butler/skills/gerente/lib/sensivel.py) |
 | Achados da conferência e da revisão | docstring de [`lib/conferencia.py`](plugins/butler/skills/gerente/lib/conferencia.py) |
-| O que não virou nota (trava ocupada, abandonada por prazo, `fim` recusado por `sem_ponto`) | docstring de [`lib/diario.py`](plugins/butler/skills/gerente/lib/diario.py) |
+| O que não virou nota (trava ocupada, abandonada por prazo, `fim` recusado por `sem_ponto`, negação da guarda, erro de uso do script) | docstring de [`lib/diario.py`](plugins/butler/skills/gerente/lib/diario.py) |
 | Mudanças de fora, desfazer, renomear | docstring de [`lib/operacoes.py`](plugins/butler/skills/gerente/lib/operacoes.py) |
 | Hooks de sessão | docstring de [`hooks/sessao.py`](plugins/butler/hooks/sessao.py), registrados em [`hooks/hooks.json`](plugins/butler/hooks/hooks.json) |
 | Testes | `plugins/butler/skills/*/tests/`, `plugins/butler/hooks/tests/` |
@@ -78,4 +78,4 @@ Num clone novo, instale o `pre-commit` de segredos e caracteres invisíveis, ven
 - Trabalho numa branch `feat/...` ou `fix/...` a partir da `main`, entregue por PR. Mudança só de documentação fora do que se instala vai numa branch `docs/...`, sem subir a versão.
 - **Major, minor e patch.** Major quando um `estado.json`, uma nota de regras ou um histórico da versão anterior deixam de ser legíveis; minor quando há comportamento novo; patch quando é só correção.
 - Cada release sobe a `version` de `plugin.json` e ganha uma seção no [`UPGRADING.md`](plugins/butler/UPGRADING.md) com os itens entregues, o PR e o parágrafo **Ao atualizar** ("nada muda" quando nada muda).
-- Merge e instalação do plugin atualizado só com pedido explícito do dono.
+- Merge e instalação do plugin atualizado só com pedido explícito do dono; a instalação é pela skill `butler:atualizar`, que aplica o **Ao atualizar**, não por `claude plugin install` à mão.

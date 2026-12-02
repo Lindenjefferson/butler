@@ -2,7 +2,9 @@
 
 **Mudanças de fora.** Tudo o que mudou no vault desde o último ponto foi feito fora do Butler. `registrar_fora` grava
 essas mudanças num ponto próprio, antes de o pedido começar, e relata o que merece aviso: nota protegida que perdeu
-linhas ou foi apagada, cópia de conflito nova, mudança no `CLAUDE.md` ou nas regras e nome em NFD. Arquivo com dado
+linhas ou foi apagada, cópia de conflito nova, mudança no `CLAUDE.md` ou nas regras, nome em NFD, link que ficou sem destino
+(`links_quebrados`: nas notas mudadas, ou apontando para uma que sumiu) e nota renomeada com o `title` antigo
+(`titulos_diferentes`). Arquivo com dado
 sensível e binário (imagem, PDF) ficam fora do ponto, a menos que a impressão digital esteja liberada nas regras, e
 voltam a aparecer a cada pedido até a pessoa decidir. Arquivo que o git não consegue ler fica fora e é relatado; o
 histórico continua funcionando. Na retomada de um pedido (`inicio` chamado de novo no meio dele), o que está sem
@@ -19,7 +21,11 @@ estiver livre (comparado sem maiúsculas, como o Windows compara).
 lista os pedidos que a mudaram depois: quem chama mostra as duas versões e pede o sim antes de `--aplicar`.
 
 **Renomear** move a nota e reescreve os wikilinks que apontam para ela (`[[Nome]]`, `[[Nome|apelido]]`,
-`[[Nome#seção]]`, `![[Nome]]` e a forma com caminho), mantendo apelido e seção.
+`[[Nome#seção]]`, `![[Nome]]` e a forma com caminho), mantendo apelido e seção. Quando o nome muda, troca também o
+`title` do frontmatter e o primeiro H1 fora de código da própria nota, só se forem exatamente o nome antigo (as aspas
+que havia ficam; o nome novo que o YAML leria errado, como `Nota #1`, ganha aspas duplas). Um título diferente do nome
+fica como está. Uma pasta (`renomear_pasta`) vai inteira, num `os.rename` só, e os links com caminho para o que
+estava dentro dela passam a apontar para o lugar novo; o link só com o nome continua valendo.
 """
 import os
 import re
@@ -27,7 +33,7 @@ import subprocess
 import tempfile
 import unicodedata
 
-from . import notas, sensivel
+from . import conferencia, notas, sensivel
 from .regras import SEMPRE_PROTEGIDAS, calado
 
 
@@ -72,6 +78,14 @@ def registrar_fora(hist, regras, rotulo, pedido, ignorar=None):
         sha, gravados, nao_gravados = hist.gravar(gravar, "fora", f"mudanças de fora, antes de: {rotulo}", pedido)
     for item in nao_gravados:
         avisos["fora_do_historico"].append({"arquivo": item["arquivo"], "motivo": item["motivo"]})
+    avisos["links_quebrados"], avisos["titulos_diferentes"] = [], []
+    if itens:  # a varredura de links só roda quando algo mudou por fora: o aviso do início fica rápido
+        presentes = [c for e, c in itens if e != "apagado" and os.path.isfile(notas.absoluto(hist.vault, c))]
+        avisos["links_quebrados"] = conferencia.quebrados_por(hist.vault, regras, tocados=presentes,
+                                                              removidos=[c for e, c in itens if e == "apagado"])
+        avisos["titulos_diferentes"] = [
+            c for c in presentes if c.lower().endswith(".md") and any(
+                a["codigo"] == "titulo_diferente" for a in conferencia.conferir(hist.vault, c, regras)["achados"])]
     return {"ponto": sha, "arquivos": [{"estado": e, "arquivo": c} for e, c in itens],
             "gravados": len(gravados), **avisos}
 
@@ -296,10 +310,95 @@ def publico(plano, conteudo=()):
 
 # -- renomear ----------------------------------------------------------------------------------------------------
 
+def tirar_vazias_do_inbox(vault, pasta, inbox):
+    """Tira `pasta` (relativa) e as de cima enquanto estiverem vazias e abaixo do Inbox; nunca o Inbox. Só `os.rmdir`:
+    pasta com qualquer arquivo, ou presa pelo sincronizador, fica. Devolve as que saíram."""
+    saiu, raiz = [], inbox.strip("/").lower() + "/"
+    while pasta.lower().startswith(raiz):
+        try:
+            os.rmdir(notas.absoluto(vault, pasta))
+        except OSError:
+            break
+        saiu.append(pasta)
+        pasta = pasta.rsplit("/", 1)[0]
+    return saiu
+
+
+def renomear_pasta(vault, de, para):
+    """Move a pasta inteira e reescreve os wikilinks com caminho (`[[de/Nota]]` vira `[[para/Nota]]`). Link só com
+    o nome continua valendo, porque os nomes não mudam. Recusa quando `para` já existe ou fica dentro de `de`.
+    Devolve (movidos, tocadas, ilegiveis): `movidos` é a lista de (caminho antigo, caminho novo) de cada arquivo."""
+    de, para = de.strip("/"), para.strip("/")
+    origem, destino = notas.absoluto(vault, de), notas.absoluto(vault, para)
+    if not os.path.isdir(origem):
+        raise FileNotFoundError(f"{de} não existe")
+    if (para + "/").lower().startswith(de.lower() + "/"):
+        raise FileExistsError(f"{para} fica dentro de {de}")
+    if os.path.exists(destino):
+        raise FileExistsError(f"{para} já existe")
+    nfc = lambda texto: unicodedata.normalize("NFC", texto).lower()
+    prefixo = nfc(de) + "/"
+    lista = notas.arquivos(vault)
+    movidos = [(c, para + c[len(de):]) for c in lista if c.lower().startswith(de.lower() + "/")]
+    novo_de = dict(movidos)
+
+    def trocar(casado, codigo):
+        inteiro, dentro = casado.group(0), casado.group(1)
+        alvo, resto = re.match(r"^([^|#^]*)(.*)$", dentro, re.S).groups()
+        limpo = alvo.strip().lstrip("/")
+        if not nfc(limpo).startswith(prefixo) or codigo(casado.start()):
+            return inteiro
+        return f"{'![[' if inteiro.startswith('!') else '[['}{para}{limpo[len(de):]}{resto}]]"
+
+    novos, ilegiveis = {}, []
+    for caminho in lista:
+        if not caminho.lower().endswith(".md"):
+            continue
+        with open(notas.absoluto(vault, caminho), "rb") as arquivo:
+            bruto = arquivo.read()
+        try:
+            texto = bruto.decode("utf-8")
+        except UnicodeDecodeError:
+            ilegiveis.append(novo_de.get(caminho, caminho))
+            continue
+        codigo = notas.em_codigo(texto)
+        novo = re.sub(r"!?\[\[([^\]\n]+?)\]\]", lambda casado: trocar(casado, codigo), texto)
+        if novo != texto:
+            novos[novo_de.get(caminho, caminho)] = novo
+    os.makedirs(os.path.dirname(destino), exist_ok=True)
+    os.rename(origem, destino)  # um passo só: a pasta inteira
+    for caminho, novo in novos.items():
+        with open(notas.absoluto(vault, caminho), "wb") as arquivo:
+            arquivo.write(novo.encode("utf-8"))
+    return movidos, list(novos), ilegiveis
+
+
+_PEDE_ASPAS = re.compile(r"""^[\[{&*!|>'"%@`-]| #|: """)  # o YAML leria outra coisa sem aspas
+
+
+def _trocar_titulo(texto, antigo, novo):
+    """Troca o `title` do frontmatter e o primeiro H1 fora de código, só quando são exatamente o nome antigo."""
+    bloco = re.match(r"(?:\ufeff)?---\r?\n(.*?)^---[ \t]*$", texto, re.S | re.M)
+    if bloco:
+        linha = re.search(r"^title:[ \t]*(.*?)[ \t]*$", bloco.group(1), re.M)
+        valor = linha.group(1) if linha else ""
+        aspas = valor[0] if len(valor) >= 2 and valor[0] in "\"'" and valor[-1] == valor[0] else ""
+        if linha and (valor[1:-1] if aspas else valor) == antigo:
+            if not aspas and _PEDE_ASPAS.search(novo):
+                aspas = '"'
+            inicio = bloco.start(1) + linha.start(1)
+            texto = texto[:inicio] + aspas + novo + aspas + texto[bloco.start(1) + linha.end(1):]
+    codigo = notas.em_codigo(texto)
+    h1 = next((c for c in re.finditer(r"^# " + re.escape(antigo) + r"[ \t]*$", texto, re.M)
+               if not codigo(c.start())), None)
+    return texto[:h1.start()] + "# " + novo + texto[h1.end():] if h1 else texto
+
+
 def renomear(vault, de, para):
     """Move `de` para `para` e reescreve os wikilinks fora de código. Devolve três listas de notas: as que tiveram
     link trocado; as que não são UTF-8, que não são lidas nem tocadas; e as que têm um link só com o nome antigo
-    quando outra nota tem esse mesmo nome (o link pode ser de qualquer uma das duas, então fica como está).
+    quando outra nota tem esse mesmo nome (o link pode ser de qualquer uma das duas, então fica como está); e, por
+último, se trocou o `title` ou o H1 da própria nota.
 
     Todas as notas são lidas e os textos novos calculados antes de mover: um arquivo que não dá para ler (preso pelo
     sincronizador) interrompe a operação sem nada ter mudado."""
@@ -326,7 +425,7 @@ def renomear(vault, de, para):
         prefixo = "![[" if inteiro.startswith("!") else "[["
         return f"{prefixo}{novo_alvo}{resto}]]"
 
-    novos, ilegiveis, ambiguas = {}, [], []
+    novos, ilegiveis, ambiguas, texto_de = {}, [], [], None
     for caminho in lista:
         if not caminho.lower().endswith(".md"):
             continue
@@ -341,11 +440,19 @@ def renomear(vault, de, para):
         novo = re.sub(r"!?\[\[([^\]\n]+?)\]\]", lambda casado: trocar(casado, codigo), texto)
         if novo != texto:
             novos[para if caminho == de else caminho] = novo
+        if caminho == de:
+            texto_de = texto
         if solto_ambiguo and any(nfc(alvo) == nome(de) for alvo in notas.wikilinks(texto)):
             ambiguas.append(para if caminho == de else caminho)
+    antigo, novo_nome = sem_md(de.rsplit("/", 1)[-1]), sem_md(para.rsplit("/", 1)[-1])
+    com_link, titulo = list(novos), False
+    if texto_de is not None and antigo != novo_nome:
+        trocado = _trocar_titulo(novos.get(para, texto_de), antigo, novo_nome)
+        if trocado != novos.get(para, texto_de):
+            novos[para], titulo = trocado, True
     os.makedirs(os.path.dirname(destino), exist_ok=True)
-    os.replace(origem, destino)  # a pasta de origem fica, mesmo vazia: tirá-la é decisão do `CLAUDE.md`
+    os.replace(origem, destino)  # a subpasta do Inbox que ficou vazia sai em quem chama; as outras ficam
     for caminho, novo in novos.items():
         with open(notas.absoluto(vault, caminho), "wb") as arquivo:
             arquivo.write(novo.encode("utf-8"))
-    return list(novos), ilegiveis, ambiguas
+    return com_link, ilegiveis, ambiguas, titulo

@@ -1,10 +1,12 @@
 """Butler: o que o gerente do vault confere e grava sem depender de um modelo.
 
-Uso: python butler.py <subcomando> [--vault PASTA] [opções]. Sem `--vault`, usa o vault configurado que contém a
-pasta atual (ou a própria pasta atual). Todo subcomando imprime um JSON em UTF-8 e sai com:
-0 ok; 2 erro de uso, de pasta ou de arquivo (o JSON traz `erro`); 3 trava ocupada por outro pedido; 4 sem histórico
+Uso: python butler.py [--vault PASTA] <subcomando> [--vault PASTA] [opções] (dado nos dois lugares, vale o do
+subcomando). Sem `--vault`, usa o vault configurado que contém a pasta atual (ou a própria pasta atual). Todo
+subcomando imprime um JSON em UTF-8 e sai com:
+0 ok; 2 erro de uso (também o de argumentos, em JSON), de pasta ou de arquivo (o JSON traz `erro`); 3 trava ocupada por outro pedido; 4 sem histórico
 para o que foi pedido; 5 token que não é o da trava em vigor; 6 o `fim` achou arquivo mudado sem ponto. `ponto`, `fim`, `inicio` e `desfazer` devolvem
-`estado_gravado: false` quando não deu para gravar o estado.json.
+`estado_gravado: false` quando não deu para gravar o estado.json. `inicio`, `ponto`, `apagar` e `fim` recusam (saída 2,
+`rotulo_recusado` com os tipos) um `--rotulo` com dado sensível (ver lib/sensivel.py).
 
 Subcomandos:
   preparar-historico [--historico DIR] [--so-conferir]
@@ -19,7 +21,7 @@ Subcomandos:
   inicio --rotulo R [--sessao ID] [--continuando ARQUIVO ...]
       Pega a trava (a mesma sessão retoma a dela) e grava o ponto das mudanças de fora. Devolve `token`, `pedido`,
       `rotulo` (numa retomada, o do pedido retomado, que pode não ser o `--rotulo` de agora), `historico_ok`,
-      `motivo` e `mudancas_de_fora`, com os avisos que o aviso do início da sessão já tinha gravado e nenhum pedido
+      `motivo` e `mudancas_de_fora` (as listas de aviso estão em lib/operacoes.py), com os avisos que o aviso do início da sessão já tinha gravado e nenhum pedido
       mostrou ainda. Sem histórico, pega a trava do mesmo jeito e diz o motivo. Numa retomada, traz
       também `pontos_do_pedido` e as `duvidas` já anotadas; `--continuando` tira da varredura de mudança de fora os
       arquivos que já são sabidamente do próprio pedido, ainda sem ponto. Trava ocupada mais velha do que o prazo
@@ -27,27 +29,39 @@ Subcomandos:
   ponto --token T --rotulo R ARQUIVO...
       Grava um ponto com só esses arquivos (um apagado ou movido entra pelo caminho antigo e pelo novo). Recusa
       pasta, arquivo ilegível, arquivo com dado sensível e binário, e os devolve em `recusados`. Cada ponto leva o
-      rótulo do pedido (o do `inicio`), que `pedidos` e `desfazer` mostram.
+      rótulo do pedido (o do `inicio`), que `pedidos` e `desfazer` mostram. Devolve em `conferencia` os achados das
+      notas gravadas (ver lib/conferencia.py), só das que têm algum.
   duvida --token T --pergunta P [--proposta X] [--nota ARQ]
       Anota na trava uma dúvida de um Lote, na hora em que ela aparece: volta na retomada e entra nas `perguntas`
       do `fim`, mesmo que a conversa tenha sido compactada no meio.
-  fim --token T [--resumo ARQ.json | --resumo -] [--sem-ponto-ok]
+  fim --token T [--arquivos ARQUIVO ...] [--rotulo R] [--resumo ARQ.json | --resumo - | --resumo '{...}']
+      [--sem-ponto-ok]
+      Com `--arquivos` e histórico, grava antes um ponto com esses arquivos, como o `ponto` (rótulo `--rotulo` ou,
+      sem ele, o do pedido), e a resposta traz `ponto`, `gravados`, `recusados` e `conferencia`, também na saída 6;
+      sem histórico, ignora os arquivos (`ponto: null`). É assim que um Direto fecha numa chamada só.
       Com histórico, confere antes se algum arquivo do vault mudou desde o último ponto (fora da `.obsidian`). Se
       mudou, sai com 6 e a lista em `sem_ponto`, sem soltar a trava: grave o ponto do que o pedido tocou e rode de
       novo; `--sem-ponto-ok` solta mesmo assim (o resto mudou por fora e entra no próximo pedido como mudança de
-      fora). Depois grava o resumo no estado.json (campos `notas`, `garimpo`, `colhidos`, `perguntas`, estas
-      somadas às `duvidas` anotadas e às de pedidos anteriores ainda sem resposta), limpa os avisos já mostrados e
+      fora). Na saída 6, `ponto_pronto` traz a linha de argumentos do `ponto` com todos os arquivos sem ponto e o
+      rótulo do pedido, com aspas do POSIX: tire dela o que o pedido não tocou. Depois grava o resumo no estado.json
+      (campos `notas`, `perguntas`, estas somadas às `duvidas` anotadas e às de pedidos anteriores ainda sem resposta), limpa os avisos já mostrados e
       solta a trava. `respondidas` no resumo (itens com `pergunta` e/ou `nota`) tira da lista as perguntas de
-      pedidos anteriores que já foram respondidas.
+      pedidos anteriores que já foram respondidas. `links_quebrados_novos`: os links sem destino que os pontos do
+      pedido deixaram (nas notas tocadas, ou apontando para uma que saiu); só avisa, nunca recusa. Cada pergunta
+      leva `desde` (ver lib/estado.py); a que passou de 7 dias vira linha `[eu]` no fim de `## Itens` da nota de
+      pendências, num ponto do tipo `pergunta`, e sai da lista; `viraram_pendencia` traz as que saíram ({"pergunta",
+      "nota"}). Sem a seção, com a nota mudada sem ponto ou com dado sensível na linha, a pergunta fica na lista.
   aviso [--sessao ID]
       O aviso do início da sessão: com a trava livre, pega a trava em nome da sessão, grava as mudanças de fora e
-      solta; devolve `linha`. Com BUTLER_SO_LEITURA=1 (uma consulta pelo painel, por exemplo), não grava nada.
+      solta; devolve `linha`, que conta os links quebrados do vault de agora (`N links quebrados em M notas`), sem
+      guardar nada; um erro de leitura nessa contagem só tira a parte da linha. Com BUTLER_SO_LEITURA=1 (uma consulta por um serviço de fora, por exemplo), não grava nada.
   soltar-sessao --sessao ID
       Solta a trava se for daquela sessão (hook de fim de sessão).
   liberar-trava --forcar
       Solta a trava de outra sessão, depois do sim do usuário.
-  pedidos [--nota ARQ] [--limite N] [--todos]
-      Os pedidos gravados, do mais novo ao mais velho (`--todos` inclui os pontos das mudanças de fora). Este,
+  pedidos [--nota ARQ] [--desde hoje|ontem|AAAA-MM-DD] [--limite N] [--todos]
+      Os pedidos gravados, do mais novo ao mais velho (`--todos` inclui os pontos das mudanças de fora). `--desde`
+      traz os pedidos a partir do começo daquele dia (hora local, devolvido em `desde`), sem o teto de 20. Este,
       `mostrar` e `desfazer` precisam só do git, não da nota de regras: é assim que o preparar a restaura.
   mostrar --pedido ID
       O diff do que o pedido mudou.
@@ -58,6 +72,9 @@ Subcomandos:
       ocupa vai para `nome_ocupado`, que aceitar não resolve.
   renomear --token T DE PARA
       Move a nota, reescreve os wikilinks que apontam para ela e grava tudo num ponto, com o filtro do `ponto`.
+      `DE` pasta: move a pasta inteira de uma vez (`movidos`, cada um com `de` e `para`), reescreve os links com
+      caminho e recusa se `PARA` já existe ou fica dentro de `DE`. Numa nota, a subpasta do Inbox que ficou vazia sai
+      junto (`pastas_removidas`); as outras ficam. `titulo_atualizado: true` quer dizer que o `title` e/ou o H1, que eram o nome antigo, viraram o novo.
       `links_markdown: true` quer dizer que o vault usa links em Markdown, que ele não reescreve.
       `links_nao_conferidos` lista as notas que não são UTF-8: ficam como estão, com os links por conferir à mão.
       `links_ambiguos` lista as notas com link só pelo nome antigo quando outra nota tem esse nome: não são trocados.
@@ -65,26 +82,36 @@ Subcomandos:
       Apaga os arquivos e grava a saída deles num ponto: é por aqui que uma nota é apagada, nunca por um `rm`.
       Recusa tudo (saída 2, nada apagado) se algum não for um arquivo do vault, ficar fora do Inbox sem
       `--fora-do-inbox`, ou tiver uma versão que o histórico não guarda (sem ponto, ou fora dele por dado sensível
-      ou binário): o desfazer não o devolveria. A pasta fica, mesmo vazia.
+      ou binário): o desfazer não o devolveria. Subpasta do Inbox que ficou vazia sai junto (`pastas_removidas`); as
+      outras ficam. `apontam` lista os links que ficaram
+      apontando para o que saiu ({"arquivo", "alvo"}).
   conferir ARQUIVO...
-      A conferência do toque (ver lib/conferencia.py).
+      A mesma conferência do `ponto`, sem gravar: para olhar uma nota antes de tocar (ver lib/conferencia.py).
   sensivel ARQUIVO...
       Só a detecção de dado sensível.
   revisar
       A conferência no vault inteiro, mais a árvore de pastas, pastas vazias, cópias de conflito, nomes em NFD,
-      notas fora do índice, links quebrados citados por várias notas, possíveis duplicatas e se o vault usa links
-      em Markdown (ver lib/conferencia.py).
-  diario [--limite N]
+      notas fora do índice, links quebrados citados por várias notas, possíveis duplicatas, se o vault usa links
+      em Markdown e o `CLAUDE.md` contra a árvore (`claude_md`) (ver lib/conferencia.py).
+  arvore [PASTA] [--notas]
+      Só lê, sem trava: as pastas do vault (ou a partir de PASTA), com a contagem de notas de cada uma, o `total` e
+      o `texto` pronto, uma pasta por linha (`Nome/ (N)`, dois espaços de recuo por nível); com `--notas`, as notas
+      de cada pasta embaixo dela, sem `.md`. PASTA que não existe ou sai do vault: saída 2.
+  diario [--limite N] [--resumo]
       Os últimos N eventos do diário de pedidos (ver lib/diario.py): o que não virou nota (trava ocupada, trava
-      abandonada por prazo, `fim` recusado por `sem_ponto`) e o início/fim de cada pedido. Só lê.
+      abandonada por prazo, `fim` recusado por `sem_ponto`, negação da guarda, erro de uso deste script, só com o
+      comando e o nome das opções) e o início/fim de cada pedido. `--resumo` conta o diário inteiro por tipo. Só lê.
 
 As regras de cada parte estão nas docstrings de lib/: historico.py (o git fora do vault), trava.py, estado.py (o
-formato que o painel lê), regras.py (a nota de regras do vault), sensivel.py, conferencia.py, operacoes.py
+formato do estado.json), regras.py (a nota de regras do vault), sensivel.py, conferencia.py, operacoes.py
 (mudanças de fora, desfazer, renomear) e diario.py (o que fica registrado fora de uma nota).
 """
 import argparse
+import datetime
 import json
 import os
+import re
+import shlex
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -178,8 +205,16 @@ def saida(dados, codigo=OK):
     return codigo
 
 
+def _inbox(ctx):
+    return (ctx.regras.caminho("inbox") if ctx.regras else None) or "Inbox"
+
+
+def _pasta_de(caminho):
+    return caminho.rsplit("/", 1)[0] if "/" in caminho else ""
+
+
 def _contar_inbox(ctx):
-    pasta = (ctx.regras.caminho("inbox") if ctx.regras else None) or "Inbox"
+    pasta = _inbox(ctx)
     raiz = notas.absoluto(ctx.vault, pasta)
     if not os.path.isdir(raiz):
         return 0
@@ -205,7 +240,8 @@ def _pontos_do_pedido(ctx, pedido):
             for c in operacoes.commits_do_pedido(ctx.hist, pedido)]
 
 
-AVISOS = ("protegidas_com_remocao", "copias_conflito", "regras_mudaram", "fora_do_historico", "nomes_nfd")
+AVISOS = ("protegidas_com_remocao", "copias_conflito", "regras_mudaram", "fora_do_historico", "nomes_nfd",
+          "links_quebrados", "titulos_diferentes")
 
 
 def _avisos(ctx, fora):
@@ -220,6 +256,14 @@ def _avisos(ctx, fora):
                 lista.append(item)
         juntos[chave] = lista
     return juntos
+
+
+def _rotulo_limpo(rotulo):
+    """Recusa, antes de qualquer gravação, um rótulo com dado sensível: ele iria para o histórico, a trava e o diário."""
+    tipos = sensivel.no_rotulo(rotulo or "")
+    if tipos:
+        raise SystemExit(saida({"ok": False, "erro": f"o rótulo traz dado sensível ({', '.join(tipos)}): escreva o "
+                                                      "rótulo sem o valor", "rotulo_recusado": tipos}, USO))
 
 
 def _token(ctx, args):
@@ -302,6 +346,7 @@ def cmd_situacao(args):
 
 
 def cmd_inicio(args):
+    _rotulo_limpo(args.rotulo)
     ctx = Contexto(args.vault)
     abandonada = None
     try:
@@ -357,24 +402,33 @@ def cmd_inicio(args):
     return saida(resposta)
 
 
+def _gravar_ponto(ctx, atual, arquivos, rotulo):
+    """Grava um ponto com só esses arquivos, pelo filtro do `ponto`, e confere as notas gravadas que ainda existem."""
+    gravar, recusados = ctx.filtrar(arquivos)
+    antes = _antes(ctx, gravar)  # lido antes de gravar: depois, o HEAD já é a versão nova
+    try:
+        sha, gravados, nao = (ctx.hist.gravar(gravar, "nota", rotulo, atual["pedido"],
+                                              rotulo_pedido=atual["rotulo"]) if gravar else (None, [], []))
+    except ErroGit as erro:
+        raise SystemExit(saida({"ok": False, "erro": str(erro)}, SEM_HISTORICO))
+    existentes = [c for c in gravados if os.path.isfile(notas.absoluto(ctx.vault, c))]
+    return {"ponto": sha, "gravados": gravados, "recusados": recusados + nao,
+            "conferencia": [r for r in _conferencia(ctx, existentes, antes) if r["achados"]]}
+
+
 def cmd_ponto(args):
+    _rotulo_limpo(args.rotulo)
     ctx = Contexto(args.vault)
     atual = _token(ctx, args)
     if not ctx.ok:
         return saida({"ok": False, "historico_ok": False, "motivo": ctx.motivo}, SEM_HISTORICO)
-    gravar, recusados = ctx.filtrar(args.arquivos)
-    try:
-        sha, gravados, nao = (ctx.hist.gravar(gravar, "nota", args.rotulo, atual["pedido"],
-                                              rotulo_pedido=atual["rotulo"]) if gravar else (None, [], []))
-    except ErroGit as erro:
-        return saida({"ok": False, "erro": str(erro)}, SEM_HISTORICO)
-    return saida({"ok": True, "ponto": sha, "gravados": gravados, "recusados": recusados + nao,
-                  "estado_gravado": ctx.gravar_estado()})
+    gravado = _gravar_ponto(ctx, atual, args.arquivos, args.rotulo)
+    return saida(dict({"ok": True}, **gravado, estado_gravado=ctx.gravar_estado()))
 
 
 def cmd_duvida(args):
     ctx = Contexto(args.vault)
-    duvida = {"pergunta": args.pergunta}
+    duvida = {"pergunta": args.pergunta, "desde": datetime.date.today().isoformat()}
     if args.proposta:
         duvida["proposta"] = args.proposta
     if args.nota:
@@ -397,28 +451,40 @@ def _sem_ponto(ctx):
 
 
 def cmd_fim(args):
+    _rotulo_limpo(args.rotulo)
     ctx = Contexto(args.vault)
     atual = _token(ctx, args)
+    ponto = {}
+    if args.arquivos:
+        ponto = (_gravar_ponto(ctx, atual, args.arquivos, args.rotulo or atual["rotulo"]) if ctx.ok
+                 else {"ponto": None, "gravados": [], "recusados": [], "conferencia": []})
     sem_ponto = _sem_ponto(ctx)
     if sem_ponto and not args.sem_ponto_ok:
         diario.registrar(ctx.pasta_estado, quando=trava.agora(), evento="fim_recusado_sem_ponto",
                          pedido=atual["pedido"], rotulo=atual["rotulo"], sem_ponto=sem_ponto)
-        return saida({"ok": False, "sem_ponto": sem_ponto,
-                      "erro": "há arquivo mudado sem ponto: grave o ponto do que o pedido tocou e rode o fim de "
-                              "novo, ou use --sem-ponto-ok se o resto mudou por fora"}, SEM_PONTO)
+        pronto = shlex.join(["ponto", "--token", args.token, "--rotulo", atual["rotulo"],
+                             *[item["arquivo"] for item in sem_ponto]])
+        return saida(dict({"ok": False, "sem_ponto": sem_ponto, "ponto_pronto": pronto,
+                           "erro": "há arquivo mudado sem ponto: grave o ponto do que o pedido tocou e rode o fim de "
+                                   "novo, ou use --sem-ponto-ok se o resto mudou por fora; `ponto_pronto` traz o "
+                                   "comando com todos eles: tire o que o pedido não tocou"}, **ponto), SEM_PONTO)
     resumo = {}
     if args.resumo:
         try:
-            texto = sys.stdin.read() if args.resumo == "-" else open(args.resumo, encoding="utf-8").read()
+            if args.resumo == "-":
+                texto = sys.stdin.read()
+            elif args.resumo.lstrip().startswith("{"):
+                texto = args.resumo  # o próprio JSON, sem arquivo
+            else:
+                texto = open(args.resumo, encoding="utf-8").read()
             resumo = json.loads(texto) if texto.strip() else {}
         except (OSError, ValueError) as erro:
             return saida({"ok": False, "erro": f"resumo ilegível: {erro}"}, USO)
     if not isinstance(resumo, dict):
         return saida({"ok": False, "erro": "o resumo precisa ser um objeto JSON"}, USO)
     ultimo = {"id": atual["pedido"], "rotulo": atual["rotulo"], "inicio": atual["inicio"], "fim": trava.agora()}
-    for campo in ("notas", "garimpo", "colhidos"):
-        if isinstance(resumo.get(campo), list):
-            ultimo[campo] = resumo[campo]
+    if isinstance(resumo.get("notas"), list):
+        ultimo["notas"] = resumo["notas"]
     perguntas = list(atual.get("duvidas") or [])
     for pergunta in resumo.get("perguntas") if isinstance(resumo.get("perguntas"), list) else []:
         trava.somar_duvida(perguntas, pergunta)
@@ -432,18 +498,89 @@ def cmd_fim(args):
             continue
         if not any(trava.responde(resposta, pergunta) for resposta in respondidas):
             trava.somar_duvida(perguntas, pergunta)
+    hoje = datetime.date.today()
+    for pergunta in perguntas:
+        if isinstance(pergunta, dict):
+            pergunta.setdefault("desde", hoje.isoformat())
+    penduradas = _pendurar(ctx, atual, [p for p in perguntas if estado.vencida(p, hoje)], sem_ponto)
+    perguntas = [p for p in perguntas if not any(p is q for q in penduradas)]
+    viraram = [{"pergunta": p.get("pergunta"), "nota": p.get("nota")} for p in penduradas]
     trava.soltar(ctx.pasta_estado, args.token)
     gravado = ctx.gravar_estado(trava=None, ultimo_pedido=ultimo, perguntas=perguntas,
                                 avisos={chave: [] for chave in AVISOS})
     pontos = len(_pontos_do_pedido(ctx, atual["pedido"]))
     diario.registrar(ctx.pasta_estado, quando=ultimo["fim"], evento="fim", pedido=atual["pedido"],
-                     rotulo=atual["rotulo"], pontos=pontos, perguntas_pendentes=len(perguntas))
-    return saida({"ok": True, "pedido": atual["pedido"], "pontos": pontos, "sem_ponto": sem_ponto,
-                  "estado_gravado": gravado})
+                     rotulo=atual["rotulo"], pontos=pontos, perguntas_pendentes=len(perguntas),
+                     viraram_pendencia=len(viraram))
+    return saida(dict({"ok": True, "pedido": atual["pedido"], "pontos": pontos, "sem_ponto": sem_ponto,
+                       "viraram_pendencia": viraram,
+                       "links_quebrados_novos": _quebrados_do_pedido(ctx, atual["pedido"]),
+                       "estado_gravado": gravado}, **ponto))
+
+
+def _linha_pendencia(pergunta):
+    linha = f"- [ ] [eu] {' '.join(str(pergunta.get('pergunta', '')).split())}"
+    proposta = " ".join(str(pergunta.get("proposta") or "").split()).rstrip(".")
+    if proposta:
+        linha += f" Proposta do Butler: {proposta}."
+    if pergunta.get("nota"):
+        nome = str(pergunta["nota"]).rsplit("/", 1)[-1]
+        linha += f" Nota: [[{nome[:-3] if nome.lower().endswith('.md') else nome}]]."
+    return f"{linha} (desde {pergunta['desde']})"
+
+
+def _pendurar(ctx, atual, vencidas, sem_ponto):
+    """Grava as perguntas vencidas no fim de `## Itens` da nota de pendências, num ponto do tipo `pergunta`, e
+    devolve as que entraram. Nada muda (devolve []) sem histórico, sem a nota, sem a seção, com a nota mudada sem
+    ponto (a edição do dono não entra no ponto do Butler) ou quando o filtro do `ponto` recusa a nota."""
+    caminho = ctx.regras.caminho("pendencias") if vencidas and ctx.ok else None
+    if not caminho or caminho in {item["arquivo"] for item in sem_ponto}:
+        return []
+    absoluto = notas.absoluto(ctx.vault, caminho)
+    try:
+        with open(absoluto, "rb") as arquivo:
+            original = arquivo.read()
+        texto = original.decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        return []
+    bom = "\ufeff" if texto.startswith("\ufeff") else ""
+    fim_de_linha = "\r\n" if "\r\n" in texto else "\n"
+    linhas = texto[len(bom):].split(fim_de_linha)
+    titulo = next((i for i, linha in enumerate(linhas) if linha.strip().lower() == "## itens"), None)
+    if titulo is None:
+        return []
+    proximo = next((i for i in range(titulo + 1, len(linhas)) if linhas[i].startswith("## ")), len(linhas))
+    ultima = max(i for i in range(titulo, proximo) if linhas[i].strip())
+    novas = [_linha_pendencia(p) for p in vencidas]
+    linhas[ultima + 1:ultima + 1] = ([""] if ultima == titulo else []) + novas
+    with open(absoluto, "wb") as arquivo:
+        arquivo.write((bom + fim_de_linha.join(linhas)).encode("utf-8"))
+    try:
+        gravar, _ = ctx.filtrar([caminho])
+        sha = gravar and ctx.hist.gravar(gravar, "pergunta", "pergunta sem resposta virou pendência",
+                                         atual["pedido"], rotulo_pedido=atual["rotulo"])[0]
+    except ErroGit:
+        sha = None
+    if not sha:
+        with open(absoluto, "wb") as arquivo:
+            arquivo.write(original)
+        return []
+    return vencidas
+
+
+def _quebrados_do_pedido(ctx, pedido):
+    """Os links quebrados que os pontos do pedido deixaram (só avisa); sem histórico, nenhum."""
+    if not ctx.git_ok:
+        return []
+    arquivos = {a for c in operacoes.commits_do_pedido(ctx.hist, pedido) for a in ctx.hist.arquivos_do_commit(c["sha"])}
+    existe = {a for a in arquivos if os.path.isfile(notas.absoluto(ctx.vault, a))}
+    return conferencia.quebrados_por(ctx.vault, ctx.regras, tocados=existe, removidos=arquivos - existe)
 
 
 def cmd_diario(args):
     ctx = Contexto(args.vault)
+    if args.resumo:
+        return saida(diario.resumo(ctx.pasta_estado))
     return saida({"eventos": diario.ler(ctx.pasta_estado, limite=args.limite)})
 
 
@@ -464,10 +601,20 @@ def _linha_aviso(ctx, fora, ocupada, sessao=None):
             partes.append(f"{len(fora['arquivos'])} arquivo(s) mudaram por fora")
         for chave, texto in (("protegidas_com_remocao", "nota protegida perdeu dados por fora"),
                              ("copias_conflito", "cópia de conflito nova"), ("regras_mudaram", "regras mudaram"),
-                             ("fora_do_historico", "fora do histórico")):
+                             ("fora_do_historico", "fora do histórico"),
+                             ("links_quebrados", "link quebrado por fora"),
+                             ("titulos_diferentes", "título diferente do nome")):
             if fora.get(chave):
                 nomes = [i["arquivo"] if isinstance(i, dict) else i for i in fora[chave]]
                 partes.append(f"{texto}: {', '.join(nomes[:3])}{' …' if len(nomes) > 3 else ''}")
+    try:
+        quebrados = conferencia.links_quebrados(ctx.vault, ctx.regras)
+    except OSError:
+        quebrados = []  # o aviso nunca falha pela contagem
+    if quebrados:
+        n, m = len(quebrados), len({q["arquivo"] for q in quebrados})
+        partes.append(f"{n} link{'s' if n != 1 else ''} quebrado{'s' if n != 1 else ''} em {m} "
+                      f"nota{'s' if m != 1 else ''} (diga \"revisa\")")
     partes.append("histórico ok" if ctx.ok else f"sem histórico ({ctx.motivo}): mostrar antes de alterar várias notas")
     return "Butler: " + " · ".join(partes)
 
@@ -526,16 +673,34 @@ def _exigir_historico(ctx):
         raise SystemExit(saida({"ok": False, "historico_ok": False, "motivo": ctx.motivo}, SEM_HISTORICO))
 
 
+def _inicio_do_dia(texto):
+    """`hoje`, `ontem` ou AAAA-MM-DD viram o começo daquele dia; o resto, None. A hora vai explícita: o git lê uma
+    data sem hora como "aquele dia, na hora de agora"."""
+    hoje = datetime.date.today()
+    dias = {"hoje": hoje, "ontem": hoje - datetime.timedelta(days=1)}
+    try:
+        dia = dias.get(texto) or datetime.date.fromisoformat(texto)
+    except ValueError:
+        return None
+    return f"{dia.isoformat()}T00:00:00"
+
+
 def cmd_pedidos(args):
     ctx = Contexto(args.vault)
+    desde = None
+    if args.desde:
+        desde = _inicio_do_dia(args.desde)
+        if desde is None:
+            return saida({"ok": False, "erro": "--desde espera hoje, ontem ou AAAA-MM-DD"}, USO)
     _exigir_historico(ctx)
     caminho = ctx.relativo(args.nota) if args.nota else None
+    teto = args.limite or (None if desde else 20)
     grupos, ordem = {}, []
-    for commit in ctx.hist.commits(limite=5000, caminho=caminho):
+    for commit in ctx.hist.commits(limite=None if desde else 5000, caminho=caminho, desde=desde):
         if not args.todos and commit["tipo"] not in ("nota", "desfaz"):
             continue
         chave = commit["pedido"] or commit["sha"]
-        if chave not in grupos and len(ordem) >= args.limite:
+        if chave not in grupos and teto and len(ordem) >= teto:
             break  # os pontos de um pedido são seguidos (a trava): os próximos já são de pedidos mais velhos
         if chave not in grupos:
             grupos[chave] = {"pedido": chave, "rotulo": "", "rotulos": [], "tipos": [], "primeiro": commit["data"],
@@ -555,7 +720,10 @@ def cmd_pedidos(args):
                 continue  # com --nota, só a nota pedida (a foto inicial tem o vault inteiro)
             if arquivo not in grupo["arquivos"]:
                 grupo["arquivos"].append(arquivo)
-    return saida({"ok": True, "pedidos": [grupos[c] for c in ordem[:args.limite]]})
+    resposta = {"ok": True, "pedidos": [grupos[c] for c in ordem]}
+    if desde:
+        resposta["desde"] = desde
+    return saida(resposta)
 
 
 def cmd_mostrar(args):
@@ -591,7 +759,7 @@ def cmd_desfazer(args):
         conteudo = {ctx.relativo(a) for a in args.conteudo or []}
         return saida({"ok": True, "aplicado": False, "plano": operacoes.publico(plano, conteudo)})
     aceitar = {ctx.relativo(a) for a in args.aceitar or []}
-    manter = [(ctx.regras.caminho("inbox") if ctx.regras else None) or "Inbox"]
+    manter = [_inbox(ctx)]
     aplicados, pulados, ocupados = operacoes.aplicar(ctx.hist, plano, aceitar, manter)
     sha, recusados = None, []
     if aplicados:
@@ -606,31 +774,40 @@ def cmd_desfazer(args):
 def cmd_renomear(args):
     ctx = Contexto(args.vault)
     atual = _token(ctx, args)
-    de, para = ctx.relativo(args.de), ctx.relativo(args.para)
+    de, para = ctx.relativo(args.de).strip("/"), ctx.relativo(args.para).strip("/")
+    pasta = os.path.isdir(notas.absoluto(ctx.vault, de))
+    extra = {}
     try:
-        tocadas, ilegiveis, ambiguas = operacoes.renomear(ctx.vault, de, para)
+        if pasta:
+            pares, tocadas, ilegiveis = operacoes.renomear_pasta(ctx.vault, de, para)
+            extra["movidos"] = [{"de": velho, "para": novo} for velho, novo in pares]
+            rotulo = f"renomeia a pasta {de} para {para}"
+        else:
+            tocadas, ilegiveis, ambiguas, titulo = operacoes.renomear(ctx.vault, de, para)
+            pares, rotulo = [(de, para)], f"renomeia {de} para {para}"
+            extra.update(links_ambiguos=ambiguas, titulo_atualizado=titulo,
+                         pastas_removidas=operacoes.tirar_vazias_do_inbox(ctx.vault, _pasta_de(de), _inbox(ctx)))
     except (FileNotFoundError, FileExistsError) as erro:
         return saida({"ok": False, "erro": str(erro)}, USO)
     sha, recusados = None, []
     if ctx.ok:
-        gravar, recusados = ctx.filtrar([de, para, *tocadas])
-        if para in {r["arquivo"] for r in recusados}:
-            # Sem o destino, gravar só a saída da origem deixaria o histórico com a nota sumida.
-            gravar = [c for c in gravar if c != de]
+        gravar, recusados = ctx.filtrar([*(v for v, _ in pares), *(n for _, n in pares), *tocadas])
+        # Sem o destino, gravar só a saída da origem deixaria o histórico com a nota sumida.
+        sem_destino = {velho for velho, novo in pares if novo in {r["arquivo"] for r in recusados}}
+        gravar = [c for c in gravar if c not in sem_destino]
         if gravar:
-            sha, _, nao = ctx.hist.gravar(gravar, "nota", f"renomeia {de} para {para}", atual["pedido"],
-                                          rotulo_pedido=atual["rotulo"])
+            sha, _, nao = ctx.hist.gravar(gravar, "nota", rotulo, atual["pedido"], rotulo_pedido=atual["rotulo"])
             recusados += nao
-    return saida({"ok": True, "de": de, "para": para, "links_atualizados": tocadas,
-                  "links_nao_conferidos": ilegiveis, "links_ambiguos": ambiguas, "ponto": sha,
-                  "recusados": recusados, "historico_ok": ctx.ok,
-                  "links_markdown": notas.usa_links_markdown(ctx.vault)})
+    return saida(dict({"ok": True, "de": de, "para": para, "links_atualizados": tocadas,
+                       "links_nao_conferidos": ilegiveis, "ponto": sha, "recusados": recusados,
+                       "historico_ok": ctx.ok, "links_markdown": notas.usa_links_markdown(ctx.vault)}, **extra))
 
 
 def cmd_apagar(args):
+    _rotulo_limpo(args.rotulo)
     ctx = Contexto(args.vault)
     atual = _token(ctx, args)
-    inbox = ((ctx.regras.caminho("inbox") if ctx.regras else None) or "Inbox").strip("/").lower() + "/"
+    inbox = _inbox(ctx).strip("/").lower() + "/"
     caminhos = list(dict.fromkeys(ctx.relativo(a) for a in args.arquivos))
     for caminho in caminhos:  # confere todos antes de apagar o primeiro
         absoluto = notas.absoluto(ctx.vault, caminho)
@@ -643,21 +820,38 @@ def cmd_apagar(args):
         else:
             continue
         return saida({"ok": False, "erro": f"{caminho}: {motivo}", "apagados": []}, USO)
+    removidas = []
     for caminho in caminhos:
         os.remove(notas.absoluto(ctx.vault, caminho))
+        removidas += operacoes.tirar_vazias_do_inbox(ctx.vault, _pasta_de(caminho), _inbox(ctx))
     sha, nao = None, []
     if ctx.ok:
         sha, _, nao = ctx.hist.gravar(caminhos, "nota", args.rotulo, atual["pedido"], rotulo_pedido=atual["rotulo"])
     return saida({"ok": True, "apagados": caminhos, "ponto": sha, "recusados": nao, "historico_ok": ctx.ok,
+                  "apontam": conferencia.quebrados_por(ctx.vault, ctx.regras, removidos=caminhos),
+                  "pastas_removidas": removidas,
                   "estado_gravado": ctx.gravar_estado()})
+
+
+def _antes(ctx, caminhos):
+    """A versão de cada caminho no último ponto (o `updated_parado` compara com ela), ou None sem histórico."""
+    return {ctx.relativo(c): ctx.hist.conteudo("HEAD", ctx.relativo(c)) for c in caminhos} if ctx.git_ok else {}
+
+
+def _conferencia(ctx, caminhos, antes=None):
+    """O resultado de `conferencia.conferir` para cada caminho, com o índice do vault montado uma vez."""
+    if not caminhos:
+        return []
+    antes = _antes(ctx, caminhos) if antes is None else antes
+    lista = notas.arquivos(ctx.vault)
+    nomes, bases, fontes = notas.indice(lista), conferencia.nomes_de_notas(lista), conferencia.fontes(ctx.vault, lista)
+    return [conferencia.conferir(ctx.vault, ctx.relativo(c), ctx.regras, nomes, bases, fontes,
+                                 antes.get(ctx.relativo(c))) for c in caminhos]
 
 
 def cmd_conferir(args):
     ctx = Contexto(args.vault)
-    lista = notas.arquivos(ctx.vault)
-    nomes, bases = notas.indice(lista), conferencia.nomes_de_notas(lista)
-    resultados = [conferencia.conferir(ctx.vault, ctx.relativo(a), ctx.regras, nomes, bases) for a in args.arquivos]
-    return saida({"ok": True, "regras_lidas": ctx.regras is not None, "notas": resultados})
+    return saida({"ok": True, "regras_lidas": ctx.regras is not None, "notas": _conferencia(ctx, args.arquivos)})
 
 
 def cmd_sensivel(args):
@@ -676,13 +870,60 @@ def cmd_revisar(args):
     return saida(dict(conferencia.revisar(ctx.vault, ctx.regras), ok=True, regras_lidas=ctx.regras is not None))
 
 
+def cmd_arvore(args):
+    ctx = Contexto(args.vault)
+    try:
+        pasta = ctx.relativo(args.pasta or "").strip("/")
+        absoluta = os.path.abspath(notas.absoluto(ctx.vault, pasta))
+        fora = not os.path.isdir(absoluta) or os.path.commonpath([absoluta, ctx.vault]) != ctx.vault
+    except ValueError:  # outra unidade de disco
+        fora = True
+    if fora:
+        return saida({"ok": False, "erro": f"{args.pasta} não é uma pasta do vault"}, USO)
+    arvore = notas.arvore(ctx.vault, pasta, nomes=args.notas)
+    base = len(pasta.split("/")) if pasta else 1
+    linhas = []
+    for item in arvore:
+        nivel = len(item["pasta"].split("/")) - base if item["pasta"] else -1  # a raiz do vault não tem linha
+        if nivel >= 0:
+            linhas.append("  " * nivel + f"{item['pasta'].rsplit('/', 1)[-1]}/ ({item['notas']})")
+        linhas += ["  " * (nivel + 1) + nome for nome in item.get("nomes", [])]
+    return saida({"ok": True, "pasta": pasta, "arvore": arvore, "total": sum(i["notas"] for i in arvore),
+                  "texto": "\n".join(linhas)})
+
+
+class ErroDeUso(Exception):
+    pass
+
+
+class _Parser(argparse.ArgumentParser):
+    """Erro de argumentos vira exceção, para sair em JSON e entrar no diário, em vez de ir só ao stderr."""
+
+    def error(self, message):
+        raise ErroDeUso(message)
+
+
+def _anotar_erro_de_uso(argv, comando, tipo):
+    """Diário do vault, se houver: só o comando e o nome das opções, nunca um valor (um rótulo pode ser sensível)."""
+    try:
+        inicio = argv[argv.index("--vault") + 1] if "--vault" in argv[:-1] else os.getcwd()
+        vault = config.achar_vault(inicio)
+    except (OSError, ValueError):
+        return
+    if vault:
+        diario.registrar(config.pasta_de_estado(vault), quando=trava.agora(), evento="erro_de_uso", comando=comando,
+                         tipo=tipo, opcoes=sorted({a for a in argv if re.fullmatch(r"--[a-z-]+", a)}))
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="butler.py", description="Gerente do vault: histórico, trava e conferência.")
+    argv = sys.argv[1:] if argv is None else list(argv)
+    parser = _Parser(prog="butler.py", description="Gerente do vault: histórico, trava e conferência.")
+    parser.add_argument("--vault")
     sub = parser.add_subparsers(dest="comando", required=True)
 
     def novo(nome, funcao):
         p = sub.add_parser(nome)
-        p.add_argument("--vault")
+        p.add_argument("--vault", default=argparse.SUPPRESS)  # sem isto, o subparser apagaria o --vault de antes
         p.set_defaults(funcao=funcao)
         return p
 
@@ -705,6 +946,8 @@ def main(argv=None):
     p.add_argument("--nota")
     p = novo("fim", cmd_fim)
     p.add_argument("--token", required=True)
+    p.add_argument("--arquivos", nargs="+")
+    p.add_argument("--rotulo")
     p.add_argument("--resumo")
     p.add_argument("--sem-ponto-ok", action="store_true")
     p = novo("aviso", cmd_aviso)
@@ -715,7 +958,8 @@ def main(argv=None):
     p.add_argument("--forcar", action="store_true")
     p = novo("pedidos", cmd_pedidos)
     p.add_argument("--nota")
-    p.add_argument("--limite", type=int, default=20)
+    p.add_argument("--desde")
+    p.add_argument("--limite", type=int)
     p.add_argument("--todos", action="store_true")
     p = novo("mostrar", cmd_mostrar)
     p.add_argument("--pedido", required=True)
@@ -740,18 +984,29 @@ def main(argv=None):
         p = novo(nome, funcao)
         p.add_argument("arquivos", nargs="+")
     novo("revisar", cmd_revisar)
+    p = novo("arvore", cmd_arvore)
+    p.add_argument("pasta", nargs="?")
+    p.add_argument("--notas", action="store_true")
     p = novo("diario", cmd_diario)
     p.add_argument("--limite", type=int, default=50)
-    args = parser.parse_args(argv)
+    p.add_argument("--resumo", action="store_true")
     try:
-        return args.funcao(args)
+        args = parser.parse_args(argv)
+    except ErroDeUso as erro:
+        _anotar_erro_de_uso(argv, next((a for a in argv if a in sub.choices), None), "argumentos")
+        return saida({"ok": False, "erro": str(erro)}, USO)
+    try:
+        codigo = args.funcao(args)
     except SystemExit as saida_antecipada:
-        return saida_antecipada.code
+        codigo = saida_antecipada.code
     except trava.TokenInvalido as erro:
-        return saida({"ok": False, "erro": str(erro)}, TOKEN)
+        codigo = saida({"ok": False, "erro": str(erro)}, TOKEN)
     except (ErroGit, OSError) as erro:
         # Arquivo travado pelo sincronizador, arquivo que não existe, git que falhou: a saída continua JSON.
-        return saida({"ok": False, "erro": f"{type(erro).__name__}: {erro}"}, USO)
+        codigo = saida({"ok": False, "erro": f"{type(erro).__name__}: {erro}"}, USO)
+    if codigo == USO:
+        _anotar_erro_de_uso(argv, args.comando, "execucao")
+    return codigo
 
 
 if __name__ == "__main__":

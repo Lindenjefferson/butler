@@ -178,15 +178,23 @@ def test_configuracao_ilegivel_e_guardada_antes_de_ser_regravada():
         amb.fechar()
 
 
-def test_titulo_de_arquivo_de_atualizacao_e_de_modelo():
+def test_titulo_de_modelo_nao_e_achado():
+    amb = Ambiente()
+    try:
+        amb.escrever("Sistema/Modelos/Modelo de Nota.md", nota("{{title}}"))
+        notas = amb.rodar("conferir", "Sistema/Modelos/Modelo de Nota.md")["notas"]
+        assert "titulo_diferente" not in [a["codigo"] for a in notas[0]["achados"]], notas
+    finally:
+        amb.fechar()
+
+
+def test_nota_com_campo_atualiza_nao_e_mais_excecao():
     amb = Ambiente()
     try:
         amb.escrever("Inbox/Geladeira - atualização.md",
                      nota("Geladeira", extra='atualiza: "[[Geladeira]]"\n'))
-        amb.escrever("Sistema/Modelos/Modelo de Nota.md", nota("{{title}}"))
-        notas = amb.rodar("conferir", "Inbox/Geladeira - atualização.md", "Sistema/Modelos/Modelo de Nota.md")["notas"]
-        for item in notas:
-            assert "titulo_diferente" not in [a["codigo"] for a in item["achados"]], item
+        notas = amb.rodar("conferir", "Inbox/Geladeira - atualização.md")["notas"]
+        assert "titulo_diferente" in [a["codigo"] for a in notas[0]["achados"]], notas
     finally:
         amb.fechar()
 
@@ -204,6 +212,17 @@ def test_erro_vira_json():
     try:
         resposta = amb.rodar("sensivel", "Nao existe.md", esperado=2)
         assert resposta["ok"] is False and resposta["erro"], resposta
+    finally:
+        amb.fechar()
+
+
+def test_vault_vale_antes_e_depois_do_subcomando():
+    amb = Ambiente()
+    try:
+        for args in (("--vault", amb.vault, "situacao"), ("situacao", "--vault", amb.vault),
+                     ("--vault", amb.raiz, "situacao", "--vault", amb.vault)):
+            resposta = amb.rodar(*args, cwd=amb.raiz)
+            assert os.path.samefile(resposta["vault"], amb.vault), args
     finally:
         amb.fechar()
 

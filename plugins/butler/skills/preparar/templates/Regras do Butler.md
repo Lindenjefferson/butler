@@ -25,17 +25,13 @@ O formato destas notas vem de uma regra (no `CLAUDE.md` ou na própria nota). O 
 
 - `<pasta>/*.md` — <onde está a regra>
 
-## Escritas toleradas do painel
-
-As únicas escritas do painel no vault, todas só acréscimo ou pedido explícito por clique. Esperam a trava do Butler sair e entram no histórico como mudanças de fora. Qualquer outra escrita do painel no vault é proibida.
-
-- `<pasta do Inbox>/` — criar uma nota nova pela Captura rápida
-- `<nota de pendências>` — acrescentar uma linha
-- `<nota de pendências>` — tirar uma linha quando o clique "feito" nomeia o item
-
 ## Exceções aprendidas
 
 O que você disse que não precisa perguntar, ou que é assim mesmo. Uma exceção vale para um tipo de mudança num tipo de nota e nunca dispensa a parada para apagar nota, para dado sensível ou para cópia de conflito. Uma linha com dois trechos em código, `` - `<glob>` `<código do achado>` — <por quê> ``, cala aquele achado da conferência naquelas notas.
+
+## Preferências
+
+Como você quer que o Butler conduza e mostre as coisas neste vault: o formato de um plano, o que ele não precisa perguntar de novo, o jeito de uma rotina. Uma frase por linha. O Butler propõe a linha quando você pede um jeito diferente e só grava com o seu sim. Uma preferência nunca dispensa uma parada.
 
 ## Liberações de dado sensível
 
@@ -58,11 +54,24 @@ O que o Butler nunca varre na nuvem, por privacidade. Tire a seção se não há
 
 ## Listas para fichar
 
-Onde um item entra direto, no lugar do destino normal de uma nota: o garimpo classifica o link e grava a nota no Inbox, como de costume; na triagem, a `butler:fichar` grava o item no destino daquela classificação e apaga a nota do Inbox. Caminho sem `<destino>` é uma lista compartilhada (um item por linha); caminho com `<destino>` é uma nota por assunto (ganha uma seção inteira, não uma linha — a de cada viagem, por exemplo). Vale para qualquer classificação do garimpo, não só as do exemplo abaixo — acrescente outras linhas se fizer sentido (um jogo, uma ferramenta). Classificação sem linha aqui segue o destino normal da triagem, como qualquer nota. Tire as linhas que não quiser.
+Onde um item entra direto, no lugar do destino normal de uma nota: o garimpo classifica o link e grava a nota no Inbox, como de costume; a triagem, ao fichar, grava o item no destino daquela classificação e apaga a nota do Inbox. Caminho sem `<destino>` é uma lista compartilhada (um item por linha); caminho com `<destino>` é uma nota por assunto (ganha uma seção inteira, não uma linha — a de cada viagem, por exemplo). Vale para qualquer classificação do garimpo, não só as do exemplo abaixo — acrescente outras linhas se fizer sentido (um jogo, uma ferramenta). Classificação sem linha aqui segue o destino normal da triagem, como qualquer nota. Tire as linhas que não quiser.
 
 - filme: `<pasta>/<lista de filmes>.md` — um item por filme para assistir
 - viagem: `<pasta>/<destino>.md` — a nota da viagem com o mesmo destino
 - receita: `<pasta>/<lista de receitas>.md` — um item por receita para testar
+
+## Pessoa padrão
+
+De quem é uma nota nova quando o conteúdo não indica outra pessoa. Tire a seção se o vault não usa o campo de pessoa ou se você prefere ser perguntado.
+
+- `<valor do campo de pessoa>` — <quem é>
+
+## Fila
+
+O que a `butler:fila` não pergunta de novo. Tire a seção se não há fila de links.
+
+- tamanho do lote: `<N>`
+- pular: `<nome do bloco>` — <motivo>
 
 ## Modo sem supervisão
 

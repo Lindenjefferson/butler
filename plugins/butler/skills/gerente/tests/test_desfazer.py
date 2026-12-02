@@ -168,5 +168,48 @@ def test_renomear_nao_regrava_nota_que_nao_e_utf8():
         amb.fechar()
 
 
+def test_renomear_acerta_title_e_h1_iguais_ao_nome_antigo():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Dois pontos.md", nota("Dois: pontos"))  # o title não é o nome: fica
+        amb.escrever("Casa/Fogão.md", nota("Fogão", "```\n# Fogão\n```"))
+        amb.preparar()
+        token = amb.inicio("renomeia")["token"]
+        resposta = amb.rodar("renomear", "--token", token, "Casa/Fogão.md", "Casa/Cooktop #1.md")
+        texto = amb.ler("Casa/Cooktop #1.md")
+        assert resposta["titulo_atualizado"] is True
+        assert 'title: "Cooktop #1"\n' in texto and "\n# Cooktop #1\n" in texto
+        assert "```\n# Fogão\n```" in texto  # dentro de código fica
+        assert amb.git("status", "--porcelain").strip() == ""  # tudo no ponto do renomear
+        resposta = amb.rodar("renomear", "--token", token, "Casa/Dois pontos.md", "Casa/Pontos.md")
+        assert resposta["titulo_atualizado"] is False and "title: Dois: pontos\n" in amb.ler("Casa/Pontos.md")
+        resposta = amb.rodar("renomear", "--token", token, "Casa/Pontos.md", "Inbox/Pontos.md")  # só mudou de pasta
+        assert resposta["titulo_atualizado"] is False
+    finally:
+        amb.fechar()
+
+
+def test_renomear_pasta_leva_as_notas_e_os_links_com_caminho():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Cozinha/Fogão.md", nota("Fogão"))
+        amb.escrever("Casa/Cita.md", nota("Cita", "[[Casa/Cozinha/Fogão|o fogão]] e [[Fogão]]"))
+        amb.preparar()
+        inicio = amb.inicio("reforma")
+        amb.rodar("renomear", "--token", inicio["token"], "Casa", "Inventários", esperado=2)  # já existe
+        amb.rodar("renomear", "--token", inicio["token"], "Casa", "Casa/Sub", esperado=2)  # dentro dela mesma
+        resposta = amb.rodar("renomear", "--token", inicio["token"], "Casa", "Lar")
+        assert {"de": "Casa/Cozinha/Fogão.md", "para": "Lar/Cozinha/Fogão.md"} in resposta["movidos"]
+        assert resposta["links_atualizados"] == ["Lar/Cita.md"]
+        assert "[[Lar/Cozinha/Fogão|o fogão]] e [[Fogão]]" in amb.ler("Lar/Cita.md")
+        assert not amb.existe("Casa") and amb.git("status", "--porcelain").strip() == ""
+        amb.rodar("fim", "--token", inicio["token"])
+        token = amb.inicio("desfaz")["token"]
+        amb.rodar("desfazer", "--token", token, "--pedido", inicio["pedido"], "--aplicar")
+        assert amb.existe("Casa/Cozinha/Fogão.md") and not amb.existe("Lar/Cita.md")
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())

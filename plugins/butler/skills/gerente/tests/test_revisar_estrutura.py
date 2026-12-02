@@ -10,6 +10,47 @@ def _achados(resposta, arquivo):
     return []
 
 
+def test_revisar_confere_o_claude_md_contra_a_arvore():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Cozinha/Fogão.md", nota("Fogão"))
+        amb.escrever("Inbox/Lote/Nova.md", nota("Nova"))
+        amb.escrever("CLAUDE.md", "# Regras\n\nPastas: `Veículo/`, `Inventários`, `Sistema` e `Casa`. Chega em `Inbox`.\n\n"
+                     "Ver `Casa/Forno.md`, `Lista velha.json`, `Geladeira.md`, `Sistema/Regras do Butler.md`, "
+                     "[[Sumiu]] e [[Início]].\n\nExemplos: `<nota> - cópia.md`, `Anexos/*.png`, `sim/não`, `type: x`.\n\n"
+                     "```\n`Casa/Em bloco.md`\n```\n")
+        relatorio = amb.rodar("revisar")["claude_md"]
+        assert relatorio["pastas_nao_citadas"] == ["Casa/Cozinha"]
+        assert relatorio["caminhos_inexistentes"] == ["Casa/Forno.md", "Lista velha.json", "[[Sumiu]]"]
+        amb.escrever("Sistema/Regras do Butler.md", REGRAS.replace(
+            "## Liberações", "- `Casa/Cozinha` `pasta_nao_citada` — detalhe\n\n## Liberações"))
+        assert amb.rodar("revisar")["claude_md"]["pastas_nao_citadas"] == []
+        amb.apagar("CLAUDE.md")
+        assert amb.rodar("revisar")["claude_md"] is None
+    finally:
+        amb.fechar()
+
+
+def test_arvore_de_uma_pasta_com_contagem_e_nomes():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Cozinha/Fogão.md", nota("Fogão"))
+        amb.escrever("Casa/Cozinha/Air fryer.md", nota("Air fryer"))
+        amb.escrever("Casa/Sala.md", nota("Sala"))
+        resposta = amb.rodar("arvore", "Casa", "--notas")
+        assert resposta["total"] == 3
+        assert resposta["arvore"] == [{"pasta": "Casa", "notas": 1, "nomes": ["Sala"]},
+                                      {"pasta": "Casa/Cozinha", "notas": 2, "nomes": ["Air fryer", "Fogão"]}]
+        assert resposta["texto"] == "Casa/ (1)\n  Sala\n  Cozinha/ (2)\n    Air fryer\n    Fogão"
+        inteira = amb.rodar("arvore")
+        assert "nomes" not in inteira["arvore"][0] and "Inventários/ (1)" in inteira["texto"]
+        assert ".obsidian" not in inteira["texto"]
+        amb.rodar("arvore", "Não existe", esperado=2)
+        amb.rodar("arvore", "..", esperado=2)
+    finally:
+        amb.fechar()
+
+
 def test_exemplo_em_bloco_de_codigo_na_nota_de_regras_nao_e_regra():
     amb = Ambiente()
     try:
