@@ -14,7 +14,7 @@ pela skill. Títulos de seção, comparados sem acento e sem maiúsculas:
   libera os binários daquela pasta, nunca um dado sensível num texto. Um valor com cara de digital (hexadecimal)
   vale também como caminho, para uma pasta de nome hexadecimal não ser liberada calada pela metade.
 - `## Caminhos`: `- <nome>: \\`<caminho>\\``, com os nomes `inbox` (padrão `Inbox`), `indice` (a nota índice, sem
-  padrão), `pendencias` (sem padrão), `registro de links` (sem padrão), `veja tambem` (o título da seção de links
+  padrão), `pendencias` (sem padrão), `novidades` (sem padrão), `registro de links` (sem padrão), `veja tambem` (o título da seção de links
   no fim das notas, padrão `Veja também`) e `nuvem` (a raiz da nuvem sincronizada onde o vault está, sem padrão; um
   caminho absoluto do sistema operacional, não relativo ao vault).
 - `## Nuvem: pastas fora da varredura`: cada item é `- \\`<caminho ou glob>\\` — <explicação>`, igual a `Notas
