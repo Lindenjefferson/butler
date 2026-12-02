@@ -18,20 +18,21 @@ Uma nota do vault com um ou mais blocos `### <nome> (<N> itens)`, cada um com um
 
 ## Passo a passo
 
-1. **Preâmbulo do gerente**, rótulo "fila: continuar". Mesmo pedido de sempre: trava, mudanças de fora, histórico.
-2. **Achar o próximo lote:**
+**Um pedido por lote.** A fila não abre pedido: achar o próximo lote só lê. Cada lote é um pedido inteiro do `butler:garimpo`, do `B inicio` (rótulo `garimpo: fila — <bloco>`) ao `B fim`. Ao encadear o lote seguinte, ou ao voltar de uma compactação da conversa, o `fim` anterior já soltou a trava: rode `B inicio` de novo antes de gravar qualquer coisa, senão a guarda barra a escrita.
+
+1. **Achar o próximo lote:**
 
    ```
    sh "${CLAUDE_PLUGIN_ROOT}/hooks/python.sh" -I "${CLAUDE_PLUGIN_ROOT}/skills/garimpo/scripts/fila.py" "<vault>" --fila "<fila>" --registro "<registro de links>" --tamanho-lote <N> --pular "<nome>" ...
    ```
 
-   `--pular` para cada nome que o usuário já disse para nunca processar (ex.: coleções sensíveis) — pergunte a lista uma vez por conversa, não a cada chamada, e reaproveite a resposta nos lotes seguintes dela. Tamanho do lote: pergunte uma vez (sugestão: 15 a 25, pelo ritmo que o `garimpo` já recomenda para o Instagram) e reaproveite.
-3. **Fila sem pendente** (`bloco` nulo no resultado): diga isso, mostre o `progresso` final (quantos no total, quantos já foram) e pare — não há mais o que fazer aqui. Ofereça uma triagem do que sobrou no Inbox, se houver.
-4. **Lote achado:** mostre o bloco escolhido e quantos itens tem (deste bloco e da fila inteira), e siga para o `butler:garimpo` com as URLs do resultado, como um lote comum dele — mesmo preâmbulo, mesmas paradas, mesmo formato de nota. O rótulo do pedido do garimpo vira "garimpo: fila — <bloco>".
-5. **Bloqueio do Instagram no meio do lote** (vários `falhou` seguidos com erro de login, rate-limit, "tente mais tarde" ou desafio de verificação — o garimpo já reconhece isso): pare a fila também, não só aquele lote; diga para o usuário esperar antes de pedir o próximo lote. Não tente retomar sozinho.
-6. **Depois do lote, triagem com escopo de tempos em tempos:** a cada [N] notas novas no Inbox vindas da fila (sugestão: 50, ou o que o usuário preferir — pergunte uma vez), ofereça rodar `butler:triagem` com escopo nessas notas, em vez de deixar acumular até o fim da fila inteira. Com o sim, é um pedido novo (preâmbulo próprio da triagem); com o não, só avise de novo depois de mais [N].
-7. **Resumo do lote:** além do resumo que o `butler:garimpo` já dá, acrescente o progresso da fila inteira ("lote N, bloco `<nome>`: X de Y itens dele; Z de W da fila inteira") e diga a próxima ação (ofereça já encadear o próximo lote, se o usuário tinha pedido para seguir sem parar; senão, espere o próximo pedido).
+   Use `regras.fila.tamanho_lote` do `B situacao` e um `--pular` para cada item de `regras.fila.pular` (ex.: coleções sensíveis), sem perguntar. Sem a seção `## Fila` na nota de regras, pergunte as duas coisas juntas, uma vez (sugestão de lote: 15 a 25, pelo ritmo que o garimpo recomenda para o Instagram), e na mesma pergunta ofereça gravar a resposta em `## Fila`, com as linhas exatas (`` - tamanho do lote: `<N>` ``, `` - pular: `<bloco>` — <motivo> ``); com o sim, grave num pedido Direto do gerente antes do primeiro lote. Sem tamanho declarado nem resposta, tire o `--tamanho-lote` (o script usa 20).
+2. **Fila sem pendente** (`bloco` nulo no resultado): diga isso, mostre o `progresso` final (quantos no total, quantos já foram) e pare. Ofereça uma triagem do que sobrou no Inbox, se houver.
+3. **Lote achado:** mostre o bloco escolhido e quantos itens tem (deste bloco e da fila inteira), e siga para o `butler:garimpo` com as URLs do resultado, como um lote comum dele: mesmo preâmbulo, mesmas paradas, mesmo formato de nota.
+4. **Bloqueio do Instagram no meio do lote** (vários `falhou` seguidos com erro de login, rate-limit, "tente mais tarde" ou desafio de verificação — o garimpo já reconhece isso): pare a fila também, não só aquele lote; diga para o usuário esperar antes de pedir o próximo lote. Não tente retomar sozinho.
+5. **Depois do lote, triagem com escopo a cada 50 notas novas** no Inbox vindas da fila: ofereça rodar `butler:triagem` com escopo nessas notas, em vez de deixar acumular até o fim da fila inteira. Com o sim, é um pedido novo (preâmbulo próprio da triagem); com o não, só avise de novo depois de mais 50.
+6. **Resumo do lote:** além do resumo do `butler:garimpo`, acrescente o progresso da fila inteira ("lote N, bloco `<nome>`: X de Y itens dele; Z de W da fila inteira") e diga a próxima ação (ofereça já encadear o próximo lote, se o usuário tinha pedido para seguir sem parar; senão, espere o próximo pedido).
 
 ## O que esta skill não faz
 
-Não lê a exportação de um app nem baixa vídeo — isso é o `butler:garimpo`. Não decide classificação, não escreve nota, não grava o registro: tudo isso é do lote do garimpo que ela chama. Não escolhe sozinha pular uma coleção: só pula pelo que o usuário já disse.
+Não lê a exportação de um app nem baixa vídeo — isso é o `butler:garimpo`. Não decide classificação, não escreve nota, não grava o registro: tudo isso é do lote do garimpo que ela chama. Não escolhe sozinha pular uma coleção: só pula pelo que o usuário já disse ou pelo que está em `## Fila`.
