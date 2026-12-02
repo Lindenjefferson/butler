@@ -15,6 +15,8 @@ sh "${CLAUDE_PLUGIN_ROOT}/hooks/python.sh" "${CLAUDE_PLUGIN_ROOT}/skills/gerente
 
 rodado no Bash, com `--vault "<pasta do vault>"` quando a pasta atual não estiver dentro dele. Todo comando imprime JSON. O que cada um faz, e as regras exatas, estão na docstring de `butler.py` e de `lib/`.
 
+`B` é um apelido só deste texto. Nas respostas ao usuário, nunca mostre `B …`, o caminho do script nem um subcomando: diga o que ele pode pedir em palavras ("diga *revisa*", "diga *desfaz a última triagem*").
+
 ## 1. As regras moram no vault
 
 - Leia o `CLAUDE.md` da raiz do vault a cada pedido. Ele manda: em conflito com esta skill, vale o `CLAUDE.md`, e você avisa da divergência em uma linha.
@@ -116,7 +118,7 @@ Antes de gravar, confira se a nota mudou desde que você a leu (o usuário pode 
   - **O que ficou esperando você**, com a pergunta e o que você faria;
   - **Como desfazer**: "diga *desfaz <rótulo do pedido>*".
 
-  No Direto, uma linha.
+  No Direto, uma linha com o que mudou, sem "como desfazer": o desfazer vale do mesmo jeito, só não é anunciado a cada pedido.
 - **Fim:** `B fim --token <token> --resumo '<JSON>'`, com o JSON entre aspas simples; se o texto tiver apóstrofo, `--resumo -` com o JSON no stdin. Num Direto: `B fim --token <token> --arquivos <arquivos> --resumo '<JSON>'`. A resposta traz o que o `ponto` traria (`recusados`, `conferencia`). O JSON:
 
   ```json
@@ -126,7 +128,7 @@ Antes de gravar, confira se a nota mudou desde que você a leu (o usuário pode 
 
   `acao` é `criada`, `alterada`, `movida`, `renomeada` ou `apagada`; `movida` e `renomeada` levam `de` e `para`, `criada` e `alterada` levam `para`, `apagada` leva `de`. Em `perguntas`, `proposta` é o que você faria (numa triagem, o destino sugerido); as anotadas com `B duvida` já entram sozinhas, sem repetir aqui.
 - **Saída 6 do `fim`, `sem_ponto`:** algum arquivo do vault mudou desde o último ponto e a trava continua com o pedido. O que você tocou e esqueceu de gravar (a nota índice, o registro), rode o `ponto_pronto` da resposta, tirando dele o que você não tocou, e o `fim` de novo. O que você não tocou mudou por fora (o usuário no Obsidian): rode `B fim ... --sem-ponto-ok`, e isso entra no próximo pedido como mudança de fora. O `garimpo` acrescenta `garimpo`; a `triagem` acrescenta `colhidos` quando a `butler:fichar` grava algo (ver a skill de cada uma). Só caminhos, títulos e decisões: nunca conteúdo de nota nem dado sensível. É disso que o painel tira o resultado e os avisos. Se `estado_gravado` vier `false`, diga em uma linha que o painel não foi atualizado.
-- **Quando rodar o `fim`:** logo depois do resumo, antes de esperar as respostas das perguntas, e também quando o pedido parar no meio. Assim a trava nunca fica presa esperando uma resposta. Aplicar as respostas é um pedido novo, com o preâmbulo, o rótulo "<pedido>: respostas" e as mesmas paradas; o resumo do `fim` dele leva `"respondidas": [{"pergunta": "...", "nota": "..."}]` com cada pergunta que o usuário respondeu, aplicada ou não, para ela sair da lista do que espera resposta (`perguntas` do `B situacao`). O mesmo vale para a pergunta que virou pendência.
+- **Quando rodar o `fim`:** logo depois do resumo, antes de esperar as respostas das perguntas, e também quando o pedido parar no meio. Assim a trava nunca fica presa esperando uma resposta. Aplicar as respostas é um pedido novo, com o preâmbulo, o rótulo "<pedido>: respostas" e as mesmas paradas; o resumo do `fim` dele leva `"respondidas": [{"pergunta": "...", "nota": "..."}]` com cada pergunta que o usuário respondeu, aplicada ou não, para ela sair da lista do que espera resposta (`perguntas` do `B situacao`). O mesmo vale para a pergunta que virou pendência. Depois do `fim`, qualquer correção ou acréscimo ("além disso", "na verdade"), mesmo na mesma nota e na mesma conversa, é pedido novo: rode o `inicio` antes do primeiro Write ou Edit, senão a guarda nega a escrita.
 - **Pergunta sem resposta:** se o usuário seguir para outro assunto sem responder, ou disser "depois", a pergunta vira uma linha da nota de pendências pela skill `butler:pendencias`. Enquanto a conversa ainda está nela, não vira.
 
 ## 7. Aprender com o uso
