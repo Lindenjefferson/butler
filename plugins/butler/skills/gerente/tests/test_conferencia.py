@@ -200,5 +200,35 @@ def test_trilha_de_garimpo_so_fora_do_inbox_e_a_excecao_cala():
         amb.fechar()
 
 
+def test_updated_parado_so_quando_a_nota_mudou_desde_o_ultimo_ponto():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Fogão.md", nota("Fogão", "- 4 bocas"))
+        amb.preparar()
+        assert achados(amb, "Casa/Fogão.md") == []  # igual ao último ponto
+        amb.escrever("Casa/Fogão.md", nota("Fogão", "- 5 bocas"))
+        assert achados(amb, "Casa/Fogão.md") == ["updated_parado"]
+        hoje = datetime.date.today().isoformat()
+        amb.escrever("Casa/Fogão.md", nota("Fogão", "- 5 bocas").replace("updated: 2026-01-01", f"updated: {hoje}"))
+        assert achados(amb, "Casa/Fogão.md") == []
+        amb.escrever("Casa/Nova.md", nota("Nova"))  # o histórico não a tem
+        assert achados(amb, "Casa/Nova.md") == []
+    finally:
+        amb.fechar()
+
+
+def test_ponto_acusa_updated_parado_contra_o_ponto_anterior():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Fogão.md", nota("Fogão", "- 4 bocas"))
+        amb.preparar()
+        token = amb.inicio()["token"]
+        amb.escrever("Casa/Fogão.md", nota("Fogão", "- 5 bocas"))
+        resposta = amb.rodar("ponto", "--token", token, "--rotulo", "x", "Casa/Fogão.md")
+        assert [a["codigo"] for a in resposta["conferencia"][0]["achados"]] == ["updated_parado"]
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())

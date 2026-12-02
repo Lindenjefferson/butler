@@ -378,6 +378,7 @@ def cmd_inicio(args):
 def _gravar_ponto(ctx, atual, arquivos, rotulo):
     """Grava um ponto com só esses arquivos, pelo filtro do `ponto`, e confere as notas gravadas que ainda existem."""
     gravar, recusados = ctx.filtrar(arquivos)
+    antes = _antes(ctx, gravar)  # lido antes de gravar: depois, o HEAD já é a versão nova
     try:
         sha, gravados, nao = (ctx.hist.gravar(gravar, "nota", rotulo, atual["pedido"],
                                               rotulo_pedido=atual["rotulo"]) if gravar else (None, [], []))
@@ -385,7 +386,7 @@ def _gravar_ponto(ctx, atual, arquivos, rotulo):
         raise SystemExit(saida({"ok": False, "erro": str(erro)}, SEM_HISTORICO))
     existentes = [c for c in gravados if os.path.isfile(notas.absoluto(ctx.vault, c))]
     return {"ponto": sha, "gravados": gravados, "recusados": recusados + nao,
-            "conferencia": [r for r in _conferencia(ctx, existentes) if r["achados"]]}
+            "conferencia": [r for r in _conferencia(ctx, existentes, antes) if r["achados"]]}
 
 
 def cmd_ponto(args):
@@ -692,13 +693,20 @@ def cmd_apagar(args):
                   "estado_gravado": ctx.gravar_estado()})
 
 
-def _conferencia(ctx, caminhos):
+def _antes(ctx, caminhos):
+    """A versão de cada caminho no último ponto (o `updated_parado` compara com ela), ou None sem histórico."""
+    return {ctx.relativo(c): ctx.hist.conteudo("HEAD", ctx.relativo(c)) for c in caminhos} if ctx.git_ok else {}
+
+
+def _conferencia(ctx, caminhos, antes=None):
     """O resultado de `conferencia.conferir` para cada caminho, com o índice do vault montado uma vez."""
     if not caminhos:
         return []
+    antes = _antes(ctx, caminhos) if antes is None else antes
     lista = notas.arquivos(ctx.vault)
     nomes, bases, fontes = notas.indice(lista), conferencia.nomes_de_notas(lista), conferencia.fontes(ctx.vault, lista)
-    return [conferencia.conferir(ctx.vault, ctx.relativo(c), ctx.regras, nomes, bases, fontes) for c in caminhos]
+    return [conferencia.conferir(ctx.vault, ctx.relativo(c), ctx.regras, nomes, bases, fontes,
+                                 antes.get(ctx.relativo(c))) for c in caminhos]
 
 
 def cmd_conferir(args):

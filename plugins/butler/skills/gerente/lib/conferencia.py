@@ -9,6 +9,9 @@ cala, em `## Exceções aprendidas` nas regras):
 - `titulo_diferente`: o `title` do frontmatter não é o nome do arquivo (tirando os caracteres que o Windows proíbe
   num nome). Não vale para um arquivo de atualização (campo `atualiza`, que leva o título da original) nem para um
   modelo (`{{title}}`);
+- `updated_parado`: a nota mudou desde o último ponto e o `updated` continua o mesmo de lá (e não é o de hoje).
+  Depende do histórico: quem chama passa em `antes` a versão do último ponto (o `conferir` e o `ponto` passam; a
+  revisão não);
 - `source_repetido`: outra nota tem o mesmo link em `source` (sem diferenciar maiúsculas nem a `/` do fim), em
   `outras`. É o sintoma de um `source` trocado ou de nota repetida; o script não sabe qual é o certo;
 - `sem_veja_tambem`: falta a seção de links do fim da nota (título em `## Caminhos`, padrão `Veja também`);
@@ -39,6 +42,7 @@ ignora o BOM no começo do arquivo.
   sempre uma parada;
 - `links_markdown`: o vault usa links em Markdown, que a conferência e o `renomear` não leem.
 """
+import datetime
 import difflib
 import re
 
@@ -95,7 +99,16 @@ def fontes(vault, lista):
     return por_fonte
 
 
-def conferir(vault, relativo, regras, nomes=None, bases=None, fontes_do_vault=None):
+def _updated_parado(texto, campos, antes):
+    """A nota mudou desde `antes` (bytes do último ponto) e o `updated` ficou o mesmo, e não é o de hoje."""
+    atual = (campos or {}).get("updated")
+    if not atual or antes is None or atual == datetime.date.today().isoformat():
+        return False
+    texto_antes = antes.decode("utf-8-sig", "replace")
+    return texto_antes != texto and (notas.frontmatter(texto_antes)[0] or {}).get("updated") == atual
+
+
+def conferir(vault, relativo, regras, nomes=None, bases=None, fontes_do_vault=None, antes=None):
     if nomes is None or bases is None:
         lista = notas.arquivos(vault)
         nomes = notas.indice(lista) if nomes is None else nomes
@@ -131,6 +144,9 @@ def conferir(vault, relativo, regras, nomes=None, bases=None, fontes_do_vault=No
         if titulo and _titulo_normal(titulo) != _titulo_normal(nome) and not campos.get("atualiza") \
                 and "{{" not in titulo:
             achados.append(_achado("titulo_diferente", f"o title é \"{titulo}\", o arquivo é \"{nome}\""))
+        if _updated_parado(texto, campos, antes):
+            achados.append(_achado("updated_parado", f"a nota mudou desde o último ponto e o updated continua "
+                                                     f"{campos['updated']}"))
         fonte = _fonte(campos)
         if fonte:
             if fontes_do_vault is None:
@@ -191,6 +207,7 @@ def revisar(vault, regras):
                  "links_markdown": notas.usa_links_markdown(vault)}
     citantes = {}
     for caminho in lista:
+        # shortcut: a revisão não acusa updated_parado; passar o HEAD de cada nota se o dono pedir
         resultado = conferir(vault, caminho, regras, nomes, bases, por_fonte)
         if resultado["achados"]:
             relatorio["notas"].append(resultado)
