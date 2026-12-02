@@ -1,6 +1,6 @@
 ---
 name: garimpo
-description: Garimpa links para um vault do Butler (Obsidian). Recebe links de vídeo (Reels do Instagram, YouTube, TikTok etc.), que assiste com o plugin do /watch, e links de texto (artigo, página de produto, repositório do GitHub, PDF), que lê. Confere antes se o link já está no vault e no registro de links, investiga o que o conteúdo cita (repositórios, ferramentas, preços, afirmações e riscos), classifica cada link (filme, lugar de viagem, receita e os demais tipos) e grava no Inbox uma nota com o conteúdo original, a avaliação "vale investigar?" e um aprofundamento com o nível de confiança de cada afirmação. A classificação de filme, lugar de viagem ou receita (ou outra que o vault declarar) vira item de lista só depois, na triagem, ao fichar, nunca aqui. Carrossel ou post sem vídeo é lido pelo Claude in Chrome depois de uma prévia. Use quando o usuário colar um link e quiser guardá-lo ("resume e guarda", "salva no vault", "transforma em nota", "põe no vault", "bora olhar esses Reels"), quando o painel chamar `/butler:garimpo <links>`, e também quando ele perguntar o que tem no Inbox, o que vale investigar ou pedir o resumo do Inbox. Só "assiste", "vê esse vídeo" ou "resume esse vídeo", sem pedir para guardar, é caso do /watch.
+description: Garimpa links para um vault do Butler (Obsidian). Recebe links de vídeo (Reels do Instagram, YouTube, TikTok etc.), que assiste com o plugin do /watch, e links de texto (artigo, página de produto, repositório do GitHub, PDF), que lê. Confere antes se o link já está no vault e no registro de links, classifica cada link (filme, lugar de viagem, receita e os demais tipos) e grava no Inbox uma nota com a avaliação "vale investigar?": link de tecnologia (ferramenta, ideia de projeto, referência) ganha pesquisa do que o conteúdo cita e nota completa, com o nível de confiança de cada afirmação; conteúdo pessoal ganha nota curta, sem pesquisa. A classificação de filme, lugar de viagem ou receita (ou outra que o vault declarar) vira item de lista só depois, na triagem, ao fichar, nunca aqui. Carrossel ou post sem vídeo é lido pelo Claude in Chrome depois de uma prévia. Use quando o usuário colar um link e quiser guardá-lo ("resume e guarda", "salva no vault", "transforma em nota", "põe no vault", "bora olhar esses Reels"), quando o painel chamar `/butler:garimpo <links>`, e também quando ele perguntar o que tem no Inbox, o que vale investigar ou pedir o resumo do Inbox. Só "assiste", "vê esse vídeo" ou "resume esse vídeo", sem pedir para guardar, é caso do /watch.
 ---
 
 # Garimpo
@@ -73,25 +73,24 @@ Se o usuário pediu só um resumo, sem pedir para guardar, entregue o resumo no 
 
 4. **Conferir nomes.** O Whisper `small` erra nomes próprios ("Claude" vira "Cloud", "Claudian" vira "Cloudium"). Corrija pelo que aparece nos frames (README, legenda animada, nome de repositório) e, quando não der para confirmar, escreva "provavelmente X, não confirmado". Não invente dados: o `CLAUDE.md` do vault proíbe.
 
-5. **Investigar o que o vídeo cita**, para todo link, de qualquer classificação (a classificação provisória é a do passo 6). O vídeo costuma ser só a isca; o valor da nota está em confirmar e completar o que ele diz. Para cada ferramenta, repositório, comando ou número citado:
+5. **Investigar o que o vídeo cita,** só nos links de classificação `ideia de projeto`, `ferramenta` ou `referência` (classifique antes, pelo passo 6). Nos outros, pule este passo: a nota é a curta ("Formato da nota"). O vídeo costuma ser só a isca; o valor da nota está em confirmar e completar o que ele diz. Para cada ferramenta, repositório, comando ou número citado:
    - **Já passou pelo vault?** Nome com `descartado: true` no `--nome` do passo 0: não recomende de novo; o "Vale investigar?" diz "já descartado antes" com o destino da linha, e a pesquisa daquele nome é pulada, salvo pedido. Nome com `notas`: a nota nova liga a existente (regras de "Onde cada nota vai").
    - **Repositórios:** ache o exato com `gh repo view <dono>/<repo>` (estrelas, licença, data de criação e do último commit). Se só houver o nome, use `gh search repos "<nome>"` e a busca na web. Prefira o repositório original: existem muitos forks e cópias de mesmo nome, e o GitHub redireciona repositórios renomeados.
    - **Produtos e sites:** consulte as fontes oficiais (site, loja de aplicativos, documentação) e uma análise independente. Registre preço, plataforma, licença e requisitos. Diga se a ferramenta não roda no sistema do usuário e, se houver, cite uma alternativa.
    - **Afirmações do vídeo** ("grátis", "offline", "economiza tokens", números de desempenho): procure a fonte e diga se foi confirmada, contradita ou se só existe o relato do vídeo.
    - **Riscos:** o que a ferramenta acessa, se envia dados a terceiros, se pede `curl | bash` ou um token entregue a serviço externo, e críticas ou issues abertas relevantes. Skills, mods e plugins rodam com as permissões do usuário.
    - **Números mudam e as fontes divergem** (estrelas, preços, versões): registre cada um "na data da pesquisa", com a URL da fonte na mesma linha.
-   - **Vídeo que não é de tecnologia** (receita, treino, viagem, casa): o valor está nos detalhes práticos, como ingredientes e quantidades, tempos, temperaturas, séries, lugares e preços, cada um com o momento do vídeo. Confira em fonte confiável o que for afirmação de saúde, segurança ou preço.
    - **Proporção:** pesquise o que o vídeo realmente cita e o que pesa na decisão de testar; deixe o resto. O que só chega por comentário ou Direct fica "não obtido".
    - **Só leitura:** não instale nem rode nada do que foi pesquisado.
    Para vários vídeos, junte as buscas do mesmo assunto em vez de repetir.
 
-6. **Classificar cada link** em um destes: `ideia de projeto`, `ferramenta`, `referência`, `filme`, `viagem`, `receita`, `treino`, `casa` ou `outro`, e sugerir o destino que a nota teria depois da triagem, pelo `CLAUDE.md`. A classificação e o destino aparecem no plano do lote (e, num link só, na linha do que foi criado), para o usuário corrigir o que errar. A classificação vai no frontmatter da nota (ver "Formato da nota"); é ela que a triagem lê depois para saber se o link é caso de fichar numa lista. Todo link, de qualquer classificação, vira nota no `Inbox` por este passo — fichar roda só na triagem, nunca aqui.
+6. **Classificar cada link** em um destes: `ideia de projeto`, `ferramenta`, `referência`, `filme`, `viagem`, `receita`, `treino`, `casa`, `outro` ou outra classificação que `regras.colheita` declarar, e sugerir o destino que a nota teria depois da triagem, pelo `CLAUDE.md`. A classificação e o destino aparecem no plano do lote (e, num link só, na linha do que foi criado), para o usuário corrigir o que errar. A classificação vai no frontmatter da nota (ver "Formato da nota"); é ela que a triagem lê depois para saber se o link é caso de fichar numa lista. Todo link, de qualquer classificação, vira nota no `Inbox` por este passo — fichar roda só na triagem, nunca aqui. `ideia de projeto`, `ferramenta` e `referência` ganham a nota completa, com pesquisa; toda outra classificação, a nota curta.
 
 7. **Gravar sempre no Inbox** (regras abaixo em "Onde cada nota vai"), com o dono da nota (o campo de pessoa, se o vault usa) em `regras.pessoa_padrao`, se declarada (parada 3 do gerente), e gravar:
-   - **Antes da primeira escrita** (uma nota no Inbox, uma linha do registro), rode o preâmbulo do `butler:gerente`: `B inicio --rotulo "garimpo de <n> link(s)" --sessao "${CLAUDE_SESSION_ID}"` (trava, ponto das mudanças de fora e checagem do histórico). Num lote encadeado pela `butler:fila`, cada lote tem o seu `inicio` e o seu `fim`. As paradas do garimpo continuam as desta skill: o plano antes de gravar vários links, a prévia do post sem vídeo, a pergunta sobre atualizar um link que já está no vault, a do dono (quando não há pessoa padrão ou o conteúdo indica outra pessoa) e a oferta da nota índice. Sem histórico, diga em uma linha e siga o modo sem histórico do gerente: criar a nota no Inbox segue; antes de alterar uma nota que já existe (o registro de links, uma nota do Inbox que o link atualiza, a nota índice), mostre a mudança e espere o sim.
+   - **Antes da primeira escrita** (uma nota no Inbox, uma linha do registro), rode o preâmbulo do `butler:gerente`: `B inicio --rotulo "garimpo de <n> link(s)" --sessao "${CLAUDE_SESSION_ID}"` (trava, ponto das mudanças de fora e checagem do histórico). Num lote encadeado pela `butler:fila`, cada lote tem o seu `inicio` e o seu `fim`. As paradas do garimpo continuam as desta skill: o plano antes de gravar vários links, a prévia do post sem vídeo, a pergunta sobre atualizar um link que já está no vault, a do dono (quando não há pessoa padrão ou o conteúdo indica outra pessoa). Sem histórico, diga em uma linha e siga o modo sem histórico do gerente: criar a nota no Inbox segue; antes de alterar uma nota que já existe (o registro de links, uma nota do Inbox que o link atualiza), mostre a mudança e espere o sim.
    - **Registro de links:** cada link do Instagram processado ganha a sua linha na tabela do registro, com o código, o status, o destino em texto (sem link) e a data. O status para "virou nota no Inbox, ainda não triada" é o que a nota do registro definir para isso (ex.: `no Inbox`); se ela não distinguir esse estado de "já triada", use `triado` (o nome mais antigo, ainda comum). Outros status deste passo: `falhou` (com o erro em poucas palavras) ou `carrossel pendente` (`sem_video` ainda não lido; nunca `falhou`). O status de "virou item de lista" (ex.: `colhido`) só é escrito depois, pela triagem, quando a triagem, ao fichar, de fato grava a nota num destino declarado — nunca aqui. Se a lista de status da nota do registro não tiver um status parecido com nenhum desses, use o mais próximo dela e diga no resumo que a nota precisa do status. Linha do registro nunca é removida. Escrever uma linha é acréscimo e segue direto. Se a tabela tem a coluna `Leitura`, preencha `<tipo>, <meio>` (`reel, vídeo`; `post, chrome`; `post, prints`; só `post` enquanto o carrossel está pendente) e atualize a célula quando um pendente for lido. Tabela sem a coluna: grave a linha como antes e diga uma vez, no resumo, que a coluna pode ser acrescentada.
 
-8. **Gravar um ponto por nota, logo após escrevê-la:** `B ponto --token <token> --rotulo "garimpo: <título>" <nota no Inbox> <nota índice, se mudou nesta nota> <registro, se a linha desta nota já foi escrita>`. Isso faz o progresso do lote sobreviver a uma queda no meio (cada nota concluída já tem seu ponto; "desfaz o último garimpo" desfaz nota por nota, não o lote inteiro) e segue a regra geral do gerente, "um ponto por nota concluída" (seção 6 dele) — este passo não é uma exceção a ela. Numa ida só ao registro para fechar linhas que não dava para gravar antes (ex.: o plano do lote inteiro), um ponto cobrindo só o registro também vale.
+8. **Gravar um ponto por nota, logo após escrevê-la:** `B ponto --token <token> --rotulo "garimpo: <título>" <nota no Inbox> <registro, se a linha desta nota já foi escrita>`. Isso faz o progresso do lote sobreviver a uma queda no meio (cada nota concluída já tem seu ponto; "desfaz o último garimpo" desfaz nota por nota, não o lote inteiro) e segue a regra geral do gerente, "um ponto por nota concluída" (seção 6 dele) — este passo não é uma exceção a ela. Numa ida só ao registro para fechar linhas que não dava para gravar antes (ex.: o plano do lote inteiro), um ponto cobrindo só o registro também vale.
 
 9. **Fechar o pedido:** depois da última nota, `B fim --token <token> --resumo -`, com o JSON do gerente mais a lista `garimpo`, um item por nota do lote:
 
@@ -106,12 +105,12 @@ Se o usuário pediu só um resumo, sem pedir para guardar, entregue o resumo no 
 
 10. **Limpar.** Apague a pasta temporária do passo 1 (os vídeos baixados) quando as notas estiverem gravadas.
 
-11. **Resumo final curto:** quantos links foram lidos, quais já estavam no vault, quais falharam e por quê, quais ficaram sem transcrição, onde ficaram as notas e com que classificação, o que a pesquisa confirmou, contradisse ou não conseguiu verificar, e, se for um lote, as 3 ideias que mais valem testar primeiro.
+11. **Resumo final curto:** quantos links foram lidos, quais já estavam no vault, quais falharam e por quê, quais ficaram sem transcrição, onde ficaram as notas e com que classificação, nas notas completas o que a pesquisa confirmou, contradisse ou não conseguiu verificar, e, se for um lote, as 3 ideias que mais valem testar primeiro.
 
 ## Um link ou vários
 
 - **Um link:** grava direto no `Inbox` e mostra o que criou, com a classificação.
-- **Vários links:** antes de gravar, mostre o plano (título, tema, classificação e destino sugerido de cada nota, agrupamentos propostos, vídeos que falharam) e espere o OK. No plano, ofereça ao usuário criar também uma nota índice `Ideias do Instagram (AAAA-MM-DD)` com wikilinks por tema; crie só se ele aceitar.
+- **Vários links:** antes de gravar, mostre o plano (título, tema, classificação, formato (curta ou completa) e destino sugerido de cada nota, agrupamentos propostos, vídeos que falharam) e espere o OK.
 
 ## Chamado por um serviço, sem ninguém na conversa
 
@@ -134,6 +133,24 @@ Tudo fica no `Inbox`, qualquer que seja a classificação, inclusive filme, viag
 ## Formato da nota
 
 Parta do modelo de nota do vault (o `CLAUDE.md` diz onde ficam os modelos). Nome do arquivo = título, sem `: * ? " < > | / \`. Os valores entre `< >` são para preencher.
+
+Dois formatos, pela classificação do passo 6: a **nota completa** (abaixo, com pesquisa) só para `ideia de projeto`, `ferramenta` e `referência`; a **nota curta** para toda outra. A curta vira completa só a pedido ("detalha", "pega a receita inteira", "pesquisa esse").
+
+**Nota curta** (sem pesquisa e sem narração; o link fica no `source`; nada de quem postou, duração, momentos do vídeo, ingredientes ou etiquetas de confiança):
+
+```
+---
+<o mesmo frontmatter da completa, com classificacao e source>
+---
+
+# <título>
+
+**Vale investigar?** <veredito e, na mesma frase, o que é: o prato, o filme, o lugar, a dica>
+
+## Veja também
+```
+
+**Nota completa:**
 
 ```
 ---
@@ -159,7 +176,7 @@ Quem postou, duração, e a ideia principal em 1 a 2 frases.
 ### Pontos principais
 - Ferramentas, repositórios, comandos e nomes com a grafia exata.
 - O que o vídeo promete e o que a tela mostrou, quando divergirem.
-- Momentos importantes com o tempo do vídeo (ex.: "0:12 forno a 200 °C"), para voltar ao trecho.
+- Momentos importantes com o tempo do vídeo (ex.: "0:12 o comando de instalação"), para voltar ao trecho.
 - Material que só vem por comentário ou Direct: "não obtido".
 - Afirmações do vídeo que não foram verificadas: diga que não foram.
 
@@ -183,13 +200,11 @@ O que a investigação (passo 5) confirmou, com a fonte: repositório com estrel
   - **Só a fonte original diz:** nenhuma outra fonte trata do assunto, e o vídeo ou a página é a única origem;
   - **Não verificado:** não deu para procurar ou as fontes não permitem concluir.
   A linha "Confiança geral" resume: **alta** quando o que pesa na decisão de testar está confirmado; **média** quando parte está confirmada e o resto só a fonte original diz; **baixa** quando há contradição no que importa ou quase nada foi verificado. O "Vale investigar?" leva a confiança em conta.
-  - **Conteúdo pessoal** (receita, treino, viagem, casa, filme) quase nunca tem o que confirmar fora do próprio vídeo (uma receita é a receita; um treino é o treino). Nesses casos, a seção "Aprofundamento" fica curta ou some (só "Conteúdo original" e "Vale investigar?"), em vez de forçar as quatro etiquetas sem ter nada de fato pesquisado para rotular. Use as etiquetas só quando houver mesmo uma afirmação que peça verificação (preço, prazo, segurança).
-- **"Vale investigar?"** é sempre a primeira linha do conteúdo original, uma frase só, com o veredito (sim, talvez, não) e o motivo. É ela que o modo "Resumo do Inbox" e a triagem leem.
+- **"Vale investigar?"** vale para os dois formatos: é sempre a primeira linha do conteúdo (na completa, do conteúdo original), uma frase só, com o veredito (sim, talvez, não) e o motivo. É ela que o modo "Resumo do Inbox" e a triagem leem.
 - **Subseções do aprofundamento conforme o tipo** (use só as que tiverem conteúdo):
   - ferramenta ou repositório: `### Como instalar no Windows`, `### Riscos e permissões`, `### Alternativas`;
   - conceito ou método: `### Como aplicar`, `### Fontes`;
   - ideia de projeto: `### Plano` (o esboço do que construir) e `### O que já existe`;
-  - receita, treino, viagem, casa: `### Detalhes práticos` (quantidades, tempos, lugares e preços conferidos).
 - **`type`:** `referencia` por padrão (ferramenta, repositório, dica); `ideia` só quando o vídeo propõe um projeto para construir, se o vault reserva `ideia` para ideia de projeto.
 - **`classificacao`:** a mesma do passo 6, sempre preenchida. É o campo que a triagem lê para saber se o link é caso de fichar numa lista (filme, viagem, receita ou outra classificação com lista declarada) — sem ele, a triagem trataria a nota como `referência` comum.
 - **`source`:** a `url_canonica` do `resultado.json`, sem `?igsh=` nem `utm_*` (eles identificam quem compartilhou). Com mais de um link, vira lista YAML.
@@ -197,7 +212,7 @@ O que a investigação (passo 5) confirmou, com a fonte: repositório com estrel
 - **Dono da nota:** `regras.pessoa_padrao`, se declarada e o conteúdo não indicar outra pessoa; senão, pergunte e reaproveite a resposta que o usuário já deu na conversa.
 - **Frontmatter completo,** sem `version`.
 - **Veja também:** só notas que existem de fato. Quando o tema tiver perfil no vault (receita, viagem, idioma: o `CLAUDE.md` diz quais perfis existem), ligue-o. Sem nenhuma nota relacionada, deixe só o título da seção, sem bullet nem frase tipo "nenhuma relacionada" — isso não é um link, e a seção existe para quando houver um.
-- **Tema** (agentes, ferramentas, automação, dev, receita, viagem, casa, outro): vai nas tags e no índice.
+- **Tema** (agentes, ferramentas, automação, dev, receita, viagem, casa, outro): vai nas tags.
 - **Sem dados sensíveis:** nada de senhas, tokens, cookies ou dados pessoais nas notas.
 - **Sem marcas de alteração** no texto das notas.
 - **Forma do texto:** dentro das seções acima, a da skill `butler:redigir` (o que importa primeiro, títulos curtos, lista com subitens no lugar de parágrafo corrido). A trilha da pesquisa ("Vale investigar?", etiquetas, "Confiança geral") é desta nota do Inbox e só sai na triagem.
