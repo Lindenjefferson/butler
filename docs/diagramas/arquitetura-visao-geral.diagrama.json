@@ -3,7 +3,7 @@
   "diagram_type": "architecture",
   "meta": {
     "title": "butler — arquitetura do plugin",
-    "output": ".archify/architecture-butler-20261118-090839/butler-arquitetura.html",
+    "output": ".archify/architecture-butler-20261202-130000/butler-arquitetura.html",
     "quality_profile": "showcase",
     "locale": "pt",
     "translations": {
@@ -497,7 +497,7 @@
     "repository": {
       "provider": "github",
       "link_mode": "local-only",
-      "revision": "3019c435430d855b3b1a39da03bf820329b34090",
+      "revision": "6060c0f3da44b26610f78b26c186331fce4488a6",
       "url": "https://github.com/Lindenjefferson/butler"
     }
   },
@@ -831,8 +831,8 @@
     {
       "id": "painel",
       "type": "external",
-      "label": "estado.json",
-      "sublabel": "lido por outra ferramenta (painel)",
+      "label": "Pasta de estado",
+      "sublabel": "estado.json · diario.jsonl",
       "pos": [
         1190,
         615
@@ -845,7 +845,12 @@
         {
           "path": "plugins/butler/skills/gerente/lib/estado.py",
           "line": 1,
-          "end_line": 10
+          "end_line": 6
+        },
+        {
+          "path": "plugins/butler/skills/gerente/lib/diario.py",
+          "line": 1,
+          "end_line": 6
         }
       ]
     },
@@ -869,6 +874,27 @@
           "end_line": 6
         }
       ]
+    },
+    {
+      "id": "diario",
+      "label": "lib/diario.py",
+      "sublabel": "o que não virou nota",
+      "type": "backend",
+      "pos": [
+        920,
+        730
+      ],
+      "size": [
+        170,
+        64
+      ],
+      "sources": [
+        {
+          "path": "plugins/butler/skills/gerente/lib/diario.py",
+          "line": 1,
+          "end_line": 16
+        }
+      ]
     }
   ],
   "boundaries": [
@@ -881,7 +907,8 @@
         "regras",
         "sensivel",
         "operacoes",
-        "conferencia"
+        "conferencia",
+        "diario"
       ]
     }
   ],
@@ -1018,7 +1045,7 @@
       "id": "butlerpy-painel",
       "from": "butlerpy",
       "to": "painel",
-      "label": "grava o resumo",
+      "label": "grava o estado.json",
       "variant": "dashed"
     },
     {
@@ -1032,6 +1059,17 @@
       "from": "pesquisador",
       "to": "vault",
       "label": "lê, sem ferramenta de escrita"
+    },
+    {
+      "id": "butlerpy-diario",
+      "from": "butlerpy",
+      "to": "diario"
+    },
+    {
+      "id": "diario-painel",
+      "from": "diario",
+      "to": "painel",
+      "label": "uma linha por evento"
     }
   ],
   "cards": [
@@ -1050,7 +1088,8 @@
       "title": "Histórico",
       "items": [
         "lib/historico.py grava cada ponto como commit git numa pasta fora do vault, sem remoto",
-        "lib/sensivel.py filtra dado sensível e binário antes de qualquer gravação"
+        "lib/sensivel.py filtra dado sensível e binário antes de qualquer gravação",
+        "lib/diario.py guarda, fora do vault, o que não virou nota: trava ocupada ou abandonada, fim recusado, guarda que negou"
       ]
     },
     {
@@ -1065,7 +1104,7 @@
       "dot": "amber",
       "title": "Outras skills",
       "items": [
-        "triagem, garimpo, fila, explorar, preparar, atualizar, programas, projeto, redigir, ideia(-para-inbox), pendencias",
+        "triagem, garimpo, fila, explorar, preparar, atualizar, programas, projeto, redigir, ideia, pendencias, novidades",
         "Todas passam por butler.py para gravar; nenhuma edita o git fora dele"
       ]
     }

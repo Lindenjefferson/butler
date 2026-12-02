@@ -29,7 +29,7 @@ Cada componente tem **uma** fonte de verdade, o próprio arquivo. Os outros docu
 | O quê | Onde |
 |---|---|
 | Medir o pedido, preâmbulo, paradas, conferência, pontos, resumo, aprender, desfazer | [`skills/gerente/SKILL.md`](plugins/butler/skills/gerente/SKILL.md); desfazer, aprender com o uso, trava ocupada e vault sem histórico, e as rotinas (revisar, registrar, remover, arquivar), em [`references/`](plugins/butler/skills/gerente/references/), um arquivo por assunto |
-| Cada rotina com skill própria | `plugins/butler/skills/<rotina>/SKILL.md` (`preparar`, `triagem`, `garimpo`, `fila`, `pendencias`, `consultar`, `redigir`, `projeto`, `ideia`, `explorar`, `programas`, `atualizar`); fichar e fundir, em [`skills/triagem/references/`](plugins/butler/skills/triagem/references/) |
+| Cada rotina com skill própria | `plugins/butler/skills/<rotina>/SKILL.md` (`preparar`, `triagem`, `garimpo`, `fila`, `pendencias`, `novidades`, `consultar`, `redigir`, `projeto`, `ideia`, `explorar`, `programas`, `atualizar`); fichar e fundir, em [`skills/triagem/references/`](plugins/butler/skills/triagem/references/) |
 | Agente de pesquisa (só leitura) | [`agents/pesquisador.md`](plugins/butler/agents/pesquisador.md); o teste das ferramentas, em `hooks/tests/test_plugin_integrity.py` |
 | Subcomandos do script, códigos de saída | docstring de [`butler.py`](plugins/butler/skills/gerente/butler.py) |
 | Histórico fora do vault, configuração do git, pontos | docstring de [`lib/historico.py`](plugins/butler/skills/gerente/lib/historico.py) |
@@ -55,6 +55,7 @@ Cada componente tem **uma** fonte de verdade, o próprio arquivo. Os outros docu
 - **Toda ideia passa pelo mesmo filtro:** o problema é conferido num vault de teste (de preferência com um teste que falha), não só na descrição de quem o relatou; cabe nos três princípios; tenta primeiro virar checagem do `butler.py`; e o que muda as paradas ou quem decide o quê vai para o dono decidir. Toda ideia passa pelo [roadmap](docs/roadmap.md) e termina numa versão do histórico, em "Em espera" com o sinal que a traz de volta, ou em "Recusado" com o motivo.
 - **Fonte única por componente.** Comportamento novo vai para o arquivo do componente; README e este arquivo ganham no máximo uma linha com link. A única cópia permitida são os três princípios, idênticos palavra por palavra no README; as duas cópias mudam juntas.
 - **Nada de um vault específico no que se instala** (`plugins/butler/`): nem caminho, nem nome de pessoa, nem regra. O `test_plugin_integrity.py` confere.
+- **Diagramas acompanham o código.** A mudança que acrescenta, tira ou renomeia uma peça mostrada em [`docs/diagramas/`](docs/diagramas/) atualiza, no mesmo PR, a fonte e o SVG que o README mostra; como regerar, em [`docs/arquitetura.md`](docs/arquitetura.md).
 - **Enxugar ao tocar.** Ao editar um arquivo, remover o que ficou obsoleto, duplicado ou sem uso.
 - **Teste primeiro** para o `butler.py`, a `lib/`, os scripts das skills e os hooks: o teste novo falha antes da mudança. Um `estado.json` ou uma nota de regras de versões anteriores continuam legíveis, ou a quebra vai para o "Ao atualizar" da versão.
 - Sem datas no texto dos documentos: o git registra quando cada coisa mudou.
