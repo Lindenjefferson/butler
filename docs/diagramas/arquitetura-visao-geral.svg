@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 1393 771" role="img" lang="pt" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14" style="--flow-cycle: 6.204s; width: 1393px; height: 771px; min-width: 0px;" width="1393" height="771" xmlns="http://www.w3.org/2000/svg" data-theme="light"><style>
+<svg viewBox="0 0 1393 882" role="img" lang="pt" aria-labelledby="archify-diagram-title archify-diagram-description" data-animation="trace" data-preset="classic" data-quality-profile="showcase" data-node-ui="" data-reader-fit="intrinsic-height" data-reader-min-text="7.5" data-reader-primary-text="14" style="--flow-cycle: 6.661s; width: 1393px; height: 882px; min-width: 0px;" width="1393" height="882" xmlns="http://www.w3.org/2000/svg" data-theme="light"><style>
 /*
 JetBrains Mono variable WOFF2 subsets from Google Fonts service revision v24.
 These fixed bytes are shared by the viewer and its SVG/raster exports.
@@ -399,362 +399,390 @@ svg[data-preset="editorial"] { --flow-halo-peak: 0.07; --flow-glow-peak: 0.28; -
 }
 @keyframes archify-relay-ripple { 
   0% { r: 2px; opacity: var(--flow-peak, 0.6); }
-  12.09%, 100% { r: 20px; opacity: 0; }
+  11.26%, 100% { r: 20px; opacity: 0; }
 }
 @keyframes archify-relay-comet-0 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  12.433% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  15.012%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  11.58% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  13.982%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-0 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  12.433% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  26.941%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  11.58% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  25.092%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-1 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.9% { opacity: var(--flow-peak, 0.9); }
-  9.498% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  12.078%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.769% { opacity: var(--flow-peak, 0.9); }
+  8.846% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  11.249%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-1 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  9.498% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  24.006%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  8.846% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  22.359%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-2 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  24.18% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  26.759%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  22.52% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  24.922%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-2 { 
-  0%, 7.254% { opacity: 0; }
-  24.18% { opacity: var(--flow-peak, 0.3); }
-  38.688%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0%, 6.756% { opacity: 0; }
+  22.52% { opacity: var(--flow-peak, 0.3); }
+  36.032%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-3 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  24.18% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  26.759%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  22.52% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  24.922%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-3 { 
-  0%, 7.254% { opacity: 0; }
-  24.18% { opacity: var(--flow-peak, 0.3); }
-  38.688%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0%, 6.756% { opacity: 0; }
+  22.52% { opacity: var(--flow-peak, 0.3); }
+  36.032%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-4 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  10.074% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  12.653%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  13.565% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  15.967%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-4 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  10.074% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  24.582%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  13.565% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  27.077%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-5 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  11.513% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  14.092%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  10.722% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  13.125%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-5 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  11.513% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  26.02%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  10.722% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  24.235%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-6 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  11.341% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  13.92%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  17.426% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  19.828%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-6 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  11.341% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  25.849%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  17.426% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  30.938%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-7 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  24.18% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  26.759%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  22.52% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  24.922%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-7 { 
-  0%, 7.254% { opacity: 0; }
-  24.18% { opacity: var(--flow-peak, 0.3); }
-  38.688%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0%, 6.756% { opacity: 0; }
+  22.52% { opacity: var(--flow-peak, 0.3); }
+  36.032%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-8 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  24.18% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  26.759%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  18.498% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  20.9%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-8 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  24.18% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  38.688%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  18.498% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  32.01%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-9 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  14.393% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  16.972%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  13.405% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  15.807%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-9 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  14.393% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  28.901%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  13.405% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  26.917%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-10 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  21.814% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  24.393%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  20.317% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  22.719%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-10 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  21.814% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  36.322%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  20.317% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  33.829%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-11 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  14.393% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  16.972%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  13.405% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  15.807%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-11 { 
-  0%, 4.318% { opacity: 0; }
-  14.393% { opacity: var(--flow-peak, 0.3); }
-  28.901%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0%, 4.021% { opacity: 0; }
+  13.405% { opacity: var(--flow-peak, 0.3); }
+  26.917%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-12 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  20.955% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  23.534%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  18.766% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  21.168%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-12 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  20.955% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  35.463%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  18.766% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  32.278%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-13 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  24.18% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  26.759%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  22.52% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  24.922%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-13 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  24.18% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  38.688%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  22.52% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  36.032%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-14 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  24.18% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  26.759%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  22.52% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  24.922%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-14 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  24.18% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  38.688%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  22.52% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  36.032%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-15 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  18.651% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  21.231%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  17.371% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  19.773%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-15 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  18.651% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  33.159%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  17.371% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  30.883%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-16 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  24.18% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  26.759%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  22.52% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  24.922%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-16 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  24.18% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  38.688%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  22.52% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  36.032%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-17 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  24.18% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  26.759%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  22.52% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  24.922%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-17 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  24.18% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  38.688%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  22.52% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  36.032%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-18 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.354% { opacity: var(--flow-peak, 0.9); }
-  6.77% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  9.35%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.261% { opacity: var(--flow-peak, 0.9); }
+  6.306% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  8.708%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-18 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  6.77% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  21.278%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  6.306% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  19.818%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-19 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  18.651% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  21.231%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  17.371% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  19.773%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-19 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  18.651% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  33.159%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  17.371% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  30.883%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-20 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  24.18% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  26.759%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  22.52% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  24.922%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-20 { 
-  0%, 7.254% { opacity: 0; }
-  24.18% { opacity: var(--flow-peak, 0.3); }
-  38.688%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  0%, 6.756% { opacity: 0; }
+  22.52% { opacity: var(--flow-peak, 0.3); }
+  36.032%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-21 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  24.18% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  26.759%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  22.52% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  24.922%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-21 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  24.18% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  38.688%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  22.52% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  36.032%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-comet-22 { 
   0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  1.934% { opacity: var(--flow-peak, 0.9); }
-  24.18% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
-  26.759%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  22.52% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  24.922%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
 }
 @keyframes archify-relay-wake-22 { 
   0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
-  24.18% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
-  38.688%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+  22.52% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  36.032%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-23 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  22.52% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  24.922%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-23 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  22.52% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  36.032%, 100% { stroke-dashoffset: 0px; opacity: 0; }
+}
+@keyframes archify-relay-comet-24 { 
+  0% { stroke-dashoffset: calc(var(--flow-len, 0px) + var(--flow-shift, 0px)); opacity: 0; animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  1.802% { opacity: var(--flow-peak, 0.9); }
+  9.651% { stroke-dashoffset: var(--flow-shift, 0px); opacity: var(--flow-peak, 0.9); }
+  12.053%, 100% { stroke-dashoffset: var(--flow-shift, 0px); opacity: 0; }
+}
+@keyframes archify-relay-wake-24 { 
+  0% { stroke-dashoffset: var(--flow-len, 0px); opacity: var(--flow-peak, 0.3); animation-timing-function: cubic-bezier(0.45, 0.05, 0.35, 1); }
+  9.651% { stroke-dashoffset: 0px; opacity: var(--flow-peak, 0.3); }
+  23.163%, 100% { stroke-dashoffset: 0px; opacity: 0; }
 }
 @keyframes archify-relay-node-0 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   0% { filter: var(--ambient-node-base-filter, none); }
-  1.934%, 6.77% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  19.344% { filter: var(--ambient-node-base-filter, none); }
+  1.802%, 6.306% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  18.016% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-1 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
   0% { filter: var(--ambient-node-base-filter, none); }
-  1.934%, 6.77% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  19.344% { filter: var(--ambient-node-base-filter, none); }
+  1.802%, 6.306% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  18.016% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-2 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  12.433% { filter: var(--ambient-node-base-filter, none); }
-  14.367%, 19.203% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  31.777% { filter: var(--ambient-node-base-filter, none); }
+  11.58% { filter: var(--ambient-node-base-filter, none); }
+  13.381%, 17.885% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  29.596% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-3 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  9.498% { filter: var(--ambient-node-base-filter, none); }
-  11.433%, 16.269% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  28.842% { filter: var(--ambient-node-base-filter, none); }
+  8.846% { filter: var(--ambient-node-base-filter, none); }
+  10.648%, 15.152% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  26.863% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-4 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  24.18% { filter: var(--ambient-node-base-filter, none); }
-  26.114%, 30.95% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  43.524% { filter: var(--ambient-node-base-filter, none); }
+  22.52% { filter: var(--ambient-node-base-filter, none); }
+  24.322%, 28.826% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  40.536% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-5 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  24.18% { filter: var(--ambient-node-base-filter, none); }
-  26.114%, 30.95% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  43.524% { filter: var(--ambient-node-base-filter, none); }
+  22.52% { filter: var(--ambient-node-base-filter, none); }
+  24.322%, 28.826% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  40.536% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-6 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  11.341% { filter: var(--ambient-node-base-filter, none); }
-  13.275%, 18.111% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  30.685% { filter: var(--ambient-node-base-filter, none); }
+  17.426% { filter: var(--ambient-node-base-filter, none); }
+  19.227%, 23.731% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  35.442% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-7 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  37.132% { filter: var(--ambient-node-base-filter, none); }
-  39.067%, 43.903% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  56.476% { filter: var(--ambient-node-base-filter, none); }
+  35.601% { filter: var(--ambient-node-base-filter, none); }
+  37.403%, 41.907% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  53.617% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-8 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  27.345% { filter: var(--ambient-node-base-filter, none); }
-  29.28%, 34.116% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  46.689% { filter: var(--ambient-node-base-filter, none); }
+  32.332% { filter: var(--ambient-node-base-filter, none); }
+  34.134%, 38.638% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  50.348% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-9 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  34.767% { filter: var(--ambient-node-base-filter, none); }
-  36.701%, 41.537% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  54.111% { filter: var(--ambient-node-base-filter, none); }
+  39.244% { filter: var(--ambient-node-base-filter, none); }
+  41.046%, 45.55% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  57.26% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-10 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  27.345% { filter: var(--ambient-node-base-filter, none); }
-  29.28%, 34.116% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  46.689% { filter: var(--ambient-node-base-filter, none); }
+  32.332% { filter: var(--ambient-node-base-filter, none); }
+  34.134%, 38.638% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  50.348% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-11 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  33.908% { filter: var(--ambient-node-base-filter, none); }
-  35.842%, 40.678% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  53.252% { filter: var(--ambient-node-base-filter, none); }
+  37.693% { filter: var(--ambient-node-base-filter, none); }
+  39.495%, 43.999% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  55.709% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-12 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  37.132% { filter: var(--ambient-node-base-filter, none); }
-  39.067%, 43.903% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  56.476% { filter: var(--ambient-node-base-filter, none); }
+  41.447% { filter: var(--ambient-node-base-filter, none); }
+  43.249%, 47.753% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  59.464% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-13 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  37.132% { filter: var(--ambient-node-base-filter, none); }
-  39.067%, 43.903% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  56.476% { filter: var(--ambient-node-base-filter, none); }
+  41.447% { filter: var(--ambient-node-base-filter, none); }
+  43.249%, 47.753% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  59.464% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-14 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  37.132% { filter: var(--ambient-node-base-filter, none); }
-  39.067%, 43.903% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  56.476% { filter: var(--ambient-node-base-filter, none); }
+  41.447% { filter: var(--ambient-node-base-filter, none); }
+  43.249%, 47.753% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  59.464% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-15 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  49.972% { filter: var(--ambient-node-base-filter, none); }
-  51.906%, 56.742% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  69.315% { filter: var(--ambient-node-base-filter, none); }
+  41.447% { filter: var(--ambient-node-base-filter, none); }
+  43.249%, 47.753% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  59.464% { filter: var(--ambient-node-base-filter, none); }
 }
 @keyframes archify-relay-node-16 { 
   0%, 100% { filter: var(--ambient-node-base-filter, none); }
-  45.515% { filter: var(--ambient-node-base-filter, none); }
-  47.449%, 52.285% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
-  64.859% { filter: var(--ambient-node-base-filter, none); }
+  46.542% { filter: var(--ambient-node-base-filter, none); }
+  48.344%, 52.848% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  64.558% { filter: var(--ambient-node-base-filter, none); }
+}
+@keyframes archify-relay-node-17 { 
+  0%, 100% { filter: var(--ambient-node-base-filter, none); }
+  49.254% { filter: var(--ambient-node-base-filter, none); }
+  51.056%, 55.56% { filter: var(--ambient-node-base-filter,) drop-shadow(0 0 10px var(--arrow-emphasis)); }
+  67.271% { filter: var(--ambient-node-base-filter, none); }
 }
 svg[data-node-ui] [data-node-id] &gt; rect:not(.c-mask) { stroke-width: 1.25px; }
 :is([data-theme="dark"] svg[data-node-ui], svg[data-node-ui][data-theme="dark"]) [data-node-id] &gt; rect:not(.c-mask).c-frontend { fill: color-mix(in srgb, var(--frontend-stroke) 13%, var(--mask)); stroke: color-mix(in srgb, var(--frontend-stroke) 72%, var(--mask)); }
@@ -776,7 +804,7 @@ svg[data-node-ui] g[data-edge-from] &gt; rect.c-mask { rx: 7px; stroke: var(--la
 svg[data-node-ui][data-preset="blueprint"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] &gt; rect.c-mask, .phase-chip) { rx: 2px; }
 svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-frame-label-mask"], g[data-edge-from] &gt; rect.c-mask, .phase-chip) { rx: 3px; }
 :root, svg { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec; --text: #111827; --text-muted: #5b6474; --text-dim: #9aa3b2; --text-faint: #6b7280; --panel: #ffffff; --panel-border: #e5e7eb; --lane-fill: rgba(248, 250, 252, 0.65); --lane-stroke: #cbd5e1; --arrow: #64748b; --arrow-emphasis: #059669; --mask: #ffffff; --frontend-fill: rgba(34, 211, 238, 0.15); --frontend-stroke: #0891b2; --backend-fill: rgba(52, 211, 153, 0.18); --backend-stroke: #059669; --database-fill: rgba(167, 139, 250, 0.2); --database-stroke: #7c3aed; --cloud-fill: rgba(251, 191, 36, 0.18); --cloud-stroke: #d97706; --security-fill: rgba(251, 113, 133, 0.15); --security-stroke: #e11d48; --messagebus-fill: rgba(251, 146, 60, 0.15); --messagebus-stroke: #ea580c; --external-fill: rgba(148, 163, 184, 0.18); --external-stroke: #64748b; --toolbar-bg: rgba(255, 255, 255, 0.92); --toolbar-border: #cbd5e1; --toolbar-text: #334155; --toolbar-hover: #ffffff; --toolbar-menu-bg: #ffffff; --flow-cycle: ; --flow-halo-peak: ; --flow-glow-peak: ; --flow-tail-peak: ; --flow-head-peak: ; --flow-wake-peak: ; --flow-ripple-peak: ; --flow-peak: ; }
-</style><rect x="0" y="0" width="1393" height="771" fill="#f4f5f7"/><metadata id="archify-software-notices">NOTICE
+</style><rect x="0" y="0" width="1393" height="882" fill="#f4f5f7"/><metadata id="archify-software-notices">NOTICE
 Archify
 Copyright (c) 2026 tt-a1i (Archify)
 Copyright (c) 2025 Cocoon AI
@@ -1157,7 +1185,7 @@ been cleared for every commercial, promotional, or redistributive use.</metadata
         <rect width="100%" height="100%" fill="url(#grid)"/>
 
         <!-- Boundaries (behind everything) -->
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="skills/gerente/lib/" x="890" y="10" width="230" height="689" rx="12" class="c-region" stroke-width="1"/>
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="region" data-composition-frame-id="0" data-composition-frame-label="skills/gerente/lib/" x="890" y="10" width="230" height="804" rx="12" class="c-region" stroke-width="1"/>
 
         <!-- Connection paths (before components for correct z-order) -->
         <g data-graph-role="automatic-crossover" style="--step:0">
@@ -1177,24 +1205,24 @@ been cleared for every commercial, promotional, or redistributive use.</metadata
           <path data-edge-from="hooks" data-edge-to="trava" data-edge-label="guarda: só a trava" data-edge-key="3" data-edge-id="hooks-trava" data-composition-points="420,65;920,65" data-composition-crossover="halo" data-composition-independent="true" d="M 420 65 L 920 65" class="a-security" data-animate="edge" style="--step: 3;" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:4">
-          <path data-graph-role="automatic-crossover-underlay" d="M 420 88 L 508 88 Q 516 88 516 96 L 516 170" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="hooks" data-edge-to="butlerpy" data-edge-label="aviso · soltar-sessao" data-edge-key="4" data-edge-id="hooks-butlerpy" data-composition-points="420,88;516,88;516,170" data-composition-crossover="halo" data-composition-independent="true" d="M 420 88 L 508 88 Q 516 88 516 96 L 516 170" class="a-default" data-animate="edge" style="--step: 4;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 420 79 L 577 79 Q 585 79 585 87 L 585 170" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="hooks" data-edge-to="butlerpy" data-edge-label="aviso · soltar-sessao" data-edge-key="4" data-edge-id="hooks-butlerpy" data-composition-points="420,79;585,79;585,170" data-composition-crossover="halo" data-composition-independent="true" d="M 420 79 L 577 79 Q 585 79 585 87 L 585 170" class="a-default" data-animate="edge" style="--step: 4;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:5">
           <path data-graph-role="automatic-crossover-underlay" d="M 420 202 L 452 202 Q 460 202 460 210 L 460 320 Q 460 328 468 328 L 500 328" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
           <path data-edge-from="gerente" data-edge-to="butlerpy" data-edge-label="inicio · ponto · duvida · fim" data-edge-key="5" data-edge-id="gerente-butlerpy" data-composition-points="420,202;460,202;460,328;500,328" data-composition-crossover="halo" data-composition-independent="true" d="M 420 202 L 452 202 Q 460 202 460 210 L 460 320 Q 460 328 468 328 L 500 328" class="a-emphasis" data-animate="edge" style="--step: 5;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:6">
-          <path data-graph-role="automatic-crossover-underlay" d="M 404 380 L 404 476 Q 404 484 412 484 L 500 484" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="outras_skills" data-edge-to="butlerpy" data-edge-label="ponto · apagar · renomear · desfazer" data-edge-key="6" data-edge-id="outras-butlerpy" data-composition-points="404,380;404,484;500,484" data-composition-crossover="halo" data-composition-independent="true" d="M 404 380 L 404 476 Q 404 484 412 484 L 500 484" class="a-default" data-animate="edge" style="--step: 6;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 276 380 L 276 476 Q 276 484 284 484 L 500 484" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="outras_skills" data-edge-to="butlerpy" data-edge-label="ponto · apagar · renomear · desfazer" data-edge-key="6" data-edge-id="outras-butlerpy" data-composition-points="276,380;276,484;500,484" data-composition-crossover="halo" data-composition-independent="true" d="M 276 380 L 276 476 Q 276 484 284 484 L 500 484" class="a-default" data-animate="edge" style="--step: 6;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:7">
-          <path data-graph-role="automatic-crossover-underlay" d="M 190 652 L 249 652 Q 257 652 257 644 L 257 603 Q 257 595 265 595 L 1120 595 Q 1128 595 1128 587 L 1128 153 Q 1128 145 1136 145 L 1241 145 Q 1249 145 1249 137 L 1249 104" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="consultar" data-edge-to="vault" data-edge-label="lê direto, sem trava" data-edge-key="7" data-edge-id="consultar-vault" data-composition-points="190,652;257,652;257,595;1128,595;1128,145;1249,145;1249,104" data-composition-crossover="halo" data-composition-independent="true" d="M 190 652 L 249 652 Q 257 652 257 644 L 257 603 Q 257 595 265 595 L 1120 595 Q 1128 595 1128 587 L 1128 153 Q 1128 145 1136 145 L 1241 145 Q 1249 145 1249 137 L 1249 104" class="a-dashed" data-animate="edge" style="--step: 7;" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 190 652 L 249 652 Q 257 652 257 644 L 257 160 Q 257 152 265 152 L 1241 152 Q 1249 152 1249 144 L 1249 104" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="consultar" data-edge-to="vault" data-edge-label="lê direto, sem trava" data-edge-key="7" data-edge-id="consultar-vault" data-composition-points="190,652;257,652;257,152;1249,152;1249,104" data-composition-crossover="halo" data-composition-independent="true" d="M 190 652 L 249 652 Q 257 652 257 644 L 257 160 Q 257 152 265 152 L 1241 152 Q 1249 152 1249 144 L 1249 104" class="a-dashed" data-animate="edge" style="--step: 7;" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:8">
-          <path data-graph-role="automatic-crossover-underlay" d="M 571 170 L 571 87 Q 571 79 579 79 L 920 79" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="butlerpy" data-edge-to="trava" data-edge-label="pega · toca · solta" data-edge-key="8" data-edge-id="butlerpy-trava" data-composition-points="571,170;571,79;920,79" data-composition-crossover="halo" data-composition-independent="true" d="M 571 170 L 571 87 Q 571 79 579 79 L 920 79" class="a-default" data-animate="edge" style="--step: 8;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 654 170 L 654 96 Q 654 88 662 88 L 920 88" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="butlerpy" data-edge-to="trava" data-edge-label="pega · toca · solta" data-edge-key="8" data-edge-id="butlerpy-trava" data-composition-points="654,170;654,88;920,88" data-composition-crossover="halo" data-composition-independent="true" d="M 654 170 L 654 96 Q 654 88 662 88 L 920 88" class="a-default" data-animate="edge" style="--step: 8;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:9">
           <path data-graph-role="automatic-crossover-underlay" d="M 670 203 L 920 203" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
@@ -1209,16 +1237,16 @@ been cleared for every commercial, promotional, or redistributive use.</metadata
           <path data-edge-from="butlerpy" data-edge-to="sensivel" data-edge-label="filtra o que entra" data-edge-key="11" data-edge-id="butlerpy-sensivel" data-composition-points="670,401;920,401" data-composition-crossover="halo" data-composition-independent="true" d="M 670 401 L 920 401" class="a-security" data-animate="edge" style="--step: 11;" stroke-width="1.5" marker-end="url(#arrowhead-security)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:12">
-          <path data-graph-role="automatic-crossover-underlay" d="M 585 500 L 585 524 Q 585 532 593 532 L 920 532" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="butlerpy" data-edge-to="operacoes" data-edge-key="12" data-edge-id="butlerpy-operacoes" data-composition-points="585,500;585,532;920,532" data-composition-crossover="halo" data-composition-independent="true" d="M 585 500 L 585 524 Q 585 532 593 532 L 920 532" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 599 500 L 599 524 Q 599 532 607 532 L 920 532" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="butlerpy" data-edge-to="operacoes" data-edge-key="12" data-edge-id="butlerpy-operacoes" data-composition-points="599,500;599,532;920,532" data-composition-crossover="halo" data-composition-independent="true" d="M 599 500 L 599 524 Q 599 532 607 532 L 920 532" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:13">
-          <path data-graph-role="automatic-crossover-underlay" d="M 599 500 L 599 639 Q 599 647 607 647 L 920 647" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="butlerpy" data-edge-to="conferencia" data-edge-key="13" data-edge-id="butlerpy-conferencia" data-composition-points="599,500;599,647;920,647" data-composition-crossover="halo" data-composition-independent="true" d="M 599 500 L 599 639 Q 599 647 607 647 L 920 647" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 571 500 L 571 639 Q 571 647 579 647 L 920 647" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="butlerpy" data-edge-to="conferencia" data-edge-key="13" data-edge-id="butlerpy-conferencia" data-composition-points="571,500;571,647;920,647" data-composition-crossover="halo" data-composition-independent="true" d="M 571 500 L 571 639 Q 571 647 579 647 L 920 647" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:14">
-          <path data-graph-role="automatic-crossover-underlay" d="M 586.05 170 L 586.05 154 Q 586.05 146 594.05 146 L 1262 146 Q 1270 146 1270 154 L 1270 270" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="butlerpy" data-edge-to="historico" data-edge-label="grava o ponto" data-edge-key="14" data-edge-id="butlerpy-historico" data-composition-points="586.05,170;586.05,146;1270,146;1270,270" data-composition-crossover="halo" data-composition-independent="true" d="M 586.05 170 L 586.05 154 Q 586.05 146 594.05 146 L 1262 146 Q 1270 146 1270 154 L 1270 270" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 670 314 L 866 314 Q 874 314 874 306 L 874 272 Q 874 264 882 264 L 1158 264 Q 1166 264 1166 272 L 1166 294 Q 1166 302 1174 302 L 1190 302" fill="none" stroke="var(--mask)" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="butlerpy" data-edge-to="historico" data-edge-label="grava o ponto" data-edge-key="14" data-edge-id="butlerpy-historico" data-composition-points="670,314;874,314;874,264;1166,264;1166,302;1190,302" data-composition-crossover="halo" data-composition-independent="true" d="M 670 314 L 866 314 Q 874 314 874 306 L 874 272 Q 874 264 882 264 L 1158 264 Q 1166 264 1166 272 L 1166 294 Q 1166 302 1174 302 L 1190 302" class="a-emphasis" data-animate="edge" style="--step: 12;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:15">
           <path data-graph-role="automatic-crossover-underlay" d="M 1090 302 L 1132 302 Q 1140 302 1140 294 L 1140 80 Q 1140 72 1148 72 L 1190 72" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
@@ -1241,8 +1269,8 @@ been cleared for every commercial, promotional, or redistributive use.</metadata
           <path data-edge-from="config" data-edge-to="git_store" data-edge-label="aponta a pasta" data-edge-key="19" data-edge-id="config-gitstore" data-composition-points="1090,187;1114,187;1114,417;1190,417" data-composition-crossover="halo" data-composition-independent="true" d="M 1090 187 L 1106 187 Q 1114 187 1114 195 L 1114 409 Q 1114 417 1122 417 L 1190 417" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:20">
-          <path data-graph-role="automatic-crossover-underlay" d="M 571 500 L 571 695 Q 571 703 579 703 L 1262 703 Q 1270 703 1270 695 L 1270 679" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-          <path data-edge-from="butlerpy" data-edge-to="painel" data-edge-label="grava o resumo" data-edge-key="20" data-edge-id="butlerpy-painel" data-composition-points="571,500;571,703;1270,703;1270,679" data-composition-crossover="halo" data-composition-independent="true" d="M 571 500 L 571 695 Q 571 703 579 703 L 1262 703 Q 1270 703 1270 695 L 1270 679" class="a-dashed" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
+          <path data-graph-role="automatic-crossover-underlay" d="M 670 384 L 856.1999999999999 384 Q 864.1999999999999 384 864.1999999999999 392 L 864.1999999999999 604 Q 864.1999999999999 612 872.1999999999999 612 L 1158 612 Q 1166 612 1166 620 L 1166 632 Q 1166 640 1174 640 L 1190 640" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="butlerpy" data-edge-to="painel" data-edge-label="grava o estado.json" data-edge-key="20" data-edge-id="butlerpy-painel" data-composition-points="670,384;864.1999999999999,384;864.1999999999999,612;1166,612;1166,640;1190,640" data-composition-crossover="halo" data-composition-independent="true" d="M 670 384 L 856.1999999999999 384 Q 864.1999999999999 384 864.1999999999999 392 L 864.1999999999999 604 Q 864.1999999999999 612 872.1999999999999 612 L 1158 612 Q 1166 612 1166 620 L 1166 632 Q 1166 640 1174 640 L 1190 640" class="a-dashed" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead-dashed)"/>
         </g>
         <g data-graph-role="automatic-crossover" style="--step:21">
           <path data-graph-role="automatic-crossover-underlay" d="M 122 104 L 122 588 Q 122 596 130 596 L 320 596 Q 328 596 328 604 L 328 620" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
@@ -1251,6 +1279,14 @@ been cleared for every commercial, promotional, or redistributive use.</metadata
         <g data-graph-role="automatic-crossover" style="--step:22">
           <path data-graph-role="automatic-crossover-underlay" d="M 342 620 L 342 567 Q 342 559 350 559 L 890 559 Q 898 559 898 551 L 898 136 Q 898 128 906 128 L 1255 128 Q 1263 128 1263 120 L 1263 104" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
           <path data-edge-from="pesquisador" data-edge-to="vault" data-edge-label="lê, sem ferramenta de escrita" data-edge-key="22" data-edge-id="pesquisador-vault" data-composition-points="342,620;342,559;898,559;898,128;1263,128;1263,104" data-composition-crossover="halo" data-composition-independent="true" d="M 342 620 L 342 567 Q 342 559 350 559 L 890 559 Q 898 559 898 551 L 898 136 Q 898 128 906 128 L 1255 128 Q 1263 128 1263 120 L 1263 104" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:23">
+          <path data-graph-role="automatic-crossover-underlay" d="M 585 500 L 585 754 Q 585 762 593 762 L 920 762" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="butlerpy" data-edge-to="diario" data-edge-key="23" data-edge-id="butlerpy-diario" data-composition-points="585,500;585,762;920,762" data-composition-crossover="halo" data-composition-independent="true" d="M 585 500 L 585 754 Q 585 762 593 762 L 920 762" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        </g>
+        <g data-graph-role="automatic-crossover" style="--step:24">
+          <path data-graph-role="automatic-crossover-underlay" d="M 1090 746 L 1198 746 Q 1206 746 1206 738 L 1206 679" fill="none" stroke="var(--mask)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
+          <path data-edge-from="diario" data-edge-to="painel" data-edge-label="uma linha por evento" data-edge-key="24" data-edge-id="diario-painel" data-composition-points="1090,746;1206,746;1206,679" data-composition-crossover="halo" data-composition-independent="true" d="M 1090 746 L 1198 746 Q 1206 746 1206 738 L 1206 679" class="a-default" data-animate="edge" style="--step: 12;" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         </g>
 
         <!-- Components -->
@@ -1395,7 +1431,7 @@ been cleared for every commercial, promotional, or redistributive use.</metadata
         <g id="node-vault" data-node-id="vault" data-node-label="Vault do Obsidian" tabindex="0" role="button" aria-label="Focar Vault do Obsidian, notas em Markdown, Componente de arquitetura" aria-pressed="false" data-node-kind="external" data-node-sublabel="notas em Markdown" data-node-context="Componente de arquitetura">
           <title>Vault do Obsidian · notas em Markdown · Componente de arquitetura</title>
           <rect x="1190" y="40" width="160" height="64" rx="8" class="c-mask"/>
-          <rect x="1190" y="40" width="160" height="64" rx="8" class="c-external" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-15;" stroke-width="1.5"/>
+          <rect x="1190" y="40" width="160" height="64" rx="8" class="c-external" data-animate="node" style="--step: 8; --flow-node-name: archify-relay-node-16;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(1196 46) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
@@ -1419,7 +1455,7 @@ been cleared for every commercial, promotional, or redistributive use.</metadata
         <g id="node-git_store" data-node-id="git_store" data-node-label="Histórico git" tabindex="0" role="button" aria-label="Focar Histórico git, pasta própria, nunca sincronizada, Componente de arquitetura" aria-pressed="false" data-node-kind="database" data-node-sublabel="pasta própria, nunca sincronizada" data-node-context="Componente de arquitetura">
           <title>Histórico git · pasta própria, nunca sincronizada · Componente de arquitetura</title>
           <rect x="1190" y="385" width="160" height="64" rx="8" class="c-mask"/>
-          <rect x="1190" y="385" width="160" height="64" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-16;" stroke-width="1.5"/>
+          <rect x="1190" y="385" width="160" height="64" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-17;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1196 391) scale(0.6875)">
             <ellipse cx="8" cy="4" rx="5" ry="2"/>
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
@@ -1428,16 +1464,16 @@ been cleared for every commercial, promotional, or redistributive use.</metadata
         <text x="1270" y="431" class="t-muted" font-size="7.6" text-anchor="middle">pasta própria, nunca sincronizada</text>
         </g>
 
-        <g id="node-painel" data-node-id="painel" data-node-label="estado.json" tabindex="0" role="button" aria-label="Focar estado.json, lido por outra ferramenta (painel), Componente de arquitetura" aria-pressed="false" data-node-kind="external" data-node-sublabel="lido por outra ferramenta (painel)" data-node-context="Componente de arquitetura">
-          <title>estado.json · lido por outra ferramenta (painel) · Componente de arquitetura</title>
+        <g id="node-painel" data-node-id="painel" data-node-label="Pasta de estado" tabindex="0" role="button" aria-label="Focar Pasta de estado, estado.json · diario.jsonl, Componente de arquitetura" aria-pressed="false" data-node-kind="external" data-node-sublabel="estado.json · diario.jsonl" data-node-context="Componente de arquitetura">
+          <title>Pasta de estado · estado.json · diario.jsonl · Componente de arquitetura</title>
           <rect x="1190" y="615" width="160" height="64" rx="8" class="c-mask"/>
           <rect x="1190" y="615" width="160" height="64" rx="8" class="c-external" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-14;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="external" class="semantic-sigil s-external" transform="translate(1196 621) scale(0.6875)">
             <rect x="2.5" y="5" width="8.5" height="8" rx="1.5"/>
             <path d="M8 2.5h5.5V8M13.5 2.5 7.5 8.5"/>
           </g>
-          <text data-node-label="" x="1270" y="645" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">estado.json</text>
-        <text x="1270" y="661" class="t-muted" font-size="7.4" text-anchor="middle">lido por outra ferramenta (painel)</text>
+          <text data-node-label="" x="1270" y="645" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Pasta de estado</text>
+        <text x="1270" y="661" class="t-muted" font-size="9" text-anchor="middle">estado.json · diario.jsonl</text>
         </g>
 
         <g id="node-pesquisador" data-node-id="pesquisador" data-node-label="agente pesquisador" tabindex="0" role="button" aria-label="Focar agente pesquisador, só lê, devolve relatório, Componente de arquitetura" aria-pressed="false" data-node-kind="backend" data-node-sublabel="só lê, devolve relatório" data-node-context="Componente de arquitetura">
@@ -1449,6 +1485,17 @@ been cleared for every commercial, promotional, or redistributive use.</metadata
           </g>
           <text data-node-label="" x="335" y="650" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">agente pesquisador</text>
         <text x="335" y="666" class="t-muted" font-size="9" text-anchor="middle">só lê, devolve relatório</text>
+        </g>
+
+        <g id="node-diario" data-node-id="diario" data-node-label="lib/diario.py" tabindex="0" role="button" aria-label="Focar lib/diario.py, o que não virou nota, skills/gerente/lib/" aria-pressed="false" data-node-kind="backend" data-node-sublabel="o que não virou nota" data-node-context="skills/gerente/lib/">
+          <title>lib/diario.py · o que não virou nota · skills/gerente/lib/</title>
+          <rect x="920" y="730" width="170" height="64" rx="8" class="c-mask"/>
+          <rect x="920" y="730" width="170" height="64" rx="8" class="c-backend" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-15;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(926 736) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" x="1005" y="760" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">lib/diario.py</text>
+        <text x="1005" y="776" class="t-muted" font-size="9" text-anchor="middle">o que não virou nota</text>
         </g>
 
         <!-- Connection labels -->
@@ -1469,24 +1516,24 @@ been cleared for every commercial, promotional, or redistributive use.</metadata
           <text x="670" y="55" class="t-edge-security" font-size="8" text-anchor="middle">guarda: só a trava</text>
         </g>
         <g data-edge-from="hooks" data-edge-to="butlerpy" data-edge-label="aviso · soltar-sessao" data-edge-key="4" data-edge-id="hooks-butlerpy">
-          <rect x="399.20000000000005" y="122" width="110.8" height="14" rx="3" class="c-mask"/>
-          <text x="454.6" y="132" class="t-edge-default" font-size="8" text-anchor="middle">aviso · soltar-sessao</text>
+          <rect x="529.6" y="104.5" width="110.8" height="14" rx="3" class="c-mask"/>
+          <text x="585" y="114.5" class="t-edge-default" font-size="8" text-anchor="middle">aviso · soltar-sessao</text>
         </g>
         <g data-edge-from="gerente" data-edge-to="butlerpy" data-edge-label="inicio · ponto · duvida · fim" data-edge-key="5" data-edge-id="gerente-butlerpy">
           <rect x="304.79999999999995" y="258" width="149.2" height="14" rx="3" class="c-mask"/>
           <text x="379.4" y="268" class="t-edge-emphasis" font-size="8" text-anchor="middle">inicio · ponto · duvida · fim</text>
         </g>
         <g data-edge-from="outras_skills" data-edge-to="butlerpy" data-edge-label="ponto · apagar · renomear · desfazer" data-edge-key="6" data-edge-id="outras-butlerpy">
-          <rect x="215.20000000000005" y="425" width="182.79999999999998" height="14" rx="3" class="c-mask"/>
-          <text x="306.6" y="435" class="t-edge-default" font-size="8" text-anchor="middle">ponto · apagar · renomear · desfazer</text>
+          <rect x="296.6" y="464" width="182.79999999999998" height="14" rx="3" class="c-mask"/>
+          <text x="388" y="474" class="t-edge-default" font-size="8" text-anchor="middle">ponto · apagar · renomear · desfazer</text>
         </g>
         <g data-edge-from="consultar" data-edge-to="vault" data-edge-label="lê direto, sem trava" data-edge-key="7" data-edge-id="consultar-vault">
-          <rect x="204" y="603.5" width="106" height="14" rx="3" class="c-mask"/>
-          <text x="257" y="613.5" class="t-edge-dashed" font-size="8" text-anchor="middle">lê direto, sem trava</text>
+          <rect x="145" y="395" width="106" height="14" rx="3" class="c-mask"/>
+          <text x="198" y="405" class="t-edge-dashed" font-size="8" text-anchor="middle">lê direto, sem trava</text>
         </g>
         <g data-edge-from="butlerpy" data-edge-to="trava" data-edge-label="pega · toca · solta" data-edge-key="8" data-edge-id="butlerpy-trava">
-          <rect x="577" y="117.5" width="101.2" height="14" rx="3" class="c-mask"/>
-          <text x="627.6" y="127.5" class="t-edge-default" font-size="8" text-anchor="middle">pega · toca · solta</text>
+          <rect x="660" y="122" width="101.2" height="14" rx="3" class="c-mask"/>
+          <text x="710.6" y="132" class="t-edge-default" font-size="8" text-anchor="middle">pega · toca · solta</text>
         </g>
         <g data-edge-from="butlerpy" data-edge-to="config" data-edge-label="acha o histórico" data-edge-key="9" data-edge-id="butlerpy-config">
           <rect x="751.6" y="183" width="86.8" height="14" rx="3" class="c-mask"/>
@@ -1497,22 +1544,22 @@ been cleared for every commercial, promotional, or redistributive use.</metadata
           <text x="771.75" y="348" class="t-edge-default" font-size="8" text-anchor="middle">protegida? rígida?</text>
         </g>
         <g data-edge-from="butlerpy" data-edge-to="sensivel" data-edge-label="filtra o que entra" data-edge-key="11" data-edge-id="butlerpy-sensivel">
-          <rect x="746.8" y="381" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
-          <text x="795" y="391" class="t-edge-security" font-size="8" text-anchor="middle">filtra o que entra</text>
+          <rect x="746.8" y="411" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="795" y="421" class="t-edge-security" font-size="8" text-anchor="middle">filtra o que entra</text>
         </g>
 
 
         <g data-edge-from="butlerpy" data-edge-to="historico" data-edge-label="grava o ponto" data-edge-key="14" data-edge-id="butlerpy-historico">
-          <rect x="720.8374999999999" y="126" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="757.0374999999999" y="136" class="t-edge-emphasis" font-size="8" text-anchor="middle">grava o ponto</text>
+          <rect x="735.8" y="294" width="72.4" height="14" rx="3" class="c-mask"/>
+          <text x="772" y="304" class="t-edge-emphasis" font-size="8" text-anchor="middle">grava o ponto</text>
         </g>
         <g data-edge-from="regras" data-edge-to="vault" data-edge-label="Regras do Butler.md" data-edge-key="15" data-edge-id="regras-vault">
-          <rect x="1146" y="180" width="101.2" height="14" rx="3" class="c-mask"/>
-          <text x="1196.6" y="190" class="t-edge-default" font-size="8" text-anchor="middle">Regras do Butler.md</text>
+          <rect x="1089.4" y="167" width="101.2" height="14" rx="3" class="c-mask"/>
+          <text x="1140" y="177" class="t-edge-default" font-size="8" text-anchor="middle">Regras do Butler.md</text>
         </g>
         <g data-edge-from="operacoes" data-edge-to="vault" data-edge-label="renomeia, desfaz" data-edge-key="16" data-edge-id="operacoes-vault">
-          <rect x="912.2" y="469" width="86.8" height="14" rx="3" class="c-mask"/>
-          <text x="955.6" y="479" class="t-edge-default" font-size="8" text-anchor="middle">renomeia, desfaz</text>
+          <rect x="1011.0000000000001" y="469" width="86.8" height="14" rx="3" class="c-mask"/>
+          <text x="1054.4" y="479" class="t-edge-default" font-size="8" text-anchor="middle">renomeia, desfaz</text>
         </g>
 
         <g data-edge-from="historico" data-edge-to="git_store" data-edge-label="commits fora do vault" data-edge-key="18" data-edge-id="historico-gitstore">
@@ -1523,17 +1570,22 @@ been cleared for every commercial, promotional, or redistributive use.</metadata
           <rect x="1030.8000000000002" y="237.5" width="77.2" height="14" rx="3" class="c-mask"/>
           <text x="1069.4" y="247.5" class="t-edge-default" font-size="8" text-anchor="middle">aponta a pasta</text>
         </g>
-        <g data-edge-from="butlerpy" data-edge-to="painel" data-edge-label="grava o resumo" data-edge-key="20" data-edge-id="butlerpy-painel">
-          <rect x="881.9" y="683" width="77.2" height="14" rx="3" class="c-mask"/>
-          <text x="920.5" y="693" class="t-edge-dashed" font-size="8" text-anchor="middle">grava o resumo</text>
+        <g data-edge-from="butlerpy" data-edge-to="painel" data-edge-label="grava o estado.json" data-edge-key="20" data-edge-id="butlerpy-painel">
+          <rect x="716.4999999999999" y="364" width="101.2" height="14" rx="3" class="c-mask"/>
+          <text x="767.0999999999999" y="374" class="t-edge-dashed" font-size="8" text-anchor="middle">grava o estado.json</text>
         </g>
         <g data-edge-from="sessao" data-edge-to="pesquisador" data-edge-label="pesquisa → relatório" data-edge-key="21" data-edge-id="sessao-pesquisador">
-          <rect x="172" y="576" width="106" height="14" rx="3" class="c-mask"/>
-          <text x="225" y="586" class="t-edge-default" font-size="8" text-anchor="middle">pesquisa → relatório</text>
+          <rect x="128" y="343" width="106" height="14" rx="3" class="c-mask"/>
+          <text x="181" y="353" class="t-edge-default" font-size="8" text-anchor="middle">pesquisa → relatório</text>
         </g>
         <g data-edge-from="pesquisador" data-edge-to="vault" data-edge-label="lê, sem ferramenta de escrita" data-edge-key="22" data-edge-id="pesquisador-vault">
-          <rect x="348" y="567.25" width="149.2" height="14" rx="3" class="c-mask"/>
-          <text x="422.6" y="577.25" class="t-edge-default" font-size="8" text-anchor="middle">lê, sem ferramenta de escrita</text>
+          <rect x="348" y="582.5" width="149.2" height="14" rx="3" class="c-mask"/>
+          <text x="422.6" y="592.5" class="t-edge-default" font-size="8" text-anchor="middle">lê, sem ferramenta de escrita</text>
+        </g>
+
+        <g data-edge-from="diario" data-edge-to="painel" data-edge-label="uma linha por evento" data-edge-key="24" data-edge-id="diario-painel">
+          <rect x="1153" y="692.5" width="106" height="14" rx="3" class="c-mask"/>
+          <text x="1206" y="702.5" class="t-edge-default" font-size="8" text-anchor="middle">uma linha por evento</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
@@ -1544,22 +1596,22 @@ been cleared for every commercial, promotional, or redistributive use.</metadata
 
         <!-- Legend -->
         <g data-legend="">
-          <text x="40" y="735" class="t-primary" font-size="12" font-weight="650">Legenda</text>
-          <g data-legend-semantic-kind="backend" data-legend-x="40" data-legend-baseline="755" data-legend-width="87">
-            <rect x="40" y="746" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
-            <text x="62" y="755" class="t-muted" font-size="10" font-weight="500">Backend</text>
+          <text x="40" y="846" class="t-primary" font-size="12" font-weight="650">Legenda</text>
+          <g data-legend-semantic-kind="backend" data-legend-x="40" data-legend-baseline="866" data-legend-width="87">
+            <rect x="40" y="857" width="16" height="10" rx="2.5" class="c-backend" stroke-width="1"/>
+            <text x="62" y="866" class="t-muted" font-size="10" font-weight="500">Backend</text>
           </g>
-          <g data-legend-semantic-kind="database" data-legend-x="149" data-legend-baseline="755" data-legend-width="130">
-            <rect x="149" y="746" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
-            <text x="171" y="755" class="t-muted" font-size="10" font-weight="500">Banco de dados</text>
+          <g data-legend-semantic-kind="database" data-legend-x="149" data-legend-baseline="866" data-legend-width="130">
+            <rect x="149" y="857" width="16" height="10" rx="2.5" class="c-database" stroke-width="1"/>
+            <text x="171" y="866" class="t-muted" font-size="10" font-weight="500">Banco de dados</text>
           </g>
-          <g data-legend-semantic-kind="security" data-legend-x="301" data-legend-baseline="755" data-legend-width="99">
-            <rect x="301" y="746" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
-            <text x="323" y="755" class="t-muted" font-size="10" font-weight="500">Segurança</text>
+          <g data-legend-semantic-kind="security" data-legend-x="301" data-legend-baseline="866" data-legend-width="99">
+            <rect x="301" y="857" width="16" height="10" rx="2.5" class="c-security" stroke-width="1"/>
+            <text x="323" y="866" class="t-muted" font-size="10" font-weight="500">Segurança</text>
           </g>
-          <g data-legend-semantic-kind="external" data-legend-x="422" data-legend-baseline="755" data-legend-width="87">
-            <rect x="422" y="746" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
-            <text x="444" y="755" class="t-muted" font-size="10" font-weight="500">Externo</text>
+          <g data-legend-semantic-kind="external" data-legend-x="422" data-legend-baseline="866" data-legend-width="87">
+            <rect x="422" y="857" width="16" height="10" rx="2.5" class="c-external" stroke-width="1"/>
+            <text x="444" y="866" class="t-muted" font-size="10" font-weight="500">Externo</text>
           </g>
         </g>
       </svg>

@@ -6,8 +6,8 @@ Como as peças do plugin Butler se encaixam: hooks, o `butler.py` (o "gerente" q
 
 ![Arquitetura do Butler](diagramas/arquitetura-visao-geral.svg)
 
-Mostra o caminho de um pedido — sessão → hooks/skills → `butler.py` → `lib/` → histórico git fora do vault — e os caminhos só-leitura da skill `consultar` e do agente `pesquisador`, que nunca passam pela trava (o agente nem tem ferramenta de escrita). Não detalha as demais skills (`triagem`, `garimpo`, `fila`, `explorar`, `preparar`, `atualizar`, `programas`, `projeto`, `redigir`, `ideia`, `pendencias`) além de onde entram no fluxo.
+Mostra o caminho de um pedido — sessão → hooks/skills → `butler.py` → `lib/` → histórico git e pasta de estado, os dois fora do vault — e os caminhos só-leitura da skill `consultar` e do agente `pesquisador`, que nunca passam pela trava (o agente nem tem ferramenta de escrita). Não detalha as demais skills (`triagem`, `garimpo`, `fila`, `explorar`, `preparar`, `atualizar`, `programas`, `projeto`, `redigir`, `ideia`, `pendencias`, `novidades`) além de onde entram no fluxo, nem os módulos de apoio da `lib/` (`notas.py`, `estado.py`).
 
-Este diagrama é do commit `3019c43`, o que trouxe o agente `pesquisador`. A fonte é [`arquitetura-visao-geral.diagrama.json`](diagramas/arquitetura-visao-geral.diagrama.json).
+A mesma imagem está no [README](../README.md#componentes), por isso o diagrama acompanha o código: a mudança que acrescenta, tira ou renomeia uma peça que ele mostra atualiza, no mesmo PR, a fonte [`arquitetura-visao-geral.diagrama.json`](diagramas/arquitetura-visao-geral.diagrama.json) e a imagem.
 
-A Archify roda fora deste repositório (o candidato não é código do plugin); a imagem vem da exportação "SVG · Claro" do próprio visualizador. O diagrama não acompanha o código sozinho — regerá-lo depois é opcional, não obrigatório a cada mudança.
+Para regerar: a skill `archify` finaliza a fonte (`finalize architecture <fonte> <saída.html> --repo-root . --quality showcase`, com a saída em `.archify/`, fora do git), e a imagem vem da exportação "SVG · Claro" do próprio visualizador. A Archify roda fora deste repositório: o candidato não é código do plugin.
