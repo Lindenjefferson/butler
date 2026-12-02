@@ -13,7 +13,7 @@ Vale só com o histórico funcionando. Sem ele, diga que não há ponto de retor
 
 1. Preâmbulo do gerente (`inicio`) com o rótulo "desfaz <rótulo do pedido>" (o `rotulo` que o `pedidos` mostra, não o id).
 2. `B desfazer --token <token> --pedido <id>` devolve o plano, sem mexer em nada: cada arquivo, a ação (`restaurar`, `recriar`, `apagar` ou `nada`) e se há `conflito`.
-3. Mostre o plano em linguagem de gente: "volta a nota X para o Inbox, apaga a nota Y que a triagem criou, tira a linha Z do índice". Espere o sim.
+3. Um pedido só bate com o que o usuário nomeou ("desfaz a última triagem") e o plano não traz `conflito` nem `nome_ocupado`: siga para o passo 4 e diga no resumo, em linguagem de gente, o que voltou ("a nota X voltou para o Inbox, a nota Y que a triagem criou saiu, a linha Z saiu do índice"). Dúvida entre dois pedidos: mostre os dois e pergunte. Com conflito, aplique o que não tem conflito e trate cada arquivo pulado pela seção "Conflito".
 4. `B desfazer --token <token> --pedido <id> --aplicar`. A restauração vira um ponto novo; o histórico não perde nada.
 
 O desfazer tira só o que o pedido mudou. Uma mudança posterior em outro trecho da mesma nota (outra triagem que mexeu no índice, por exemplo) fica.
@@ -33,7 +33,7 @@ Conflito é um trecho que o pedido mudou e que mudou de novo depois, por outro p
 "Volta a nota X como estava ontem":
 
 1. `B desfazer --token <token> --nota "<nota>" --ate "<AAAA-MM-DD HH:MM>"` (um dia sem hora, como "ontem", é o fim daquele dia: `23:59`) devolve o ponto escolhido e os `mudancas_posteriores`, os pedidos e mudanças de fora que mexeram na nota depois dele.
-2. Mostre as duas versões e o que se perderia de cada mudança posterior. Espere o sim.
+2. Sem `mudancas_posteriores`, siga. Com elas, mostre as duas versões e o que se perderia de cada mudança posterior, e espere o sim.
 3. `--aplicar --aceitar "<nota>"`.
 
 Antes do primeiro ponto do histórico não há para onde voltar: diga isso e lembre do histórico de versões do sincronizador.
