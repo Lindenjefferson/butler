@@ -78,7 +78,7 @@ Todo pedido que altera o vault começa aqui, venha da conversa, do nome de uma s
 
 1. **Nota protegida:** trocar, remover ou reescrever um dado que já está nela. Acrescentar não para.
 2. **Perda de informação ou de sentido em qualquer nota:** apagar uma nota, unir duas, sobrescrever conteúdo, substituir um dado confirmado. Uma nota é apagada sem parada, porque o conteúdo dela já está no destino: a nota do Inbox que a triagem acabou de fichar.
-3. **Dúvida de dono ou de destino:** o dono da nota (campo de pessoa, se o vault usa) ambíguo, ou pasta de destino incerta.
+3. **Dúvida de dono ou de destino:** o dono da nota (campo de pessoa, se o vault usa) ambíguo, ou pasta de destino incerta. Com `regras.pessoa_padrao` declarada, a nota nova nasce com ela sem perguntar; a parada fica para quando o conteúdo indicar outra pessoa.
 4. **Achado estranho na conferência** (seção 5).
 5. **O que o `CLAUDE.md` já manda avisar:** dado contraditório ou ambíguo, senha ou documento numa nota, cópia de conflito.
 6. **Pasta nova** que o `CLAUDE.md` não prevê.

@@ -14,7 +14,7 @@ Um lote de `butler:garimpo` sozinho serve bem para um punhado de links. Uma fila
 Uma nota do vault com um ou mais blocos `### <nome> (<N> itens)`, cada um com uma linha por item: `<código>\t<url>` (código e URL separados por tab) ou só a `<url>`. É o formato que a exportação dos "Salvos" do Instagram já cai, depois de lida (a leitura da exportação em si é outra ideia, ainda não construída — ver [roadmap](../../../../docs/roadmap.md)); por ora, alguém monta essa nota à mão ou por outro script antes de chamar a fila.
 
 - **Onde ela está:** se `B situacao` tiver `fila` em `## Caminhos`, use esse caminho sem perguntar. Sem isso declarado, pergunte uma vez qual nota é a fila, e ofereça gravar o caminho em `## Caminhos` para a próxima vez (acréscimo, segue direto).
-- **De quem são as notas:** se a fila for de uma pessoa só, pergunte uma vez no começo e reaproveite a resposta em todo o pedido (como o garimpo já faz). Fila com blocos de pessoas diferentes: diga isso e trate cada bloco como um pedido separado, perguntando de novo só quando mudar de pessoa.
+- **De quem são as notas:** com `regras.pessoa_padrao` declarada, não pergunte. Sem ela, pergunte uma vez no começo, reaproveite a resposta em todos os lotes e ofereça gravar a seção `## Pessoa padrão` na nota de regras (a linha exata, só com o sim, como a seção 7 do gerente manda). Fila com blocos de pessoas diferentes: diga isso e trate cada bloco como um pedido separado, perguntando de novo só quando mudar de pessoa.
 
 ## Passo a passo
 
