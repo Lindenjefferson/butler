@@ -115,8 +115,12 @@ def frontmatter(texto):
     return campos, "o frontmatter não fecha com `---`"
 
 
+def sem_cercas(texto):
+    return _CERCA.sub("", texto)
+
+
 def sem_codigo(texto):
-    return _CODIGO_INLINE.sub("", _CERCA.sub("", texto))
+    return _CODIGO_INLINE.sub("", sem_cercas(texto))
 
 
 def em_codigo(texto):

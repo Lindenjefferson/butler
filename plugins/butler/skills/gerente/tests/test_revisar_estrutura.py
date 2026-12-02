@@ -10,6 +10,27 @@ def _achados(resposta, arquivo):
     return []
 
 
+def test_revisar_confere_o_claude_md_contra_a_arvore():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Cozinha/Fogão.md", nota("Fogão"))
+        amb.escrever("Inbox/Lote/Nova.md", nota("Nova"))
+        amb.escrever("CLAUDE.md", "# Regras\n\nPastas: `Veículo/`, `Inventários`, `Sistema` e `Casa`. Chega em `Inbox`.\n\n"
+                     "Ver `Casa/Forno.md`, `Lista velha.json`, `Geladeira.md`, `Sistema/Regras do Butler.md`, "
+                     "[[Sumiu]] e [[Início]].\n\nExemplos: `<nota> - cópia.md`, `Anexos/*.png`, `sim/não`, `type: x`.\n\n"
+                     "```\n`Casa/Em bloco.md`\n```\n")
+        relatorio = amb.rodar("revisar")["claude_md"]
+        assert relatorio["pastas_nao_citadas"] == ["Casa/Cozinha"]
+        assert relatorio["caminhos_inexistentes"] == ["Casa/Forno.md", "Lista velha.json", "[[Sumiu]]"]
+        amb.escrever("Sistema/Regras do Butler.md", REGRAS.replace(
+            "## Liberações", "- `Casa/Cozinha` `pasta_nao_citada` — detalhe\n\n## Liberações"))
+        assert amb.rodar("revisar")["claude_md"]["pastas_nao_citadas"] == []
+        amb.apagar("CLAUDE.md")
+        assert amb.rodar("revisar")["claude_md"] is None
+    finally:
+        amb.fechar()
+
+
 def test_exemplo_em_bloco_de_codigo_na_nota_de_regras_nao_e_regra():
     amb = Ambiente()
     try:

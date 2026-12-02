@@ -86,8 +86,8 @@ Subcomandos:
       Só a detecção de dado sensível.
   revisar
       A conferência no vault inteiro, mais a árvore de pastas, pastas vazias, cópias de conflito, nomes em NFD,
-      notas fora do índice, links quebrados citados por várias notas, possíveis duplicatas e se o vault usa links
-      em Markdown (ver lib/conferencia.py).
+      notas fora do índice, links quebrados citados por várias notas, possíveis duplicatas, se o vault usa links
+      em Markdown e o `CLAUDE.md` contra a árvore (`claude_md`) (ver lib/conferencia.py).
   diario [--limite N]
       Os últimos N eventos do diário de pedidos (ver lib/diario.py): o que não virou nota (trava ocupada, trava
       abandonada por prazo, `fim` recusado por `sem_ponto`) e o início/fim de cada pedido. Só lê.

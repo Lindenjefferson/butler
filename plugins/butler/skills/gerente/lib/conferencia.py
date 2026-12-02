@@ -44,7 +44,13 @@ o `apontam` do `apagar`, o `links_quebrados_novos` do `fim` e o aviso das mudan�
   que ela casa da contagem;
 - `possiveis_duplicatas`: notas com o mesmo título em pastas diferentes, ou com o mesmo link em `source`. Unir é
   sempre uma parada;
-- `links_markdown`: o vault usa links em Markdown, que a conferência e o `renomear` não leem.
+- `links_markdown`: o vault usa links em Markdown, que a conferência e o `renomear` não leem;
+- `claude_md` (None sem `CLAUDE.md` na raiz): `pastas_nao_citadas`, cada pasta da árvore (menos a raiz e o Inbox
+  com o que fica abaixo dele) cujo caminho e cujo último nome o `CLAUDE.md` não cita, calável com
+  `pasta_nao_citada`; e `caminhos_inexistentes`, o que ele cita e não existe, calável com `caminho_inexistente`:
+  os trechos entre crases fora de bloco cercado que parecem caminho (terminam em extensão, ou têm `/` e começam por
+  uma pasta de primeiro nível; nunca com `<>*{}|` nem começando por `http`, `~`, `/`, `.`, `-` ou unidade), na ordem
+  do texto, e depois os wikilinks sem destino. Um trecho sem `/` existe se algum arquivo do vault tem esse nome.
 """
 import datetime
 import difflib
@@ -221,6 +227,39 @@ def _duplicatas(lista, por_source):
     return saida + [{"motivo": "mesmo source", "notas": sorted(v)} for v in por_source.values() if len(v) > 1]
 
 
+_PARECE_EXTENSAO = re.compile(r"\.[A-Za-z0-9]{2,5}$")
+
+
+def claude_md(vault, regras, lista, arvore):
+    """O `CLAUDE.md` da raiz contra a árvore: as pastas que ele não cita e o que ele cita e não existe."""
+    if "CLAUDE.md" not in lista:
+        return None
+    texto, _ = notas.ler_texto(vault, "CLAUDE.md")
+    minusculo = texto.lower()
+    inbox = ((regras.caminho("inbox") if regras else None) or "Inbox").strip("/").lower()
+    pastas = [p["pasta"] for p in arvore if p["pasta"]]
+    nao_citadas = [p for p in pastas if p.lower() != inbox and not p.lower().startswith(inbox + "/")
+                   and p.lower() not in minusculo and p.rsplit("/", 1)[-1].lower() not in minusculo
+                   and not calado(regras, p, "pasta_nao_citada")]
+    primeiras = {p.lower() for p in pastas if "/" not in p}
+    nomes_arquivos = {c.rsplit("/", 1)[-1].lower() for c in lista}
+    inexistentes = []
+    for casado in re.finditer(r"`([^`\n]+)`", notas.sem_cercas(texto)):
+        trecho = casado.group(1).strip()
+        if re.search(r"[<>*{}|]", trecho) or re.match(r"(https?:|[~/.-]|[A-Za-z]:)", trecho):
+            continue
+        limpo = trecho.strip("/")
+        if not (_PARECE_EXTENSAO.search(limpo) or ("/" in limpo and limpo.split("/", 1)[0].lower() in primeiras)):
+            continue
+        if notas.grafia_no_disco(vault, limpo) or ("/" not in limpo and limpo.lower() in nomes_arquivos):
+            continue
+        inexistentes.append(trecho)
+    nomes = notas.indice(lista)
+    inexistentes += [f"[[{alvo}]]" for alvo in notas.wikilinks(texto) if not notas.link_existe(alvo, nomes)]
+    inexistentes = [c for c in dict.fromkeys(inexistentes) if not calado(regras, c, "caminho_inexistente")]
+    return {"pastas_nao_citadas": nao_citadas, "caminhos_inexistentes": inexistentes}
+
+
 def revisar(vault, regras):
     lista = notas.arquivos(vault)
     nomes, bases, por_fonte = notas.indice(lista), nomes_de_notas(lista), fontes(vault, lista)
@@ -233,6 +272,7 @@ def revisar(vault, regras):
                  "fora_do_indice": None,
                  "links_quebrados_recorrentes": [], "possiveis_duplicatas": _duplicatas(lista, por_fonte),
                  "links_markdown": notas.usa_links_markdown(vault)}
+    relatorio["claude_md"] = claude_md(vault, regras, lista, relatorio["arvore"])
     citantes = {}
     for caminho in lista:
         # shortcut: a revisão não acusa updated_parado; passar o HEAD de cada nota se o dono pedir
