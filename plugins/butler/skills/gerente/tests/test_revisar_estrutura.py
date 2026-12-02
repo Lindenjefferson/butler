@@ -31,6 +31,26 @@ def test_revisar_confere_o_claude_md_contra_a_arvore():
         amb.fechar()
 
 
+def test_arvore_de_uma_pasta_com_contagem_e_nomes():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Cozinha/Fogão.md", nota("Fogão"))
+        amb.escrever("Casa/Cozinha/Air fryer.md", nota("Air fryer"))
+        amb.escrever("Casa/Sala.md", nota("Sala"))
+        resposta = amb.rodar("arvore", "Casa", "--notas")
+        assert resposta["total"] == 3
+        assert resposta["arvore"] == [{"pasta": "Casa", "notas": 1, "nomes": ["Sala"]},
+                                      {"pasta": "Casa/Cozinha", "notas": 2, "nomes": ["Air fryer", "Fogão"]}]
+        assert resposta["texto"] == "Casa/ (1)\n  Sala\n  Cozinha/ (2)\n    Air fryer\n    Fogão"
+        inteira = amb.rodar("arvore")
+        assert "nomes" not in inteira["arvore"][0] and "Inventários/ (1)" in inteira["texto"]
+        assert ".obsidian" not in inteira["texto"]
+        amb.rodar("arvore", "Não existe", esperado=2)
+        amb.rodar("arvore", "..", esperado=2)
+    finally:
+        amb.fechar()
+
+
 def test_exemplo_em_bloco_de_codigo_na_nota_de_regras_nao_e_regra():
     amb = Ambiente()
     try:

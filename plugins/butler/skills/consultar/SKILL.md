@@ -16,6 +16,7 @@ A pergunta vem em `$ARGUMENTS` quando a skill é chamada pelo nome.
    - Diga de quem é a nota quando isso importa (uma nota de uma pessoa, outra compartilhada).
    - Dado marcado como "Não informado" é desconhecido: diga isso, não complete.
    - Duas notas que discordam: mostre as duas, não escolha.
+   - Árvore ou contagem de notas por pasta: `sh "${CLAUDE_PLUGIN_ROOT}/hooks/python.sh" "${CLAUDE_PLUGIN_ROOT}/skills/gerente/butler.py" arvore [pasta] [--notas]`; mostre o `texto`.
 5. **Não achou nota sobre o assunto: diga que não achou.** Não responda de memória nem da internet. Ofereça uma das duas saídas, em uma linha: anotar agora, se o usuário souber a resposta ("quer que eu anote?"), ou guardar a pergunta como pendência ("descobrir: <pergunta>"), para a lacuna não se perder. Com o sim, cada uma é um pedido à parte, pelo `butler:gerente` ou pela `butler:pendencias`.
 
 Pelo painel, esta skill roda em `claude -p` na pasta do vault, sem gravar sessão, carregando só o plugin do Butler. Ele define `BUTLER_SO_LEITURA=1`, para o aviso do início da sessão não gravar nada.

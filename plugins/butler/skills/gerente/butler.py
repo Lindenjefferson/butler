@@ -88,6 +88,10 @@ Subcomandos:
       A conferência no vault inteiro, mais a árvore de pastas, pastas vazias, cópias de conflito, nomes em NFD,
       notas fora do índice, links quebrados citados por várias notas, possíveis duplicatas, se o vault usa links
       em Markdown e o `CLAUDE.md` contra a árvore (`claude_md`) (ver lib/conferencia.py).
+  arvore [PASTA] [--notas]
+      Só lê, sem trava: as pastas do vault (ou a partir de PASTA), com a contagem de notas de cada uma, o `total` e
+      o `texto` pronto, uma pasta por linha (`Nome/ (N)`, dois espaços de recuo por nível); com `--notas`, as notas
+      de cada pasta embaixo dela, sem `.md`. PASTA que não existe ou sai do vault: saída 2.
   diario [--limite N]
       Os últimos N eventos do diário de pedidos (ver lib/diario.py): o que não virou nota (trava ocupada, trava
       abandonada por prazo, `fim` recusado por `sem_ponto`) e o início/fim de cada pedido. Só lê.
@@ -769,6 +773,28 @@ def cmd_revisar(args):
     return saida(dict(conferencia.revisar(ctx.vault, ctx.regras), ok=True, regras_lidas=ctx.regras is not None))
 
 
+def cmd_arvore(args):
+    ctx = Contexto(args.vault)
+    try:
+        pasta = ctx.relativo(args.pasta or "").strip("/")
+        absoluta = os.path.abspath(notas.absoluto(ctx.vault, pasta))
+        fora = not os.path.isdir(absoluta) or os.path.commonpath([absoluta, ctx.vault]) != ctx.vault
+    except ValueError:  # outra unidade de disco
+        fora = True
+    if fora:
+        return saida({"ok": False, "erro": f"{args.pasta} não é uma pasta do vault"}, USO)
+    arvore = notas.arvore(ctx.vault, pasta, nomes=args.notas)
+    base = len(pasta.split("/")) if pasta else 1
+    linhas = []
+    for item in arvore:
+        nivel = len(item["pasta"].split("/")) - base if item["pasta"] else -1  # a raiz do vault não tem linha
+        if nivel >= 0:
+            linhas.append("  " * nivel + f"{item['pasta'].rsplit('/', 1)[-1]}/ ({item['notas']})")
+        linhas += ["  " * (nivel + 1) + nome for nome in item.get("nomes", [])]
+    return saida({"ok": True, "pasta": pasta, "arvore": arvore, "total": sum(i["notas"] for i in arvore),
+                  "texto": "\n".join(linhas)})
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="butler.py", description="Gerente do vault: histórico, trava e conferência.")
     parser.add_argument("--vault")
@@ -836,6 +862,9 @@ def main(argv=None):
         p = novo(nome, funcao)
         p.add_argument("arquivos", nargs="+")
     novo("revisar", cmd_revisar)
+    p = novo("arvore", cmd_arvore)
+    p.add_argument("pasta", nargs="?")
+    p.add_argument("--notas", action="store_true")
     p = novo("diario", cmd_diario)
     p.add_argument("--limite", type=int, default=50)
     args = parser.parse_args(argv)

@@ -193,12 +193,16 @@ def usa_links_markdown(vault):
     return isinstance(dados, dict) and dados.get("useMarkdownLinks") is True
 
 
-def arvore(vault):
-    """Cada pasta do vault (a raiz é `""`), com as notas `.md` que ficam direto nela, inclusive as pastas vazias."""
+def arvore(vault, pasta="", nomes=False):
+    """Cada pasta do vault a partir de `pasta` (a raiz é `""`), com as notas `.md` que ficam direto nela, inclusive
+    as pastas vazias. Com `nomes`, cada item traz também os nomes das notas, sem `.md`, em ordem alfabética."""
     lista = []
-    for raiz, pastas, nomes in os.walk(vault):
+    for raiz, pastas, arquivos_da_pasta in os.walk(absoluto(vault, pasta) if pasta else vault):
         pastas[:] = sorted(p for p in pastas if p not in IGNORAR_PASTAS)
         relativo = rel(vault, raiz)
-        lista.append({"pasta": "" if relativo == "." else relativo,
-                      "notas": sum(1 for n in nomes if n.lower().endswith(".md"))})
+        md = sorted(n[:-3] for n in arquivos_da_pasta if n.lower().endswith(".md"))
+        item = {"pasta": "" if relativo == "." else relativo, "notas": len(md)}
+        if nomes:
+            item["nomes"] = md
+        lista.append(item)
     return lista
