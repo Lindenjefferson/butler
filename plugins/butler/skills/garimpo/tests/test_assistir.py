@@ -113,6 +113,21 @@ def test_sem_video_e_falha_generica():
     assert falhou["status"] == "falhou" and falhou["erro"] == "download failed: HTTP 503.", falhou
 
 
+def test_navegador_aberto():
+    def responde(codigo, saida):
+        return lambda cmd, **kw: subprocess.CompletedProcess(cmd, codigo, saida, "")
+    aberto = "firefox.exe  1234 Console" if os.name == "nt" else "1234"
+    assert assistir.navegador_aberto("firefox", executar=responde(0, aberto)) is True
+    nada = "INFO: No tasks are running which match the specified criteria."
+    assert assistir.navegador_aberto("firefox", executar=responde(1, nada)) is False
+    if os.name == "nt":  # o tasklist sai com 0 mesmo sem achar o processo
+        assert assistir.navegador_aberto("firefox", executar=responde(0, nada)) is False
+
+    def quebra(cmd, **kw):
+        raise OSError("sem tasklist")
+    assert assistir.navegador_aberto("firefox", executar=quebra) is False
+
+
 if __name__ == "__main__":
     test_comando_watch_usa_motor_local()
     test_argumentos_sem_engine()
@@ -120,4 +135,5 @@ if __name__ == "__main__":
     test_local_ok_com_frames()
     test_local_sem_frames_conta_como_falha()
     test_sem_video_e_falha_generica()
+    test_navegador_aberto()
     print("ALL PASS")
