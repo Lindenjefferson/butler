@@ -4,7 +4,7 @@ O que cada versão entregou e o que muda para quem atualiza. O arquivo vai junto
 
 ## 0.13.0 — revisão pelo uso real
 
-O que o uso real de um vault mostrou, conferido item a item contra o código. A revisão e os itens estão na spec [`2026-12-02-revisao-do-uso.md`](../../docs/superpowers/specs/2026-12-02-revisao-do-uso.md).
+O que o uso real de um vault mostrou, conferido item a item contra o código. A revisão e os itens estão na spec [`2026-12-02-revisao-do-uso.md`](../../docs/superpowers/specs/2026-12-02-revisao-do-uso.md). PR #15.
 
 - **`fim`:** aceita `--arquivos` e `--rotulo` e grava o ponto antes de soltar a trava (um Direto fecha numa chamada); recusado por `sem_ponto`, devolve o `ponto_pronto`.
 - **`ponto`:** devolve em `conferencia` os achados das notas gravadas; o gerente deixa de mandar o `B conferir` antes de cada toque.
