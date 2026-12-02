@@ -1,13 +1,9 @@
 ---
 name: garimpo
-description: Garimpa links para um vault do Butler (Obsidian). Recebe links de vídeo (Reels do Instagram, YouTube, TikTok etc.), que assiste com o plugin do /watch, e links de texto (artigo, página de produto, repositório do GitHub, PDF), que lê. Confere antes se o link já está no vault e no registro de links, classifica cada link (filme, lugar de viagem, receita e os demais tipos) e grava no Inbox uma nota com a avaliação "vale investigar?": link de tecnologia (ferramenta, ideia de projeto, referência) ganha pesquisa do que o conteúdo cita e nota completa, com o nível de confiança de cada afirmação; conteúdo pessoal ganha nota curta, sem pesquisa. A classificação de filme, lugar de viagem ou receita (ou outra que o vault declarar) vira item de lista só depois, na triagem, ao fichar, nunca aqui. Carrossel ou post sem vídeo é lido pelo Claude in Chrome depois de uma prévia. Use quando o usuário colar um link e quiser guardá-lo ("resume e guarda", "salva no vault", "transforma em nota", "põe no vault", "bora olhar esses Reels"), quando o painel chamar `/butler:garimpo <links>`, e também quando ele perguntar o que tem no Inbox, o que vale investigar ou pedir o resumo do Inbox. Só "assiste", "vê esse vídeo" ou "resume esse vídeo", sem pedir para guardar, é caso do /watch.
+description: Garimpa links para um vault do Butler (Obsidian). Recebe links de vídeo (Reels do Instagram, YouTube, TikTok etc.), que assiste com o plugin do /watch, e links de texto (artigo, página de produto, repositório do GitHub, PDF), que lê. Confere antes se o link já está no vault e no registro de links, classifica cada link (filme, lugar de viagem, receita e os demais tipos) e grava no Inbox uma nota com a avaliação "vale investigar?": link de tecnologia (ferramenta, ideia de projeto, referência) ganha pesquisa do que o conteúdo cita e nota completa, com o nível de confiança de cada afirmação; conteúdo pessoal ganha nota curta, sem pesquisa. A classificação de filme, lugar de viagem ou receita (ou outra que o vault declarar) vira item de lista só depois, na triagem, ao fichar, nunca aqui. Carrossel ou post sem vídeo é lido pelo Claude in Chrome depois de uma prévia. Use quando o usuário colar um link e quiser guardá-lo ("resume e guarda", "salva no vault", "transforma em nota", "põe no vault", "bora olhar esses Reels"), quando o painel chamar `/butler:garimpo <links>`. Só "assiste", "vê esse vídeo" ou "resume esse vídeo", sem pedir para guardar, é caso do /watch.
 ---
 
 # Garimpo
-
-Dois modos:
-- **Link para nota** (o passo a passo abaixo): do link, de vídeo ou de texto, até a nota no `Inbox`.
-- **Resumo do Inbox** (seção no fim): quando o usuário perguntar o que tem no `Inbox`, uma tabela com a avaliação de cada nota.
 
 Transforma links em notas do vault em que a sessão está: assiste ao vídeo ou lê a página, investiga o que ela cita e só então escreve a nota, sempre no `Inbox`, num formato único, para a triagem ser rápida. Esta skill nunca grava fora do `Inbox` nem ficha: ela só classifica o link e deixa o destino (inclusive um possível "fichar em `<lista>`") para a triagem decidir — ver "Onde cada nota vai". O vault tem regras próprias: leia o `CLAUDE.md` da raiz dele antes de gravar. Em caso de conflito com esta skill, vale o `CLAUDE.md`.
 
@@ -200,7 +196,7 @@ O que a investigação (passo 5) confirmou, com a fonte: repositório com estrel
   - **Só a fonte original diz:** nenhuma outra fonte trata do assunto, e o vídeo ou a página é a única origem;
   - **Não verificado:** não deu para procurar ou as fontes não permitem concluir.
   A linha "Confiança geral" resume: **alta** quando o que pesa na decisão de testar está confirmado; **média** quando parte está confirmada e o resto só a fonte original diz; **baixa** quando há contradição no que importa ou quase nada foi verificado. O "Vale investigar?" leva a confiança em conta.
-- **"Vale investigar?"** vale para os dois formatos: é sempre a primeira linha do conteúdo (na completa, do conteúdo original), uma frase só, com o veredito (sim, talvez, não) e o motivo. É ela que o modo "Resumo do Inbox" e a triagem leem.
+- **"Vale investigar?"** vale para os dois formatos: é sempre a primeira linha do conteúdo (na completa, do conteúdo original), uma frase só, com o veredito (sim, talvez, não) e o motivo. É ela que a `butler:consultar` (resumo do Inbox) e a triagem leem.
 - **Subseções do aprofundamento conforme o tipo** (use só as que tiverem conteúdo):
   - ferramenta ou repositório: `### Como instalar no Windows`, `### Riscos e permissões`, `### Alternativas`;
   - conceito ou método: `### Como aplicar`, `### Fontes`;
@@ -216,14 +212,3 @@ O que a investigação (passo 5) confirmou, com a fonte: repositório com estrel
 - **Sem dados sensíveis:** nada de senhas, tokens, cookies ou dados pessoais nas notas.
 - **Sem marcas de alteração** no texto das notas.
 - **Forma do texto:** dentro das seções acima, a da skill `butler:redigir` (o que importa primeiro, títulos curtos, lista com subitens no lugar de parágrafo corrido). A trilha da pesquisa ("Vale investigar?", etiquetas, "Confiança geral") é desta nota do Inbox e só sai na triagem.
-
-## Resumo do Inbox
-
-Quando o usuário perguntar o que tem no `Inbox` ("o que tem no Inbox?", "o que vale investigar?", "resume o Inbox"), não assista nada: só leia as notas.
-
-1. Liste as notas `.md` do `Inbox`, inclusive as das subpastas.
-2. De cada uma, pegue o título e a frase depois de `**Vale investigar?**`. Nota sem essa frase aparece como "não avaliada" (veio de outro lugar ou é anterior a esta skill). Notas índice (`type: indice`) vão numa linha à parte, sem avaliação.
-3. Monte uma tabela por subpasta (a raiz do `Inbox` como "Sem subpasta"), com as colunas **Nota** e **Vale investigar?**. Resuma a frase em poucas palavras, começando pelo veredito (✅ sim, 🤔 talvez, ❌ não).
-4. Termine com as 3 notas que mais valem investigar primeiro e, se houver, quantas estão sem avaliação.
-
-Este modo é só leitura: não pega trava, não altera nem move notas. A triagem, se o usuário pedir depois, é a skill `butler:triagem`.

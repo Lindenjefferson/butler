@@ -81,7 +81,7 @@ O vault precisa de um `CLAUDE.md` na raiz com as regras dele (pastas, frontmatte
 | [`garimpo`](plugins/butler/skills/garimpo/SKILL.md) | Assiste ao vídeo ou lê a página de um link, investiga o que ele cita e grava a nota no Inbox |
 | [`fila`](plugins/butler/skills/fila/SKILL.md) | Conduz uma fila grande de links pelo garimpo, lote por lote, com progresso e triagem periódica |
 | [`pendencias`](plugins/butler/skills/pendencias/SKILL.md) | Guarda o que ficou para depois e responde o que está pendente |
-| [`consultar`](plugins/butler/skills/consultar/SKILL.md) | Responde "o que eu sei sobre X?" com os links das notas; só lê |
+| [`consultar`](plugins/butler/skills/consultar/SKILL.md) | Responde "o que eu sei sobre X?" com os links das notas e resume o Inbox; só lê |
 | [`redigir`](plugins/butler/skills/redigir/SKILL.md) | A forma do texto das notas, para quem lê: guia das outras skills e pedido direto de "melhora a leitura da nota X", com proposta antes e conferência de que nenhum dado saiu |
 | [`projeto`](plugins/butler/skills/projeto/SKILL.md) | Cria ou atualiza a nota curta de um projeto a partir do repositório dele |
 | [`ideia`](plugins/butler/skills/ideia/SKILL.md) | Desenvolve uma nota de ideia: pesquisa, funcionalidades, furos, veredito, promoção a projeto |

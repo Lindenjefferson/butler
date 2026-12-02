@@ -1,6 +1,6 @@
 ---
 name: consultar
-description: Responde "o que eu sei sobre X?" a partir das notas do vault, curto e com os links das notas usadas. Só lê. Use para perguntas sobre o conteúdo de um vault do Butler ("o que eu tenho anotado sobre…", "qual a voltagem da geladeira?", "quando troquei o óleo?"), sobre o que mudou ("o que eu fiz hoje?", "o que mudou ontem?", "quais as últimas notas triadas?"), e quando o painel chamar `/butler:consultar <pergunta>`.
+description: Responde "o que eu sei sobre X?" a partir das notas do vault, curto e com os links das notas usadas. Só lê. Use para perguntas sobre o conteúdo de um vault do Butler ("o que eu tenho anotado sobre…", "qual a voltagem da geladeira?", "quando troquei o óleo?"), sobre o que mudou ("o que eu fiz hoje?", "o que mudou ontem?", "quais as últimas notas triadas?"), sobre o Inbox ("o que tem no Inbox?", "o que vale investigar?", "resume o Inbox"), e quando o painel chamar `/butler:consultar <pergunta>`.
 ---
 
 # Consultar o vault
@@ -19,5 +19,12 @@ A pergunta vem em `$ARGUMENTS` quando a skill é chamada pelo nome.
    - Duas notas que discordam: mostre as duas, não escolha.
    - Árvore ou contagem de notas por pasta: `sh "${CLAUDE_PLUGIN_ROOT}/hooks/python.sh" "${CLAUDE_PLUGIN_ROOT}/skills/gerente/butler.py" arvore [pasta] [--notas]`; mostre o `texto`.
 6. **Não achou nota sobre o assunto: diga que não achou.** Não responda de memória nem da internet. Ofereça uma das duas saídas, em uma linha: anotar agora, se o usuário souber a resposta ("quer que eu anote?"), ou guardar a pergunta como pendência ("descobrir: <pergunta>"), para a lacuna não se perder. Com o sim, cada uma é um pedido à parte, pelo `butler:gerente` ou pela `butler:pendencias`.
+
+## O que tem no Inbox
+
+1. Liste as notas `.md` do Inbox (`regras.caminhos.inbox`), inclusive as das subpastas.
+2. De cada uma, o título e a frase depois de `**Vale investigar?**`; sem a frase, "não avaliada".
+3. Uma tabela por subpasta (a raiz como "Sem subpasta"), com **Nota** e **Vale investigar?**, a frase resumida e começando pelo veredito (✅, 🤔, ❌).
+4. Feche com as 3 que mais valem investigar e quantas estão sem avaliação.
 
 Pelo painel, esta skill roda em `claude -p` na pasta do vault, sem gravar sessão, carregando só o plugin do Butler. Ele define `BUTLER_SO_LEITURA=1`, para o aviso do início da sessão não gravar nada.
