@@ -203,9 +203,10 @@ class Historico:
                          commit).stdout.decode("utf-8", "replace")
         return [caminho for caminho in saida.split("\0") if caminho]
 
-    def commits(self, limite=500, caminho=None, pedido=None):
+    def commits(self, limite=500, caminho=None, pedido=None, desde=None):
         """Commits do mais novo ao mais velho: dicts com sha, data, assunto, pedido, tipo e rotulo_pedido.
-        `pedido` busca só os daquele pedido, em todo o histórico (sem teto); `limite=None` também tira o teto."""
+        `pedido` busca só os daquele pedido, em todo o histórico (sem teto); `limite=None` também tira o teto;
+        `desde` é uma data que o git entende em `--since=`."""
         if not self.tem_commit():
             return []
         separador = "\x1f"
@@ -217,6 +218,8 @@ class Historico:
             args.append(f"--max-count={limite}")
         if pedido:
             args += ["-F", f"--grep=Butler-Pedido: {pedido}"]
+        if desde:
+            args.append(f"--since={desde}")
         if caminho:
             args += ["--", caminho]
         lista = []

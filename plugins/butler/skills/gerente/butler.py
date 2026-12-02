@@ -56,8 +56,9 @@ Subcomandos:
       Solta a trava se for daquela sessão (hook de fim de sessão).
   liberar-trava --forcar
       Solta a trava de outra sessão, depois do sim do usuário.
-  pedidos [--nota ARQ] [--limite N] [--todos]
-      Os pedidos gravados, do mais novo ao mais velho (`--todos` inclui os pontos das mudanças de fora). Este,
+  pedidos [--nota ARQ] [--desde hoje|ontem|AAAA-MM-DD] [--limite N] [--todos]
+      Os pedidos gravados, do mais novo ao mais velho (`--todos` inclui os pontos das mudanças de fora). `--desde`
+      traz os pedidos a partir do começo daquele dia (hora local, devolvido em `desde`), sem o teto de 20. Este,
       `mostrar` e `desfazer` precisam só do git, não da nota de regras: é assim que o preparar a restaura.
   mostrar --pedido ID
       O diff do que o pedido mudou.
@@ -102,6 +103,7 @@ formato que o painel lê), regras.py (a nota de regras do vault), sensivel.py, c
 (mudanças de fora, desfazer, renomear) e diario.py (o que fica registrado fora de uma nota).
 """
 import argparse
+import datetime
 import json
 import os
 import shlex
@@ -606,16 +608,34 @@ def _exigir_historico(ctx):
         raise SystemExit(saida({"ok": False, "historico_ok": False, "motivo": ctx.motivo}, SEM_HISTORICO))
 
 
+def _inicio_do_dia(texto):
+    """`hoje`, `ontem` ou AAAA-MM-DD viram o começo daquele dia; o resto, None. A hora vai explícita: o git lê uma
+    data sem hora como "aquele dia, na hora de agora"."""
+    hoje = datetime.date.today()
+    dias = {"hoje": hoje, "ontem": hoje - datetime.timedelta(days=1)}
+    try:
+        dia = dias.get(texto) or datetime.date.fromisoformat(texto)
+    except ValueError:
+        return None
+    return f"{dia.isoformat()}T00:00:00"
+
+
 def cmd_pedidos(args):
     ctx = Contexto(args.vault)
+    desde = None
+    if args.desde:
+        desde = _inicio_do_dia(args.desde)
+        if desde is None:
+            return saida({"ok": False, "erro": "--desde espera hoje, ontem ou AAAA-MM-DD"}, USO)
     _exigir_historico(ctx)
     caminho = ctx.relativo(args.nota) if args.nota else None
+    teto = args.limite or (None if desde else 20)
     grupos, ordem = {}, []
-    for commit in ctx.hist.commits(limite=5000, caminho=caminho):
+    for commit in ctx.hist.commits(limite=None if desde else 5000, caminho=caminho, desde=desde):
         if not args.todos and commit["tipo"] not in ("nota", "desfaz"):
             continue
         chave = commit["pedido"] or commit["sha"]
-        if chave not in grupos and len(ordem) >= args.limite:
+        if chave not in grupos and teto and len(ordem) >= teto:
             break  # os pontos de um pedido são seguidos (a trava): os próximos já são de pedidos mais velhos
         if chave not in grupos:
             grupos[chave] = {"pedido": chave, "rotulo": "", "rotulos": [], "tipos": [], "primeiro": commit["data"],
@@ -635,7 +655,10 @@ def cmd_pedidos(args):
                 continue  # com --nota, só a nota pedida (a foto inicial tem o vault inteiro)
             if arquivo not in grupo["arquivos"]:
                 grupo["arquivos"].append(arquivo)
-    return saida({"ok": True, "pedidos": [grupos[c] for c in ordem[:args.limite]]})
+    resposta = {"ok": True, "pedidos": [grupos[c] for c in ordem]}
+    if desde:
+        resposta["desde"] = desde
+    return saida(resposta)
 
 
 def cmd_mostrar(args):
@@ -846,7 +869,8 @@ def main(argv=None):
     p.add_argument("--forcar", action="store_true")
     p = novo("pedidos", cmd_pedidos)
     p.add_argument("--nota")
-    p.add_argument("--limite", type=int, default=20)
+    p.add_argument("--desde")
+    p.add_argument("--limite", type=int)
     p.add_argument("--todos", action="store_true")
     p = novo("mostrar", cmd_mostrar)
     p.add_argument("--pedido", required=True)
