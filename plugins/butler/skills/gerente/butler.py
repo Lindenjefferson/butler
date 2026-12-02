@@ -67,6 +67,7 @@ Subcomandos:
       ocupa vai para `nome_ocupado`, que aceitar não resolve.
   renomear --token T DE PARA
       Move a nota, reescreve os wikilinks que apontam para ela e grava tudo num ponto, com o filtro do `ponto`.
+      `titulo_atualizado: true` quer dizer que o `title` e/ou o H1, que eram o nome antigo, viraram o novo.
       `links_markdown: true` quer dizer que o vault usa links em Markdown, que ele não reescreve.
       `links_nao_conferidos` lista as notas que não são UTF-8: ficam como estão, com os links por conferir à mão.
       `links_ambiguos` lista as notas com link só pelo nome antigo quando outra nota tem esse nome: não são trocados.
@@ -663,7 +664,7 @@ def cmd_renomear(args):
     atual = _token(ctx, args)
     de, para = ctx.relativo(args.de), ctx.relativo(args.para)
     try:
-        tocadas, ilegiveis, ambiguas = operacoes.renomear(ctx.vault, de, para)
+        tocadas, ilegiveis, ambiguas, titulo = operacoes.renomear(ctx.vault, de, para)
     except (FileNotFoundError, FileExistsError) as erro:
         return saida({"ok": False, "erro": str(erro)}, USO)
     sha, recusados = None, []
@@ -677,7 +678,7 @@ def cmd_renomear(args):
                                           rotulo_pedido=atual["rotulo"])
             recusados += nao
     return saida({"ok": True, "de": de, "para": para, "links_atualizados": tocadas,
-                  "links_nao_conferidos": ilegiveis, "links_ambiguos": ambiguas, "ponto": sha,
+                  "links_nao_conferidos": ilegiveis, "links_ambiguos": ambiguas, "titulo_atualizado": titulo, "ponto": sha,
                   "recusados": recusados, "historico_ok": ctx.ok,
                   "links_markdown": notas.usa_links_markdown(ctx.vault)})
 

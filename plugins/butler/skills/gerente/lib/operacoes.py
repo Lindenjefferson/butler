@@ -21,7 +21,10 @@ estiver livre (comparado sem maiúsculas, como o Windows compara).
 lista os pedidos que a mudaram depois: quem chama mostra as duas versões e pede o sim antes de `--aplicar`.
 
 **Renomear** move a nota e reescreve os wikilinks que apontam para ela (`[[Nome]]`, `[[Nome|apelido]]`,
-`[[Nome#seção]]`, `![[Nome]]` e a forma com caminho), mantendo apelido e seção.
+`[[Nome#seção]]`, `![[Nome]]` e a forma com caminho), mantendo apelido e seção. Quando o nome muda, troca também o
+`title` do frontmatter e o primeiro H1 fora de código da própria nota, só se forem exatamente o nome antigo (as aspas
+que havia ficam; o nome novo que o YAML leria errado, como `Nota #1`, ganha aspas duplas). Um título diferente do nome
+fica como está.
 """
 import os
 import re
@@ -306,10 +309,32 @@ def publico(plano, conteudo=()):
 
 # -- renomear ----------------------------------------------------------------------------------------------------
 
+_PEDE_ASPAS = re.compile(r"""^[\[{&*!|>'"%@`-]| #|: """)  # o YAML leria outra coisa sem aspas
+
+
+def _trocar_titulo(texto, antigo, novo):
+    """Troca o `title` do frontmatter e o primeiro H1 fora de código, só quando são exatamente o nome antigo."""
+    bloco = re.match(r"(?:\ufeff)?---\r?\n(.*?)^---[ \t]*$", texto, re.S | re.M)
+    if bloco:
+        linha = re.search(r"^title:[ \t]*(.*?)[ \t]*$", bloco.group(1), re.M)
+        valor = linha.group(1) if linha else ""
+        aspas = valor[0] if len(valor) >= 2 and valor[0] in "\"'" and valor[-1] == valor[0] else ""
+        if linha and (valor[1:-1] if aspas else valor) == antigo:
+            if not aspas and _PEDE_ASPAS.search(novo):
+                aspas = '"'
+            inicio = bloco.start(1) + linha.start(1)
+            texto = texto[:inicio] + aspas + novo + aspas + texto[bloco.start(1) + linha.end(1):]
+    codigo = notas.em_codigo(texto)
+    h1 = next((c for c in re.finditer(r"^# " + re.escape(antigo) + r"[ \t]*$", texto, re.M)
+               if not codigo(c.start())), None)
+    return texto[:h1.start()] + "# " + novo + texto[h1.end():] if h1 else texto
+
+
 def renomear(vault, de, para):
     """Move `de` para `para` e reescreve os wikilinks fora de código. Devolve três listas de notas: as que tiveram
     link trocado; as que não são UTF-8, que não são lidas nem tocadas; e as que têm um link só com o nome antigo
-    quando outra nota tem esse mesmo nome (o link pode ser de qualquer uma das duas, então fica como está).
+    quando outra nota tem esse mesmo nome (o link pode ser de qualquer uma das duas, então fica como está); e, por
+último, se trocou o `title` ou o H1 da própria nota.
 
     Todas as notas são lidas e os textos novos calculados antes de mover: um arquivo que não dá para ler (preso pelo
     sincronizador) interrompe a operação sem nada ter mudado."""
@@ -336,7 +361,7 @@ def renomear(vault, de, para):
         prefixo = "![[" if inteiro.startswith("!") else "[["
         return f"{prefixo}{novo_alvo}{resto}]]"
 
-    novos, ilegiveis, ambiguas = {}, [], []
+    novos, ilegiveis, ambiguas, texto_de = {}, [], [], None
     for caminho in lista:
         if not caminho.lower().endswith(".md"):
             continue
@@ -351,11 +376,19 @@ def renomear(vault, de, para):
         novo = re.sub(r"!?\[\[([^\]\n]+?)\]\]", lambda casado: trocar(casado, codigo), texto)
         if novo != texto:
             novos[para if caminho == de else caminho] = novo
+        if caminho == de:
+            texto_de = texto
         if solto_ambiguo and any(nfc(alvo) == nome(de) for alvo in notas.wikilinks(texto)):
             ambiguas.append(para if caminho == de else caminho)
+    antigo, novo_nome = sem_md(de.rsplit("/", 1)[-1]), sem_md(para.rsplit("/", 1)[-1])
+    com_link, titulo = list(novos), False
+    if texto_de is not None and antigo != novo_nome:
+        trocado = _trocar_titulo(novos.get(para, texto_de), antigo, novo_nome)
+        if trocado != novos.get(para, texto_de):
+            novos[para], titulo = trocado, True
     os.makedirs(os.path.dirname(destino), exist_ok=True)
     os.replace(origem, destino)  # a pasta de origem fica, mesmo vazia: tirá-la é decisão do `CLAUDE.md`
     for caminho, novo in novos.items():
         with open(notas.absoluto(vault, caminho), "wb") as arquivo:
             arquivo.write(novo.encode("utf-8"))
-    return list(novos), ilegiveis, ambiguas
+    return com_link, ilegiveis, ambiguas, titulo

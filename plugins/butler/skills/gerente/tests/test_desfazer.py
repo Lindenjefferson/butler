@@ -168,5 +168,26 @@ def test_renomear_nao_regrava_nota_que_nao_e_utf8():
         amb.fechar()
 
 
+def test_renomear_acerta_title_e_h1_iguais_ao_nome_antigo():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Dois pontos.md", nota("Dois: pontos"))  # o title não é o nome: fica
+        amb.escrever("Casa/Fogão.md", nota("Fogão", "```\n# Fogão\n```"))
+        amb.preparar()
+        token = amb.inicio("renomeia")["token"]
+        resposta = amb.rodar("renomear", "--token", token, "Casa/Fogão.md", "Casa/Cooktop #1.md")
+        texto = amb.ler("Casa/Cooktop #1.md")
+        assert resposta["titulo_atualizado"] is True
+        assert 'title: "Cooktop #1"\n' in texto and "\n# Cooktop #1\n" in texto
+        assert "```\n# Fogão\n```" in texto  # dentro de código fica
+        assert amb.git("status", "--porcelain").strip() == ""  # tudo no ponto do renomear
+        resposta = amb.rodar("renomear", "--token", token, "Casa/Dois pontos.md", "Casa/Pontos.md")
+        assert resposta["titulo_atualizado"] is False and "title: Dois: pontos\n" in amb.ler("Casa/Pontos.md")
+        resposta = amb.rodar("renomear", "--token", token, "Casa/Pontos.md", "Inbox/Pontos.md")  # só mudou de pasta
+        assert resposta["titulo_atualizado"] is False
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())
