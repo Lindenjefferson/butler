@@ -136,7 +136,8 @@ def test_rotulo_com_dado_sensivel_e_recusado_antes_de_gravar():
         resposta = amb.rodar("inicio", "--rotulo", sujo, "--sessao", "s", esperado=2)
         assert resposta["rotulo_recusado"] == ["cnpj"] and "11.222" not in json.dumps(resposta)
         assert not os.path.exists(os.path.join(amb.historico, "trava.json"))
-        assert amb.rodar("diario")["eventos"] == []
+        eventos = amb.rodar("diario")["eventos"]
+        assert [e["evento"] for e in eventos] == ["erro_de_uso"] and "11.222" not in json.dumps(eventos)
         token = amb.inicio("anota", sessao="s")["token"]
         amb.escrever("Inbox/X.md", nota("X"))
         assert amb.rodar("ponto", "--token", token, "--rotulo", sujo, "Inbox/X.md", esperado=2)["rotulo_recusado"]

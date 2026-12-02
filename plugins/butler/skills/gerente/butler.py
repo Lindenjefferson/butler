@@ -3,7 +3,7 @@
 Uso: python butler.py [--vault PASTA] <subcomando> [--vault PASTA] [opções] (dado nos dois lugares, vale o do
 subcomando). Sem `--vault`, usa o vault configurado que contém a pasta atual (ou a própria pasta atual). Todo
 subcomando imprime um JSON em UTF-8 e sai com:
-0 ok; 2 erro de uso, de pasta ou de arquivo (o JSON traz `erro`); 3 trava ocupada por outro pedido; 4 sem histórico
+0 ok; 2 erro de uso (também o de argumentos, em JSON), de pasta ou de arquivo (o JSON traz `erro`); 3 trava ocupada por outro pedido; 4 sem histórico
 para o que foi pedido; 5 token que não é o da trava em vigor; 6 o `fim` achou arquivo mudado sem ponto. `ponto`, `fim`, `inicio` e `desfazer` devolvem
 `estado_gravado: false` quando não deu para gravar o estado.json. `inicio`, `ponto`, `apagar` e `fim` recusam (saída 2,
 `rotulo_recusado` com os tipos) um `--rotulo` com dado sensível (ver lib/sensivel.py).
@@ -97,9 +97,10 @@ Subcomandos:
       Só lê, sem trava: as pastas do vault (ou a partir de PASTA), com a contagem de notas de cada uma, o `total` e
       o `texto` pronto, uma pasta por linha (`Nome/ (N)`, dois espaços de recuo por nível); com `--notas`, as notas
       de cada pasta embaixo dela, sem `.md`. PASTA que não existe ou sai do vault: saída 2.
-  diario [--limite N]
+  diario [--limite N] [--resumo]
       Os últimos N eventos do diário de pedidos (ver lib/diario.py): o que não virou nota (trava ocupada, trava
-      abandonada por prazo, `fim` recusado por `sem_ponto`) e o início/fim de cada pedido. Só lê.
+      abandonada por prazo, `fim` recusado por `sem_ponto`, negação da guarda, erro de uso deste script, só com o
+      comando e o nome das opções) e o início/fim de cada pedido. `--resumo` conta o diário inteiro por tipo. Só lê.
 
 As regras de cada parte estão nas docstrings de lib/: historico.py (o git fora do vault), trava.py, estado.py (o
 formato que o painel lê), regras.py (a nota de regras do vault), sensivel.py, conferencia.py, operacoes.py
@@ -109,6 +110,7 @@ import argparse
 import datetime
 import json
 import os
+import re
 import shlex
 import sys
 
@@ -578,6 +580,8 @@ def _quebrados_do_pedido(ctx, pedido):
 
 def cmd_diario(args):
     ctx = Contexto(args.vault)
+    if args.resumo:
+        return saida(diario.resumo(ctx.pasta_estado))
     return saida({"eventos": diario.ler(ctx.pasta_estado, limite=args.limite)})
 
 
@@ -889,8 +893,32 @@ def cmd_arvore(args):
                   "texto": "\n".join(linhas)})
 
 
+class ErroDeUso(Exception):
+    pass
+
+
+class _Parser(argparse.ArgumentParser):
+    """Erro de argumentos vira exceção, para sair em JSON e entrar no diário, em vez de ir só ao stderr."""
+
+    def error(self, message):
+        raise ErroDeUso(message)
+
+
+def _anotar_erro_de_uso(argv, comando, tipo):
+    """Diário do vault, se houver: só o comando e o nome das opções, nunca um valor (um rótulo pode ser sensível)."""
+    try:
+        inicio = argv[argv.index("--vault") + 1] if "--vault" in argv[:-1] else os.getcwd()
+        vault = config.achar_vault(inicio)
+    except (OSError, ValueError):
+        return
+    if vault:
+        diario.registrar(config.pasta_de_estado(vault), quando=trava.agora(), evento="erro_de_uso", comando=comando,
+                         tipo=tipo, opcoes=sorted({a for a in argv if re.fullmatch(r"--[a-z-]+", a)}))
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="butler.py", description="Gerente do vault: histórico, trava e conferência.")
+    argv = sys.argv[1:] if argv is None else list(argv)
+    parser = _Parser(prog="butler.py", description="Gerente do vault: histórico, trava e conferência.")
     parser.add_argument("--vault")
     sub = parser.add_subparsers(dest="comando", required=True)
 
@@ -962,16 +990,24 @@ def main(argv=None):
     p.add_argument("--notas", action="store_true")
     p = novo("diario", cmd_diario)
     p.add_argument("--limite", type=int, default=50)
-    args = parser.parse_args(argv)
+    p.add_argument("--resumo", action="store_true")
     try:
-        return args.funcao(args)
+        args = parser.parse_args(argv)
+    except ErroDeUso as erro:
+        _anotar_erro_de_uso(argv, next((a for a in argv if a in sub.choices), None), "argumentos")
+        return saida({"ok": False, "erro": str(erro)}, USO)
+    try:
+        codigo = args.funcao(args)
     except SystemExit as saida_antecipada:
-        return saida_antecipada.code
+        codigo = saida_antecipada.code
     except trava.TokenInvalido as erro:
-        return saida({"ok": False, "erro": str(erro)}, TOKEN)
+        codigo = saida({"ok": False, "erro": str(erro)}, TOKEN)
     except (ErroGit, OSError) as erro:
         # Arquivo travado pelo sincronizador, arquivo que não existe, git que falhou: a saída continua JSON.
-        return saida({"ok": False, "erro": f"{type(erro).__name__}: {erro}"}, USO)
+        codigo = saida({"ok": False, "erro": f"{type(erro).__name__}: {erro}"}, USO)
+    if codigo == USO:
+        _anotar_erro_de_uso(argv, args.comando, "execucao")
+    return codigo
 
 
 if __name__ == "__main__":

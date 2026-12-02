@@ -7,10 +7,15 @@ de estado (fora do vault, nunca sincronizado), guarda uma linha JSON por evento,
 
     {"quando": "2026-11-13T10:00:00-03:00", "evento": "inicio" | "trava_ocupada" | "trava_abandonada_por_prazo" |
      "fim" | "fim_recusado_sem_ponto", "pedido", "rotulo", "sessao", ...os campos que fizerem sentido no evento}
+    {"quando", "evento": "guarda_negou", "motivo": "sem_pedido" | "outra_sessao", "sessao", "ferramenta",
+     "arquivo"}  (`arquivo` relativo ao vault, com `/`)
+    {"quando", "evento": "erro_de_uso", "comando": <subcomando ou null>, "tipo": "argumentos" | "execucao",
+     "opcoes": ["--token", ...]}  (só o nome das opções: nunca um valor nem a mensagem, que podem ter dado sensível)
 
-Não é um histórico para desfazer (isso é o `historico.py`); é só para alguém, ou um painel, conferir depois o que
-aconteceu sem estar olhando. Gravar uma linha nunca derruba o pedido: um erro de disco aqui só é ignorado.
+Não é um histórico para desfazer (isso é o `historico.py`); é só para alguém conferir depois o que aconteceu sem
+estar olhando. `resumo` conta o arquivo inteiro por tipo de evento. Gravar uma linha nunca derruba o pedido: um erro de disco aqui só é ignorado.
 """
+import collections
 import json
 import os
 
@@ -27,16 +32,31 @@ def registrar(pasta, **campos):
 
 
 def ler(pasta, limite=50):
-    """Os últimos `limite` eventos, do mais velho ao mais novo. Linha ilegível é pulada, não derruba a leitura."""
+    """Os últimos `limite` eventos (`None`: todos), do mais velho ao mais novo. Linha ilegível é pulada."""
     try:
         with open(os.path.join(pasta, ARQUIVO), encoding="utf-8") as arquivo:
             linhas = arquivo.readlines()
     except OSError:
         return []
     eventos = []
-    for linha in linhas[-limite:]:
+    for linha in linhas if limite is None else linhas[-limite:]:
         try:
             eventos.append(json.loads(linha))
         except ValueError:
             continue
     return eventos
+
+
+def resumo(pasta):
+    """Contagem do diário inteiro por evento; `detalhes` conta a negação por motivo e o erro de uso por comando."""
+    eventos = [e for e in ler(pasta, limite=None) if isinstance(e, dict)]
+    detalhes = {"guarda_negou": collections.Counter(), "erro_de_uso": collections.Counter()}
+    for evento in eventos:
+        if evento.get("evento") == "guarda_negou":
+            detalhes["guarda_negou"][evento.get("motivo") or "?"] += 1
+        elif evento.get("evento") == "erro_de_uso":
+            detalhes["erro_de_uso"][evento.get("comando") or "?"] += 1
+    return {"eventos": len(eventos), "desde": eventos[0].get("quando") if eventos else None,
+            "ate": eventos[-1].get("quando") if eventos else None,
+            "por_tipo": dict(collections.Counter(e.get("evento") for e in eventos)),
+            "detalhes": {chave: dict(contagem) for chave, contagem in detalhes.items() if contagem}}

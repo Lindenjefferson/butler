@@ -14,7 +14,8 @@ máquina (a sessão pode ter escrito num vault de outra pasta). A trava de outra
 `sessao.py guarda` (PreToolUse de Write, Edit, MultiEdit e NotebookEdit): confere a escrita num arquivo de um vault
 do Butler (o vault é achado pelo caminho do arquivo, não pela pasta da sessão, com a mesma busca do `butler.py`).
 - Sem pedido em andamento, ou com o pedido de outra sessão, nega (`deny`) e diz para começar pelo
-  `butler:gerente`. Uma trava sem sessão (um `inicio` sem `--sessao`) não diz de quem é: não nega.
+  `butler:gerente`. Uma trava sem sessão (um `inicio` sem `--sessao`) não diz de quem é: não nega. Cada negação
+  fica no diário (ver lib/diario.py), com o motivo e o arquivo.
 - Com o pedido desta sessão, segue: a guarda não confere o conteúdo da escrita. Nota protegida e perda de
   informação continuam sendo paradas da skill `butler:gerente`, pelo próprio julgamento dela.
 Fora de um vault, ou com qualquer erro, não diz nada: a guarda nunca impede uma escrita fora do Butler.
@@ -92,7 +93,7 @@ def _decisao(decisao, motivo):
 
 
 def _conferir_escrita(entrada):
-    from lib import config, trava  # noqa: E402
+    from lib import config, diario, trava  # noqa: E402
 
     ferramenta = entrada.get("tool_name")
     dados = entrada.get("tool_input") or {}
@@ -104,11 +105,19 @@ def _conferir_escrita(entrada):
     vault = config.achar_vault(os.path.dirname(absoluto))
     if not vault:
         return None
-    atual = trava.ler(config.pasta_de_estado(vault))
+    pasta = config.pasta_de_estado(vault)
+    atual = trava.ler(pasta)
+
+    def negar(motivo):
+        diario.registrar(pasta, quando=trava.agora(), evento="guarda_negou", motivo=motivo, sessao=sessao,
+                         ferramenta=ferramenta, arquivo=os.path.relpath(absoluto, vault).replace(os.sep, "/"))
+
     if atual is None or atual.get("corrompida") or str(atual.get("sessao", "")).startswith(trava.AVISO):
+        negar("sem_pedido")
         return _decisao("deny", ENTRADA_GERENTE)
     dona = atual.get("sessao") or ""
     if dona and dona != sessao:
+        negar("outra_sessao")
         return _decisao("deny", f"Outro pedido está em andamento neste vault ({atual.get('rotulo', '?')}), de outra "
                                 "sessão. Pergunte ao usuário se espera ou para, como o preâmbulo do butler:gerente "
                                 "manda; nunca force.")
