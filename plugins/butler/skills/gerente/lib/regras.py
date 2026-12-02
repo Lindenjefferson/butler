@@ -31,6 +31,9 @@ pela skill. Títulos de seção, comparados sem acento e sem maiúsculas:
   para quando não há ninguém para responder esse sim (um serviço de pé). Só minutos: um valor em outra unidade
   (`2 h`) conta como não declarado. Trava `corrompida` nunca entra nessa conta
   (a idade não é confiável): continua exigindo `--forcar`. Vale só para a trava; não muda nenhuma outra parada.
+- `## Preferências`: cada item é uma frase, `- <preferência>`, sobre como o Butler conduz e mostra as coisas neste
+  vault (o formato de um plano, o que não precisa ser perguntado de novo). O script só repassa, em `preferencias`; a
+  skill lê. Uma preferência nunca dispensa uma parada.
 
 O `CLAUDE.md` da raiz e a própria nota de regras são sempre protegidos, estejam ou não na lista.
 """
@@ -57,6 +60,7 @@ class Regras:
         self.colheita = {}
         self.nuvem_ignorada = []
         self.sem_supervisao = {}
+        self.preferencias = []
         secao, em_codigo = None, False
         for linha in texto.splitlines():
             if linha.lstrip().startswith(("```", "~~~")):
@@ -80,6 +84,9 @@ class Regras:
                     nome, valor = sem_acento(par.group(1)), par.group(2).strip().rstrip("/")
                     # `nuvem` é absoluto: a barra do começo de um caminho do Linux fica.
                     destino[nome] = valor if nome == "nuvem" else valor.lstrip("/")
+                continue
+            if secao == "preferencias":
+                self.preferencias.append(corpo.strip())
                 continue
             if not codigos:
                 continue
@@ -127,7 +134,8 @@ class Regras:
                 "excecoes": [{"glob": g, "codigo": c} for g, c in self.excecoes],
                 "liberacoes": sorted(self.liberacoes),
                 "binarios_liberados": self.binarios_liberados, "caminhos": self.caminhos, "colheita": self.colheita,
-                "nuvem_ignorada": self.nuvem_ignorada, "sem_supervisao": self.sem_supervisao}
+                "nuvem_ignorada": self.nuvem_ignorada, "sem_supervisao": self.sem_supervisao,
+                "preferencias": self.preferencias}
 
 
 def calado(regras, caminho, codigo):

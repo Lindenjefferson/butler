@@ -37,6 +37,10 @@ As únicas escritas do painel no vault, todas só acréscimo ou pedido explícit
 
 O que você disse que não precisa perguntar, ou que é assim mesmo. Uma exceção vale para um tipo de mudança num tipo de nota e nunca dispensa a parada para apagar nota, para dado sensível ou para cópia de conflito. Uma linha com dois trechos em código, `` - `<glob>` `<código do achado>` — <por quê> ``, cala aquele achado da conferência naquelas notas.
 
+## Preferências
+
+Como você quer que o Butler conduza e mostre as coisas neste vault: o formato de um plano, o que ele não precisa perguntar de novo, o jeito de uma rotina. Uma frase por linha. O Butler propõe a linha quando você pede um jeito diferente e só grava com o seu sim. Uma preferência nunca dispensa uma parada.
+
 ## Liberações de dado sensível
 
 Alarmes falsos e binários que você liberou para entrar no histórico: `` - `<impressão digital>` — <arquivo e motivo> ``. Para liberar todos os binários de uma pasta de anexos (imagens, PDFs), use o caminho no lugar da digital: `` - `<pasta de anexos>/**` — <motivo> ``. Isso nunca libera um dado sensível escrito numa nota.
