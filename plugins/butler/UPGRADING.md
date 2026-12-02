@@ -2,6 +2,19 @@
 
 O que cada versão entregou e o que muda para quem atualiza. O arquivo vai junto com cada versão instalada: a skill `atualizar` lê o **Ao atualizar** de cada versão pulada, da mais antiga para a mais nova. Termine o pedido em andamento no vault antes de atualizar (a skill `atualizar` confere). As ideias que ainda não viraram versão estão no [roadmap](../../docs/roadmap.md). O que é major, minor e patch está no [`CLAUDE.md`](../../CLAUDE.md).
 
+## 0.13.0 — revisão pelo uso real
+
+O que o uso real de um vault mostrou, conferido item a item contra o código. A revisão e os itens estão na spec [`2026-12-02-revisao-do-uso.md`](../../docs/superpowers/specs/2026-12-02-revisao-do-uso.md).
+
+- **`fim`:** aceita `--arquivos` e `--rotulo` e grava o ponto antes de soltar a trava (um Direto fecha numa chamada); recusado por `sem_ponto`, devolve o `ponto_pronto`.
+- **`ponto`:** devolve em `conferencia` os achados das notas gravadas; o gerente deixa de mandar o `B conferir` antes de cada toque.
+- **Uso do script:** `--vault` vale antes ou depois do subcomando; `--resumo` aceita o JSON direto.
+- **Rótulo:** `inicio`, `ponto`, `apagar` e `fim` recusam um rótulo com dado sensível (os tipos de `lib/sensivel.py` e CNPJ), antes de gravar qualquer coisa.
+- **Guarda:** a negação diz que correção depois do `fim` é pedido novo.
+- **`gerente`:** sem "como desfazer" no Direto; o apelido `B` não aparece nas respostas; "Aprender com o uso", trava ocupada e vault sem histórico foram para `references/`.
+
+**Ao atualizar:** nada muda no vault, na nota de regras nem no `estado.json`. `B ponto` seguido de `B fim` continua funcionando. Quem chama o `butler.py` por fora (um serviço, um painel): as respostas do `ponto` e do `fim` ganharam campos, e um `--rotulo` com CPF, CNPJ, senha, cartão ou token passa a sair com 2 e `rotulo_recusado`: mande o rótulo sem o valor. Rótulo que já entrou no histórico com um dado desses continua lá.
+
 ## 0.12.1 — Novidades agrupada por nota de destino
 
 A `novidades` agrupava por pasta/assunto; agora o subtítulo é a nota de destino em si (`### [[Nota de destino]]`), com os itens dela embaixo — pedido do dono, pra ficar fácil de ver o que falta ler quando o mesmo destino recebe várias notas triadas.
