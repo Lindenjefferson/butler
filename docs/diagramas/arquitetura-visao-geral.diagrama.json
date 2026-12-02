@@ -1065,7 +1065,7 @@
       "dot": "amber",
       "title": "Outras skills",
       "items": [
-        "triagem, garimpo, fila, fichar, fundir, explorar, preparar, atualizar, programas, projeto, redigir, ideia(-para-inbox), pendencias",
+        "triagem, garimpo, fila, explorar, preparar, atualizar, programas, projeto, redigir, ideia(-para-inbox), pendencias",
         "Todas passam por butler.py para gravar; nenhuma edita o git fora dele"
       ]
     }

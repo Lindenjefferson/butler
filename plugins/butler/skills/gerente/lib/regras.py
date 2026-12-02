@@ -21,7 +21,7 @@ pela skill. Títulos de seção, comparados sem acento e sem maiúsculas:
   protegidas`, mas os caminhos são absolutos (fora do vault) e dizem o que a preparação e qualquer rotina que olhe a
   nuvem nunca devem varrer, por privacidade.
 - `## Listas para fichar` (ou `## Listas da colheita`, o título antigo, ainda aceito): `- <classificação>: \\`<caminho>\\`
-  — <explicação>`, a lista em que a skill `fichar` grava cada classificação do garimpo, qualquer uma, não só `filme`,
+  — <explicação>`, a lista em que a triagem, ao fichar, grava cada classificação do garimpo, qualquer uma, não só `filme`,
   `viagem` ou `receita`. `<destino>` no caminho quer dizer uma nota por destino (a nota de cada viagem). Classificação
   sem linha aqui vira nota no Inbox, como todo link. A chave no dicionário devolvido por `situacao` continua
   `colheita`, por compatibilidade com quem já lê esse campo (ex.: o painel).

@@ -13,7 +13,7 @@ trecho depois de `/p/`, `/reel/` ou `/reels/`, com maiúsculas e minúsculas con
 mesmo que a nota de destino tenha sido apagada, movida ou renomeada.
 
 Cada `--lista` (um caminho de `## Listas para fichar`, com `<destino>` valendo qualquer nome) faz a busca ler também o
-corpo daquelas notas, onde a skill `fichar` guarda a URL de cada item: assim um link de fora do Instagram, que não tem
+corpo daquelas notas, onde a triagem, ao fichar, guarda a URL de cada item: assim um link de fora do Instagram, que não tem
 linha no registro, também aparece como repetido.
 
 Imprime um JSON com, para cada URL pedida, a lista de notas (caminho relativo ao vault) que já têm o mesmo

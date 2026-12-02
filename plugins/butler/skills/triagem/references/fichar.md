@@ -1,19 +1,13 @@
----
-name: fichar
-description: Grava uma nota do Inbox direto no destino já declarado no vault para a classificação dela, no lugar do destino normal da triagem, e apaga a nota do Inbox depois — uma linha numa lista compartilhada (filme, receita) ou uma seção inteira numa nota por assunto (viagem). Serve para qualquer classificação do garimpo que tiver destino declarado. Chamada só pela skill butler:triagem, nota por nota, quando a nota tem uma `classificacao` no frontmatter com destino declarado. Diferente da butler:fundir: aqui o destino já está declarado de antemão, então não há dúvida a tirar, e nunca para para perguntar. Não use direto quando o usuário colar um link: um link colado vai sempre para o butler:garimpo, que grava a nota no Inbox; é a triagem, depois, que decide se aquela nota é caso de fichar.
-user-invocable: false
----
-
 # Fichar
 
 O modo direto da triagem: quando a classificação de uma nota já tem destino declarado no `CLAUDE.md` do vault, ela não passa pela decisão normal (pasta própria, "Veja também", nota índice) — vai direto para onde já está combinado. Dois formatos, pelo tipo do destino declarado:
 
 - **Lista compartilhada** (destino sem `<destino>` no caminho, como `Lazer/Filmes para Assistir.md`): a nota vira **uma linha**, como fichar um item num catálogo — é o caso de filme e receita hoje.
-- **Nota por assunto** (destino com `<destino>` no caminho, como `Viagens/<destino>.md`): a nota vira uma **seção inteira** numa nota dedicada àquele destino (a cidade, o país, a viagem) — é o caso de viagem hoje. O mecanismo de escrever a seção é o mesmo que a `butler:fundir` usa; a diferença é que aqui o destino já está declarado, então não há dúvida a tirar e nunca para para perguntar.
+- **Nota por assunto** (destino com `<destino>` no caminho, como `Viagens/<destino>.md`): a nota vira uma **seção inteira** numa nota dedicada àquele destino (a cidade, o país, a viagem) — é o caso de viagem hoje. O mecanismo de escrever a seção é o mesmo do roteiro de fundir (`fundir.md`, nesta pasta); a diferença é que aqui o destino já está declarado, então não há dúvida a tirar e nunca para para perguntar.
 
-`B` é o comando da skill `butler:gerente` (`sh "${CLAUDE_PLUGIN_ROOT}/hooks/python.sh" "${CLAUDE_PLUGIN_ROOT}/skills/gerente/butler.py"`). Esta skill não atende pelo nome: quem a chama é o `butler:triagem`, nota por nota, depois de ler a nota do Inbox inteira. Ela roda dentro do pedido da triagem, depois do preâmbulo dela: mesmo token, sem `B inicio` nem `B fim` próprios.
+`B` é o comando da skill `butler:gerente` (`sh "${CLAUDE_PLUGIN_ROOT}/hooks/python.sh" "${CLAUDE_PLUGIN_ROOT}/skills/gerente/butler.py"`). A triagem segue este roteiro nota por nota, depois de ler a nota do Inbox inteira. Este roteiro roda dentro do pedido da triagem, depois do preâmbulo dela: mesmo token, sem `B inicio` nem `B fim` próprios.
 
-**Nome interno:** por compatibilidade com quem já lê `B situacao` e o `estado.json` (um painel externo, por exemplo), a chave continua `colheita` nesses dois lugares, e o status da linha no registro de links continua `colhido`. Só o nome da skill, da pasta e da seção da nota de regras mudaram, de `colheita` para `fichar`.
+**Nome interno:** por compatibilidade com quem já lê `B situacao` e o `estado.json` (um painel externo, por exemplo), a chave continua `colheita` nesses dois lugares, e o status da linha no registro de links continua `colhido`. Só o nome do roteiro e da seção da nota de regras mudaram, de `colheita` para `fichar`.
 
 ## Quando entra
 
@@ -43,7 +37,7 @@ Um filme, uma receita (ou outra classificação do mesmo tipo) vira **uma linha*
 
 ## Nota por assunto
 
-Uma viagem (ou outra classificação com `<destino>` no caminho) vira uma **seção inteira**, não uma linha — o conteúdo inteiro da nota do Inbox, igual ao que a `butler:fundir` faz ao unir duas notas, só que sem pedir confirmação, porque o destino já está declarado.
+Uma viagem (ou outra classificação com `<destino>` no caminho) vira uma **seção inteira**, não uma linha — o conteúdo inteiro da nota do Inbox, igual ao que o roteiro de fundir faz ao unir duas notas, só que sem pedir confirmação, porque o destino já está declarado.
 
 1. **Achar a nota do destino:** o destino é a cidade, o país ou a viagem que a nota do Inbox cita; procure, na pasta declarada, a nota cujo título bate. Uma só bate: é ela.
 2. **Destino ambíguo** (duas notas podem bater) ou **o conteúdo não diz onde é:** vira a dúvida descrita em "Quando entra" — não adivinhe.

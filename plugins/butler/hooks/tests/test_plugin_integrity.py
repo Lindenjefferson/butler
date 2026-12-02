@@ -106,6 +106,16 @@ def test_caminhos_citados_existem():
             assert os.path.exists(os.path.join(PLUGIN, *citado.split("/"))), f"{caminho}: {citado}"
 
 
+def test_fichar_e_fundir_sao_referencias_da_triagem():
+    skills = os.path.join(PLUGIN, "skills")
+    for nome in ("fichar", "fundir"):
+        assert not os.path.exists(os.path.join(skills, nome)), f"skills/{nome} ainda é skill"
+        assert os.path.isfile(os.path.join(skills, "triagem", "references", nome + ".md")), nome
+    for caminho in _arquivos(PLUGIN):
+        if os.path.basename(caminho) != "UPGRADING.md":  # o histórico cita as skills antigas
+            assert not re.search(r"butler:(fichar|fundir)", _ler(caminho)), caminho
+
+
 def test_nada_de_um_vault_especifico_no_que_se_instala():
     for caminho in _arquivos(PLUGIN, pular_testes=True):
         if os.path.basename(os.path.dirname(caminho)) == ".claude-plugin":
