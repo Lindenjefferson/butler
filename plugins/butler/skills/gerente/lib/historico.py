@@ -11,7 +11,8 @@ e o desfazer devolve a grafia certa.
 
 Cada ponto de retorno é um commit com a mensagem `[<tipo>] <rótulo>` e os trailers `Butler-Pedido: <id>`,
 `Butler-Rotulo: <rótulo do pedido, o do inicio>` e `Butler-Tipo: <tipo>`, com tipo `preparar` (a foto inicial), `fora` (mudanças feitas fora do Butler), `nota` (uma nota
-concluída dentro de um pedido) ou `desfaz` (uma restauração). Os caminhos são sempre relativos ao vault, com `/`.
+concluída dentro de um pedido), `desfaz` (uma restauração) ou `pergunta` (uma pergunta sem resposta que o `fim` passou
+para a nota de pendências; fica fora do `pedidos` sem `--todos` e do desfazer do pedido). Os caminhos são sempre relativos ao vault, com `/`.
 """
 import os
 import subprocess
@@ -42,7 +43,7 @@ CONFIG = {
     "gc.auto": "256",
     "advice.detachedHead": "false",
 }
-TIPOS = ("preparar", "fora", "nota", "desfaz")
+TIPOS = ("preparar", "fora", "nota", "desfaz", "pergunta")
 
 
 class ErroGit(Exception):

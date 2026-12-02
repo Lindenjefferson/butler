@@ -47,7 +47,10 @@ Subcomandos:
       (campos `notas`, `garimpo`, `colhidos`, `perguntas`, estas somadas às `duvidas` anotadas e às de pedidos anteriores ainda sem resposta), limpa os avisos já mostrados e
       solta a trava. `respondidas` no resumo (itens com `pergunta` e/ou `nota`) tira da lista as perguntas de
       pedidos anteriores que já foram respondidas. `links_quebrados_novos`: os links sem destino que os pontos do
-      pedido deixaram (nas notas tocadas, ou apontando para uma que saiu); só avisa, nunca recusa.
+      pedido deixaram (nas notas tocadas, ou apontando para uma que saiu); só avisa, nunca recusa. Cada pergunta
+      leva `desde` (ver lib/estado.py); a que passou de 7 dias vira linha `[eu]` no fim de `## Itens` da nota de
+      pendências, num ponto do tipo `pergunta`, e sai da lista; `viraram_pendencia` traz as que saíram ({"pergunta",
+      "nota"}). Sem a seção, com a nota mudada sem ponto ou com dado sensível na linha, a pergunta fica na lista.
   aviso [--sessao ID]
       O aviso do início da sessão: com a trava livre, pega a trava em nome da sessão, grava as mudanças de fora e
       solta; devolve `linha`, que conta os links quebrados do vault de agora (`N links quebrados em M notas`), sem
@@ -423,7 +426,7 @@ def cmd_ponto(args):
 
 def cmd_duvida(args):
     ctx = Contexto(args.vault)
-    duvida = {"pergunta": args.pergunta}
+    duvida = {"pergunta": args.pergunta, "desde": datetime.date.today().isoformat()}
     if args.proposta:
         duvida["proposta"] = args.proposta
     if args.nota:
@@ -494,15 +497,74 @@ def cmd_fim(args):
             continue
         if not any(trava.responde(resposta, pergunta) for resposta in respondidas):
             trava.somar_duvida(perguntas, pergunta)
+    hoje = datetime.date.today()
+    for pergunta in perguntas:
+        if isinstance(pergunta, dict):
+            pergunta.setdefault("desde", hoje.isoformat())
+    penduradas = _pendurar(ctx, atual, [p for p in perguntas if estado.vencida(p, hoje)], sem_ponto)
+    perguntas = [p for p in perguntas if not any(p is q for q in penduradas)]
+    viraram = [{"pergunta": p.get("pergunta"), "nota": p.get("nota")} for p in penduradas]
     trava.soltar(ctx.pasta_estado, args.token)
     gravado = ctx.gravar_estado(trava=None, ultimo_pedido=ultimo, perguntas=perguntas,
                                 avisos={chave: [] for chave in AVISOS})
     pontos = len(_pontos_do_pedido(ctx, atual["pedido"]))
     diario.registrar(ctx.pasta_estado, quando=ultimo["fim"], evento="fim", pedido=atual["pedido"],
-                     rotulo=atual["rotulo"], pontos=pontos, perguntas_pendentes=len(perguntas))
+                     rotulo=atual["rotulo"], pontos=pontos, perguntas_pendentes=len(perguntas),
+                     viraram_pendencia=len(viraram))
     return saida(dict({"ok": True, "pedido": atual["pedido"], "pontos": pontos, "sem_ponto": sem_ponto,
+                       "viraram_pendencia": viraram,
                        "links_quebrados_novos": _quebrados_do_pedido(ctx, atual["pedido"]),
                        "estado_gravado": gravado}, **ponto))
+
+
+def _linha_pendencia(pergunta):
+    linha = f"- [ ] [eu] {' '.join(str(pergunta.get('pergunta', '')).split())}"
+    proposta = " ".join(str(pergunta.get("proposta") or "").split()).rstrip(".")
+    if proposta:
+        linha += f" Proposta do Butler: {proposta}."
+    if pergunta.get("nota"):
+        nome = str(pergunta["nota"]).rsplit("/", 1)[-1]
+        linha += f" Nota: [[{nome[:-3] if nome.lower().endswith('.md') else nome}]]."
+    return f"{linha} (desde {pergunta['desde']})"
+
+
+def _pendurar(ctx, atual, vencidas, sem_ponto):
+    """Grava as perguntas vencidas no fim de `## Itens` da nota de pendências, num ponto do tipo `pergunta`, e
+    devolve as que entraram. Nada muda (devolve []) sem histórico, sem a nota, sem a seção, com a nota mudada sem
+    ponto (a edição do dono não entra no ponto do Butler) ou quando o filtro do `ponto` recusa a nota."""
+    caminho = ctx.regras.caminho("pendencias") if vencidas and ctx.ok else None
+    if not caminho or caminho in {item["arquivo"] for item in sem_ponto}:
+        return []
+    absoluto = notas.absoluto(ctx.vault, caminho)
+    try:
+        with open(absoluto, "rb") as arquivo:
+            original = arquivo.read()
+        texto = original.decode("utf-8")
+    except (OSError, UnicodeDecodeError):
+        return []
+    bom = "\ufeff" if texto.startswith("\ufeff") else ""
+    fim_de_linha = "\r\n" if "\r\n" in texto else "\n"
+    linhas = texto[len(bom):].split(fim_de_linha)
+    titulo = next((i for i, linha in enumerate(linhas) if linha.strip().lower() == "## itens"), None)
+    if titulo is None:
+        return []
+    proximo = next((i for i in range(titulo + 1, len(linhas)) if linhas[i].startswith("## ")), len(linhas))
+    ultima = max(i for i in range(titulo, proximo) if linhas[i].strip())
+    novas = [_linha_pendencia(p) for p in vencidas]
+    linhas[ultima + 1:ultima + 1] = ([""] if ultima == titulo else []) + novas
+    with open(absoluto, "wb") as arquivo:
+        arquivo.write((bom + fim_de_linha.join(linhas)).encode("utf-8"))
+    try:
+        gravar, _ = ctx.filtrar([caminho])
+        sha = gravar and ctx.hist.gravar(gravar, "pergunta", "pergunta sem resposta virou pendência",
+                                         atual["pedido"], rotulo_pedido=atual["rotulo"])[0]
+    except ErroGit:
+        sha = None
+    if not sha:
+        with open(absoluto, "wb") as arquivo:
+            arquivo.write(original)
+        return []
+    return vencidas
 
 
 def _quebrados_do_pedido(ctx, pedido):

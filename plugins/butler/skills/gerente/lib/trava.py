@@ -159,9 +159,15 @@ def _chave_duvida(duvida):
 
 
 def somar_duvida(duvidas, duvida):
-    """Acrescenta a dúvida à lista se ela ainda não está lá; a primeira versão fica."""
-    if _chave_duvida(duvida) not in {_chave_duvida(d) for d in duvidas}:
-        duvidas.append(duvida)
+    """Acrescenta a dúvida à lista se ela ainda não está lá; a primeira versão fica, com o `desde` mais velho."""
+    chave = _chave_duvida(duvida)
+    for existente in duvidas:
+        if _chave_duvida(existente) == chave:
+            if isinstance(existente, dict) and isinstance(duvida, dict) and duvida.get("desde") \
+                    and str(duvida["desde"]) < str(existente.get("desde") or "9999"):
+                existente["desde"] = duvida["desde"]
+            return
+    duvidas.append(duvida)
 
 
 def responde(resposta, duvida):

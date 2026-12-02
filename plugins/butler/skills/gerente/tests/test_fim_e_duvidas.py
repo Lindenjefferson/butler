@@ -1,4 +1,5 @@
 """O fim confere o que ficou sem ponto, e as dúvidas de um Lote sobrevivem à compactação."""
+import datetime
 import json
 import os
 import shlex
@@ -70,7 +71,7 @@ def test_duvida_gravada_volta_na_retomada_e_no_fim():
         retomada = amb.inicio("triagem", sessao="s")
         assert retomada["retomada"]
         assert retomada["duvidas"] == [{"pergunta": "De quem é a nota X?", "proposta": "compartilhada",
-                                        "nota": "Inbox/X.md"}]
+                                        "nota": "Inbox/X.md", "desde": datetime.date.today().isoformat()}]
         resumo = json.dumps({"perguntas": [{"pergunta": "Descarto Y?", "proposta": "sim", "nota": "Inbox/Y.md"}]})
         fim = amb.rodar("fim", "--token", token, "--resumo", "-", entrada=resumo.encode("utf-8"))
         assert fim["ok"]
