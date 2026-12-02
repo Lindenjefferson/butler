@@ -10,20 +10,25 @@ Compara pela identidade do conteúdo, não pela URL inteira:
 Com `--registro` (o caminho, relativo ao vault, da nota de registro de links que as regras do Butler declaram em
 `## Caminhos`), confere também a tabela dela: a primeira coluna de cada linha é o código do post do Instagram (o
 trecho depois de `/p/`, `/reel/` ou `/reels/`, com maiúsculas e minúsculas contando). Um link registrado aparece
-mesmo que a nota de destino tenha sido apagada, movida ou renomeada.
+mesmo que a nota de destino tenha sido apagada, movida ou renomeada. Se o cabeçalho da tabela tem a coluna opcional
+`Leitura` (comparada sem acento e sem maiúsculas, depois das três primeiras), a célula preenchida diz como o link foi
+lido: `<tipo>, <meio>`, com tipo `reel` (tinha vídeo) ou `post` (sem vídeo) e meio `vídeo`, `chrome` ou `prints`; um
+post ainda não lido fica só com o tipo (`post`).
 
 Cada `--lista` (um caminho de `## Listas para fichar`, com `<destino>` valendo qualquer nome) faz a busca ler também o
 corpo daquelas notas, onde a triagem, ao fichar, guarda a URL de cada item: assim um link de fora do Instagram, que não tem
 linha no registro, também aparece como repetido.
 
 Imprime um JSON com, para cada URL pedida, a lista de notas (caminho relativo ao vault) que já têm o mesmo
-conteúdo no frontmatter e, se o registro tiver o link, `registro` com `status` e `destino`. Só lê: não altera nenhuma
+conteúdo no frontmatter e, se o registro tiver o link, `registro` com `status`, `destino` e, com a coluna
+preenchida, `leitura`. Só lê: não altera nenhuma
 nota. Sai com 0 mesmo quando acha repetidos.
 """
 import json
 import os
 import re
 import sys
+import unicodedata
 from urllib.parse import parse_qs, urlsplit
 
 URL = re.compile(r"https?://[^\s\"'<>\]\)]+")
@@ -50,6 +55,10 @@ def chave(url):
     if host == "youtu.be" and caminho:
         return "youtube:" + caminho.lstrip("/").split("/")[0]
     return host + caminho.lower() if host.endswith("github.com") else host + caminho
+
+
+def sem_acento(texto):
+    return "".join(c for c in unicodedata.normalize("NFD", texto) if unicodedata.category(c) != "Mn").lower().strip()
 
 
 def frontmatter(texto):
@@ -91,12 +100,19 @@ def registro(vault, relativo):
             linhas = arquivo.read().splitlines()
     except OSError:
         return {}
-    mapa = {}
+    mapa, leitura = {}, None
     for linha in linhas:
         celulas = [c.strip() for c in linha.strip().strip("|").split("|")]
-        if len(celulas) < 3 or celulas[1].lower() == "status" or not re.fullmatch(r"[A-Za-z0-9_-]{5,}", celulas[0]):
+        if len(celulas) >= 3 and celulas[1].lower() == "status":
+            nomes = [sem_acento(c) for c in celulas]
+            leitura = 3 + nomes[3:].index("leitura") if "leitura" in nomes[3:] else None
             continue
-        mapa["instagram:" + celulas[0]] = {"status": celulas[1], "destino": celulas[2]}
+        if len(celulas) < 3 or not re.fullmatch(r"[A-Za-z0-9_-]{5,}", celulas[0]):
+            continue
+        entrada = {"status": celulas[1], "destino": celulas[2]}
+        if leitura is not None and leitura < len(celulas) and celulas[leitura]:
+            entrada["leitura"] = celulas[leitura]
+        mapa["instagram:" + celulas[0]] = entrada
     return mapa
 
 

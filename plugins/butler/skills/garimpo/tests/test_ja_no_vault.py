@@ -57,8 +57,22 @@ def test_url_no_corpo_de_uma_lista_para_fichar():
         assert rodar(vault, "https://www.youtube.com/watch?v=xyz789")[0]["notas"] == []
 
 
+def test_registro_com_coluna_leitura():
+    with tempfile.TemporaryDirectory() as vault:
+        os.makedirs(os.path.join(vault, "Sistema"))
+        with open(os.path.join(vault, "Sistema", "Registro.md"), "w", encoding="utf-8") as arquivo:
+            arquivo.write("| Código | Status | Destino (nota) | Registrado em | Leitura |\n|---|---|---|---|---|\n"
+                          "| AbCdE12345x | no Inbox | Nota A | 2026-01-01 | post, chrome |\n"
+                          "| FgHiJ67890y | triado | Nota B | 2026-01-01 |\n")
+        resultado = rodar(vault, "--registro", "Sistema/Registro.md", "https://www.instagram.com/p/AbCdE12345x/",
+                          "https://www.instagram.com/reel/FgHiJ67890y/")
+        assert resultado[0]["registro"] == {"status": "no Inbox", "destino": "Nota A", "leitura": "post, chrome"}
+        assert resultado[1]["registro"] == {"status": "triado", "destino": "Nota B"}
+
+
 if __name__ == "__main__":
     test_registro_e_frontmatter()
     test_nota_com_bom()
     test_url_no_corpo_de_uma_lista_para_fichar()
+    test_registro_com_coluna_leitura()
     print("ALL PASS")

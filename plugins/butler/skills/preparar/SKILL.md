@@ -52,7 +52,7 @@ Proponha, uma por uma, com o texto exato, e só grave com o sim (cada uma é uma
 
 - **Regra de "mostrar antes"** do `CLAUDE.md` (a que manda mostrar antes de mover ou alterar várias notas): passa a ser "parar pelo risco", valendo só com o Butler e o histórico funcionando; em qualquer outra situação (sessão sem o plugin, outra máquina, histórico quebrado) continua mostrar antes. O texto precisa dizer as duas metades, para uma sessão sem o Butler não ganhar a autonomia sem a rede.
 - **"O Inbox fica vazio depois da triagem":** com o Butler, a nota com dúvida e a nota com veredito "não" ficam no Inbox até o usuário responder. Ajuste o texto onde ele aparecer (`CLAUDE.md`, nota índice, guia de uso com IA).
-- **Registro de links,** se houver: os status que o garimpo usa e a nota ainda não tem (`colhido`, `falhou`, `carrossel pendente`, além de `triado`), cada um com a explicação de uma linha.
+- **Registro de links,** se houver: os status que o garimpo usa e a nota ainda não tem (`colhido`, `falhou`, `carrossel pendente`, além de `triado`), cada um com a explicação de uma linha, e a coluna `Leitura` no fim da tabela (como o link foi lido: `reel, vídeo`, `post, chrome`, `post, prints`); muda só o cabeçalho e a linha separadora, e as linhas antigas ficam como estão.
 - **Pasta `Sistema`** no `CLAUDE.md` e **nota índice:** citar a nota de regras, a de pendências e o registro de links, se houver.
 - **Guia de uso com IA** do vault, se houver: o trecho da triagem passa a seguir a regra nova de "mostrar antes".
 - **Memória do Claude:** o que estiver lá como fila ("deixa na fila", "depois a gente faz") vai para a nota de pendências, se ainda valer. A memória só é apagada com o sim.
