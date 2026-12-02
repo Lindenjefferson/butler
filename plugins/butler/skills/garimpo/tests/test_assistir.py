@@ -113,6 +113,11 @@ def test_sem_video_e_falha_generica():
     assert falhou["status"] == "falhou" and falhou["erro"] == "download failed: HTTP 503.", falhou
 
 
+def test_sem_video_sem_depender_de_maiusculas():
+    item = _processar("## Unavailable evidence\n\n- yt-dlp failed: no video formats found\n", codigo=1)
+    assert item["status"] == "sem_video", item
+
+
 def test_navegador_aberto():
     def responde(codigo, saida):
         return lambda cmd, **kw: subprocess.CompletedProcess(cmd, codigo, saida, "")
@@ -136,4 +141,5 @@ if __name__ == "__main__":
     test_local_sem_frames_conta_como_falha()
     test_sem_video_e_falha_generica()
     test_navegador_aberto()
+    test_sem_video_sem_depender_de_maiusculas()
     print("ALL PASS")

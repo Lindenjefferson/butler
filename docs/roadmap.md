@@ -12,11 +12,11 @@ Toda ideia passa pelo filtro do [`CLAUDE.md`](../CLAUDE.md) e termina numa desta
 
 ## Backlog
 
-- **Melhoria — salvos do Instagram** (a skill `garimpo` antes do plugin): ler a exportação dos salvos e garimpar o que ainda não está no registro de links. As decisões já tomadas estão em [`salvos-do-instagram.md`](superpowers/salvos-do-instagram.md). Ficou de fora da 0.1.0 porque falta uma decisão do dono: como ler os posts sem vídeo (carrosséis). A skill `fila` (0.6.0) já cobre o outro lado disso, conduzir o lote depois que a fila existe como nota — falta só a leitura da exportação em si. Esforço: M.
-
 - **Melhoria — nota índice gerada por uma Base do Obsidian** (revisão do uso real, N4; antes em espera, o sinal apareceu: o índice é o arquivo mais tocado do vault e ainda assim tinha link quebrado): o dono escolheu a Base do Obsidian. O `preparar` oferece um arquivo `.base` com todas as notas por pasta e `type`, e a nota índice vira uma página curta, escrita à mão, com o que o dono quer em destaque; a triagem, o `fichar`, o `arquivar` e o gerente perdem o passo "acrescente à nota índice", e o `fora_do_indice` do `revisar` deixa de valer para vault com Base. Risco: a Base só aparece dentro do Obsidian. A implementação vira um plano próprio. Esforço: M.
 
 ## Em espera (voltam com um sinal)
+
+- **Salvos do Instagram** (a skill `garimpo` antes do plugin): ler a exportação dos salvos e garimpar o que ainda não está no registro de links. As decisões já tomadas estão em [`salvos-do-instagram.md`](superpowers/salvos-do-instagram.md), inclusive a leitura dos carrosséis. A skill `fila` já conduz o lote depois que a fila existe como nota; falta só a leitura da exportação em si. Volta na próxima exportação dos salvos. Esforço: M.
 
 - **Delegar a uma sessão externa (outra conta, janela própria)** (pedido do dono, primeira versão do design do `butler:pesquisador`): abrir outra sessão do Claude Code pelo mecanismo do Foreman Hub (`wt.exe` com o ambiente limpo), numa pasta fora do vault, sem Bash. Saiu porque o motivo do dono era só o contexto da conversa, e o subagente já resolve isso. Volta quando o dono quiser delegar noutra conta ou acompanhar a pesquisa numa janela. Depende de o `abrir-conta.ps1` do Account Switcher repassar argumentos (modelo, ferramentas, prompt inicial) e tirar `NO_COLOR` e `GIT_TERMINAL_PROMPT`. Achados da revisão daquele desenho, para quando voltar: o `;` é separador de comandos do `wt` (nome fixo e argumentos em lista, sem shell); a guarda não vê escrita pelo Bash; e o `--sessao` do `inicio` vem de quem chama, então não serve de barreira. Esforço: G.
 

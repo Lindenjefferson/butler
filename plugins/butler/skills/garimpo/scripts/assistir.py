@@ -153,7 +153,7 @@ def processar(n, url, a, scripts, env, pasta):
         linhas = [l for l in err.splitlines() if "ERROR" in l or "failed" in l]
         erro = evidencia.group(1).strip() if evidencia else (linhas[-1] if linhas else err.strip()[-300:])
         item["erro"] = "timeout" if estourou else (erro or "sem detalhe")
-        item["status"] = "sem_video" if any(m in err + out for m in SEM_VIDEO) else "falhou"
+        item["status"] = "sem_video" if any(m.lower() in (err + out).lower() for m in SEM_VIDEO) else "falhou"
     return item
 
 
