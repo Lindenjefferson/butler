@@ -29,7 +29,6 @@ Diga sempre, antes de mais nada (primeira vez ou rodando de novo, seção 4 incl
    - **Listas para fichar:** as listas em que o `CLAUDE.md` manda gravar direto um item (filme, lugar de viagem, receita, ou outra classificação que o vault usar), se ele tiver essa regra. Lista que ainda não existe fica declarada assim mesmo: a triagem, ao fichar, propõe criá-la na primeira nota daquele tipo, na triagem. Sem a regra no `CLAUDE.md`, pergunte se o usuário quer isso; com o não, tire as linhas.
    - **Pessoa padrão:** se o `CLAUDE.md` do vault define o campo de pessoa, pergunte quem é o padrão (uma pessoa só usa o vault: é ela). Sem o campo, tire a seção.
    - **Fila:** tire a seção; a `butler:fila` propõe as linhas no primeiro lote.
-   - **Escritas toleradas do painel:** deixe as três do molde se o usuário usa algum painel externo; senão, a seção fica com "Nenhuma".
    - **Liberações:** as que saíram da seção 1.
    - **Preferências:** a seção nasce vazia; quem a preenche é o "Aprender com o uso" do gerente.
    - O frontmatter e o "Veja também" seguem as regras do `CLAUDE.md` do vault, inclusive os campos que o molde não traz (o de dono da nota, por exemplo): se o valor não for claro, pergunte.
@@ -68,4 +67,5 @@ Rodado num vault já preparado, ou numa máquina nova, confira e ofereça refaze
 - **A nota de pendências,** se sumiu, pelo mesmo caminho.
 - **A nuvem,** se a nota de regras ainda não tem `nuvem` em Caminhos: ofereça a seção 2b agora, numa Reforma pequena (preâmbulo, ponto só da nota de regras, fim). Numa máquina nova, mesmo com `nuvem` já na nota (de outra máquina), confirme se a raiz é a mesma aqui (a letra de unidade pode mudar entre PC e notebook) e corrija se não for.
 - **O molde de dossiê,** se o vault ainda não tem um: ofereça, como na seção 3.
+- **A seção `## Escritas toleradas do painel`** de uma nota de regras antiga: não é mais lida. Ofereça tirá-la, com o sim, numa Reforma pequena.
 - O que a skill `butler:atualizar` disser que uma versão nova pede.

@@ -25,14 +25,6 @@ O formato destas notas vem de uma regra (no `CLAUDE.md` ou na própria nota). O 
 
 - `<pasta>/*.md` — <onde está a regra>
 
-## Escritas toleradas do painel
-
-As únicas escritas do painel no vault, todas só acréscimo ou pedido explícito por clique. Esperam a trava do Butler sair e entram no histórico como mudanças de fora. Qualquer outra escrita do painel no vault é proibida.
-
-- `<pasta do Inbox>/` — criar uma nota nova pela Captura rápida
-- `<nota de pendências>` — acrescentar uma linha
-- `<nota de pendências>` — tirar uma linha quando o clique "feito" nomeia o item
-
 ## Exceções aprendidas
 
 O que você disse que não precisa perguntar, ou que é assim mesmo. Uma exceção vale para um tipo de mudança num tipo de nota e nunca dispensa a parada para apagar nota, para dado sensível ou para cópia de conflito. Uma linha com dois trechos em código, `` - `<glob>` `<código do achado>` — <por quê> ``, cala aquele achado da conferência naquelas notas.

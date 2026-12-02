@@ -52,9 +52,8 @@ def test_sem_a_secao_a_colheita_fica_vazia():
         amb.fechar()
 
 
-def test_pedido_que_mexe_numa_lista_guarda_colhidos_e_o_desfazer_mantem_edicao_posterior():
-    """O contrato que a skill usa: a lista entra no ponto da triagem, `colhidos` vai para o estado.json e o desfazer
-    do pedido tira só o item, mantendo o que o usuário escreveu depois. A releitura da lista antes de gravar (edição
+def test_pedido_que_mexe_numa_lista_e_o_desfazer_mantem_edicao_posterior():
+    """O contrato que a skill usa: a lista entra no ponto da triagem e o desfazer do pedido tira só o item, mantendo o que o usuário escreveu depois. A releitura da lista antes de gravar (edição
     durante o pedido) é da skill e não tem como ser testada aqui."""
     amb = _com_listas()
     try:
@@ -72,12 +71,9 @@ def test_pedido_que_mexe_numa_lista_guarda_colhidos_e_o_desfazer_mantem_edicao_p
                                                 "2026-01-02 |\n"))
         amb.rodar("ponto", "--token", token, "--rotulo", "triagem: Filmes para Assistir", "Lazer/Filmes para Assistir.md",
                   "Sistema/Registro de Links.md")
-        colhido = {"url": "https://www.instagram.com/reel/ABCDE12/", "classificacao": "filme",
-                   "nota": "Lazer/Filmes para Assistir.md"}
         amb.rodar("fim", "--token", token, "--resumo", "-",
-                  entrada=json.dumps({"notas": [{"acao": "alterada", "para": "Lazer/Filmes para Assistir.md"}],
-                                      "colhidos": [colhido]}).encode("utf-8"))
-        assert amb.estado()["ultimo_pedido"]["colhidos"] == [colhido]
+                  entrada=json.dumps({"notas": [{"acao": "alterada", "para": "Lazer/Filmes para Assistir.md"}]
+                                      }).encode("utf-8"))
 
         # Depois, o usuário acrescenta outro filme no topo da lista, pelo Obsidian.
         texto = amb.ler("Lazer/Filmes para Assistir.md")

@@ -44,7 +44,7 @@ Subcomandos:
       novo; `--sem-ponto-ok` solta mesmo assim (o resto mudou por fora e entra no próximo pedido como mudança de
       fora). Na saída 6, `ponto_pronto` traz a linha de argumentos do `ponto` com todos os arquivos sem ponto e o
       rótulo do pedido, com aspas do POSIX: tire dela o que o pedido não tocou. Depois grava o resumo no estado.json
-      (campos `notas`, `garimpo`, `colhidos`, `perguntas`, estas somadas às `duvidas` anotadas e às de pedidos anteriores ainda sem resposta), limpa os avisos já mostrados e
+      (campos `notas`, `perguntas`, estas somadas às `duvidas` anotadas e às de pedidos anteriores ainda sem resposta), limpa os avisos já mostrados e
       solta a trava. `respondidas` no resumo (itens com `pergunta` e/ou `nota`) tira da lista as perguntas de
       pedidos anteriores que já foram respondidas. `links_quebrados_novos`: os links sem destino que os pontos do
       pedido deixaram (nas notas tocadas, ou apontando para uma que saiu); só avisa, nunca recusa. Cada pergunta
@@ -54,7 +54,7 @@ Subcomandos:
   aviso [--sessao ID]
       O aviso do início da sessão: com a trava livre, pega a trava em nome da sessão, grava as mudanças de fora e
       solta; devolve `linha`, que conta os links quebrados do vault de agora (`N links quebrados em M notas`), sem
-      guardar nada; um erro de leitura nessa contagem só tira a parte da linha. Com BUTLER_SO_LEITURA=1 (uma consulta pelo painel, por exemplo), não grava nada.
+      guardar nada; um erro de leitura nessa contagem só tira a parte da linha. Com BUTLER_SO_LEITURA=1 (uma consulta por um serviço de fora, por exemplo), não grava nada.
   soltar-sessao --sessao ID
       Solta a trava se for daquela sessão (hook de fim de sessão).
   liberar-trava --forcar
@@ -103,7 +103,7 @@ Subcomandos:
       comando e o nome das opções) e o início/fim de cada pedido. `--resumo` conta o diário inteiro por tipo. Só lê.
 
 As regras de cada parte estão nas docstrings de lib/: historico.py (o git fora do vault), trava.py, estado.py (o
-formato que o painel lê), regras.py (a nota de regras do vault), sensivel.py, conferencia.py, operacoes.py
+formato do estado.json), regras.py (a nota de regras do vault), sensivel.py, conferencia.py, operacoes.py
 (mudanças de fora, desfazer, renomear) e diario.py (o que fica registrado fora de uma nota).
 """
 import argparse
@@ -483,9 +483,8 @@ def cmd_fim(args):
     if not isinstance(resumo, dict):
         return saida({"ok": False, "erro": "o resumo precisa ser um objeto JSON"}, USO)
     ultimo = {"id": atual["pedido"], "rotulo": atual["rotulo"], "inicio": atual["inicio"], "fim": trava.agora()}
-    for campo in ("notas", "garimpo", "colhidos"):
-        if isinstance(resumo.get(campo), list):
-            ultimo[campo] = resumo[campo]
+    if isinstance(resumo.get("notas"), list):
+        ultimo["notas"] = resumo["notas"]
     perguntas = list(atual.get("duvidas") or [])
     for pergunta in resumo.get("perguntas") if isinstance(resumo.get("perguntas"), list) else []:
         trava.somar_duvida(perguntas, pergunta)

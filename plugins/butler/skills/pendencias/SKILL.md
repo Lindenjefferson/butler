@@ -5,7 +5,7 @@ description: Dona da nota de pendências do vault. Guarda o que ficou para depoi
 
 # Pendências do vault
 
-A nota é a de `pendencias` em `## Caminhos` de `Sistema/Regras do Butler.md`, de formato rígido. Só esta skill, as escritas toleradas do painel e o `fim` do gerente, que grava a pergunta sem resposta há mais de 7 dias, mexem nela. `B` é o comando do `butler:gerente`.
+A nota é a de `pendencias` em `## Caminhos` de `Sistema/Regras do Butler.md`, de formato rígido. Só esta skill e o `fim` do gerente, que grava a pergunta sem resposta há mais de 7 dias, mexem nela. `B` é o comando do `butler:gerente`.
 
 ## Formato
 
@@ -18,7 +18,7 @@ Uma linha por item, na seção `## Itens`:
 ```
 
 - `[eu]` é do usuário ou de terceiros; `[claude]` é um próximo passo do Claude.
-- Marcadores no fim, entre parênteses, nesta ordem (a do formato único do painel): `(até AAAA-MM-DD)` (prazo), `(lembrar AAAA-MM-DD HH:MM)` (gatilho), `(depois de: …)` (dependência), `(de: <projeto>)` (recado de outro projeto), `(trava)` (trava outra coisa), `(fazendo)` (em andamento) e, por último e sempre, `(desde AAAA-MM-DD)` (a data em que entrou). Os outros são opcionais.
+- Marcadores no fim, entre parênteses, nesta ordem: `(depois de: …)` (dependência), `(de: <projeto>)` (recado de outro projeto), `(fazendo)` (em andamento) e, por último e sempre, `(desde AAAA-MM-DD)` (a data em que entrou). Os outros são opcionais. Um prazo vai no texto do item.
 - Item sobre uma nota leva o `[[link]]` dela, com `#seção` quando for um trecho, em vez de copiar o conteúdo: a conferência acusa o link quando a nota some.
 - No vault não existe `[x]`: feito ou desistência tira a linha.
 
@@ -36,14 +36,13 @@ O que entra: o que o usuário mandar deixar para depois e as perguntas do Butler
 
 ## Consultar
 
-"Ficou algo pendente?" é leitura: sem preâmbulo. Leia a nota e responda primeiro o que está `(fazendo)`, depois o resto agrupado por assunto, com o prazo e o gatilho quando houver. "O que eu tô fazendo?" traz só as linhas com `(fazendo)`. Nota vazia: diga que não há pendências.
+"Ficou algo pendente?" é leitura: sem preâmbulo. Leia a nota e responda primeiro o que está `(fazendo)`, depois o resto agrupado por assunto, com a dependência quando houver. "O que eu tô fazendo?" traz só as linhas com `(fazendo)`. Nota vazia: diga que não há pendências.
 
 ## Sair da fila
 
 - Quando o usuário disser que foi feito ou que desistiu, a linha sai sem deixar marca. O histórico guarda o que saiu.
 - **Nunca tire um item por achar que foi resolvido:** pergunte.
 - A exceção é a pergunta do próprio Butler: quando o usuário responde, a linha dela sai.
-- O clique "feito" no painel tira a linha pela escrita tolerada dele, sem passar por aqui.
 - Mudar ou tirar a linha: preâmbulo, edição, `B fim --arquivos <nota>`.
 
 ## O que já estava na memória do Claude

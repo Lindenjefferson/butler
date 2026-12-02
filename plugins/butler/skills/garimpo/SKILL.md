@@ -1,6 +1,6 @@
 ---
 name: garimpo
-description: Garimpa links para um vault do Butler (Obsidian). Recebe links de vídeo (Reels do Instagram, YouTube, TikTok etc.), que assiste com o plugin do /watch, e links de texto (artigo, página de produto, repositório do GitHub, PDF), que lê. Confere antes se o link já está no vault e no registro de links, classifica cada link (filme, lugar de viagem, receita e os demais tipos) e grava no Inbox uma nota com a avaliação "vale investigar?": link de tecnologia (ferramenta, ideia de projeto, referência) ganha pesquisa do que o conteúdo cita e nota completa, com o nível de confiança de cada afirmação; conteúdo pessoal ganha nota curta, sem pesquisa. A classificação de filme, lugar de viagem ou receita (ou outra que o vault declarar) vira item de lista só depois, na triagem, ao fichar, nunca aqui. Carrossel ou post sem vídeo é lido pelo Claude in Chrome depois de uma prévia. Use quando o usuário colar um link e quiser guardá-lo ("resume e guarda", "salva no vault", "transforma em nota", "põe no vault", "bora olhar esses Reels"), quando o painel chamar `/butler:garimpo <links>`. Só "assiste", "vê esse vídeo" ou "resume esse vídeo", sem pedir para guardar, é caso do /watch.
+description: Garimpa links para um vault do Butler (Obsidian). Recebe links de vídeo (Reels do Instagram, YouTube, TikTok etc.), que assiste com o plugin do /watch, e links de texto (artigo, página de produto, repositório do GitHub, PDF), que lê. Confere antes se o link já está no vault e no registro de links, classifica cada link (filme, lugar de viagem, receita e os demais tipos) e grava no Inbox uma nota com a avaliação "vale investigar?": link de tecnologia (ferramenta, ideia de projeto, referência) ganha pesquisa do que o conteúdo cita e nota completa, com o nível de confiança de cada afirmação; conteúdo pessoal ganha nota curta, sem pesquisa. A classificação de filme, lugar de viagem ou receita (ou outra que o vault declarar) vira item de lista só depois, na triagem, ao fichar, nunca aqui. Carrossel ou post sem vídeo é lido pelo Claude in Chrome depois de uma prévia. Use quando o usuário colar um link e quiser guardá-lo ("resume e guarda", "salva no vault", "transforma em nota", "põe no vault", "bora olhar esses Reels"). Só "assiste", "vê esse vídeo" ou "resume esse vídeo", sem pedir para guardar, é caso do /watch.
 ---
 
 # Garimpo
@@ -88,16 +88,7 @@ Se o usuário pediu só um resumo, sem pedir para guardar, entregue o resumo no 
 
 8. **Gravar um ponto por nota, logo após escrevê-la:** `B ponto --token <token> --rotulo "garimpo: <título>" <nota no Inbox> <registro, se a linha desta nota já foi escrita>`. Isso faz o progresso do lote sobreviver a uma queda no meio (cada nota concluída já tem seu ponto; "desfaz o último garimpo" desfaz nota por nota, não o lote inteiro) e segue a regra geral do gerente, "um ponto por nota concluída" (seção 6 dele) — este passo não é uma exceção a ela. Numa ida só ao registro para fechar linhas que não dava para gravar antes (ex.: o plano do lote inteiro), um ponto cobrindo só o registro também vale.
 
-9. **Fechar o pedido:** depois da última nota, `B fim --token <token> --resumo -`, com o JSON do gerente mais a lista `garimpo`, um item por nota do lote:
-
-   ```json
-   {"notas": [{"acao": "criada", "para": "Inbox/<título>.md"},
-              {"acao": "criada", "para": "Inbox/<outro título>.md"}],
-    "garimpo": [{"url": "<url_canonica>", "nota": "Inbox/<título>.md", "veredito": "✅",
-                 "classificacao": "ferramenta", "destino_sugerido": "<pasta>"}]}
-   ```
-
-   `veredito` é ✅, 🤔 ou ❌, o mesmo do "Vale investigar?". É daí que o painel mostra o resultado do lote.
+9. **Fechar o pedido:** depois da última nota, `B fim --token <token> --resumo -`, com o JSON do gerente (`notas`, uma por nota criada, e `perguntas`).
 
 10. **Limpar.** Apague a pasta temporária do passo 1 (os vídeos baixados) quando as notas estiverem gravadas.
 

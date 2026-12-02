@@ -71,7 +71,7 @@ Para cada nota aprovada no plano (no modo direto, para cada nota da lista), sem 
 
 ## Fim
 
-1. Resumo no formato do gerente e `B fim`. Para o painel, o JSON do `fim` traz `notas` (cada nota movida, com `de` e `para`) e `perguntas` (as que ficaram, com a nota no Inbox e, em `proposta`, o destino sugerido).
+1. Resumo no formato do gerente e `B fim`, com `notas` (cada nota movida, com `de` e `para`) e `perguntas` (as que ficaram, com a nota no Inbox e, em `proposta`, o destino sugerido).
 2. Pergunte tudo de uma vez, numeradas, cada pergunta com o que você faria. Aplicar as respostas é um pedido novo, como o gerente manda.
 3. Pergunta que o usuário deixar para depois vira pendência (`butler:pendencias`).
 

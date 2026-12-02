@@ -54,7 +54,7 @@ Um "ok" puro aplica só as ✅. Descarte, união de notas e item com ❓ só ent
 
 Com a resposta, o grupo vira um pedido próprio. Antes de tocar em qualquer nota, o preâmbulo:
 
-- pega a trava, para que outra sessão (ou o painel) não escreva no vault ao mesmo tempo;
+- pega a trava, para que outra sessão não escreva no vault ao mesmo tempo;
 - grava num ponto próprio tudo o que mudou por fora, para que o desfazer nunca leve junto uma edição sua no Obsidian;
 - avisa em uma linha se uma nota protegida perdeu dados por fora, se há cópia de conflito, se um arquivo tem cara de dado sensível.
 

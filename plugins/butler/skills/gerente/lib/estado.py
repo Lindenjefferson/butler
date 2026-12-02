@@ -1,7 +1,7 @@
-"""O `estado.json`, que um painel externo lê para mostrar o vault sem ler o terminal.
+"""O `estado.json`: o que o `situacao` e um leitor de fora veem do vault sem ler o terminal.
 
 Fica na pasta de estado do vault (a do histórico, achada pela configuração da máquina), nunca dentro do vault. Não
-guarda conteúdo de nota nem dado sensível: só caminhos, títulos, vereditos e classificações. É regravado por
+guarda conteúdo de nota nem dado sensível: só caminhos, títulos e decisões. É regravado por
 `preparar-historico`, `inicio`, `ponto`, `fim`, `aviso`, `desfazer`, `soltar-sessao` e `liberar-trava`, sempre por arquivo temporário e
 `os.replace` (quem lê nunca vê o arquivo pela metade). O formato, versão 1:
 
@@ -21,9 +21,7 @@ guarda conteúdo de nota nem dado sensível: só caminhos, títulos, vereditos e
       "perguntas": [{"pergunta": "...", "proposta": "...", "nota": "Inbox/Nota.md", "desde": "2026-11-07"}],
       "ultimo_pedido": {
         "id", "rotulo", "inicio", "fim",
-        "notas": [{"acao": "movida" | "criada" | "alterada" | "apagada" | "renomeada", "de": "...", "para": "..."}],
-        "garimpo": [{"url", "nota", "veredito": "✅" | "🤔" | "❌", "classificacao", "destino_sugerido"}],
-        "colhidos": [{"url", "classificacao", "nota"}]
+        "notas": [{"acao": "movida" | "criada" | "alterada" | "apagada" | "renomeada", "de": "...", "para": "..."}]
       }
     }
 
@@ -38,7 +36,9 @@ linha, continua na lista. Os `avisos` se acumulam do aviso do início da sessão
 os mostrar.
 
 `trava.json` é a fonte da trava; aqui ela é uma cópia. Um leitor que precise da trava exata lê o `trava.json` ao lado.
-Campos novos podem entrar sem subir a `versao`; renomear ou tirar um campo sobe a `versao`.
+Campos novos podem entrar sem subir a `versao`; renomear ou tirar um campo sobe a `versao`. `garimpo` e `colhidos`,
+que só o painel lia, deixaram de ser gravados em `ultimo_pedido`; eram opcionais, e um arquivo antigo que os tenha
+continua lido.
 """
 import datetime
 import json

@@ -35,7 +35,7 @@ Cada componente tem **uma** fonte de verdade, o próprio arquivo. Os outros docu
 | Histórico fora do vault, configuração do git, pontos | docstring de [`lib/historico.py`](plugins/butler/skills/gerente/lib/historico.py) |
 | Onde fica o histórico de cada vault (`maquina.json`), pastas proibidas | docstring de [`lib/config.py`](plugins/butler/skills/gerente/lib/config.py) |
 | Trava, retomada, sessão que caiu | docstring de [`lib/trava.py`](plugins/butler/skills/gerente/lib/trava.py) |
-| Formato do `estado.json` (lido pelo painel) | docstring de [`lib/estado.py`](plugins/butler/skills/gerente/lib/estado.py) |
+| Formato do `estado.json` | docstring de [`lib/estado.py`](plugins/butler/skills/gerente/lib/estado.py) |
 | Formato da nota de regras do vault | docstring de [`lib/regras.py`](plugins/butler/skills/gerente/lib/regras.py); o molde, em [`skills/preparar/templates/`](plugins/butler/skills/preparar/templates/) |
 | O que conta como dado sensível | docstring de [`lib/sensivel.py`](plugins/butler/skills/gerente/lib/sensivel.py) |
 | Achados da conferência e da revisão | docstring de [`lib/conferencia.py`](plugins/butler/skills/gerente/lib/conferencia.py) |

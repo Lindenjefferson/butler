@@ -7,7 +7,7 @@ histórico só vale nesta máquina e um apontador dentro do vault seria sincroni
 
 Um arquivo ilegível conta como vazio; antes de ser regravado, é copiado para `maquina.json.ilegivel`.
 
-O painel lê este mesmo arquivo para achar o `estado.json` de cada vault (`<historico>/estado.json`).
+Um leitor de fora lê este mesmo arquivo para achar o `estado.json` de cada vault (`<historico>/estado.json`).
 
 A pasta do histórico não pode ficar dentro do vault, numa pasta sincronizada (OneDrive, Google Drive, Dropbox,
 iCloud) nem numa pasta temporária ou de cache, que uma limpeza de disco apaga. `BUTLER_PERMITIR_TEMP=1` libera a

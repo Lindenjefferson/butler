@@ -1,6 +1,6 @@
 ---
 name: consultar
-description: Responde "o que eu sei sobre X?" a partir das notas do vault, curto e com os links das notas usadas. Só lê. Use para perguntas sobre o conteúdo de um vault do Butler ("o que eu tenho anotado sobre…", "qual a voltagem da geladeira?", "quando troquei o óleo?"), sobre o que mudou ("o que eu fiz hoje?", "o que mudou ontem?", "quais as últimas notas triadas?"), sobre o Inbox ("o que tem no Inbox?", "o que vale investigar?", "resume o Inbox"), e quando o painel chamar `/butler:consultar <pergunta>`.
+description: Responde "o que eu sei sobre X?" a partir das notas do vault, curto e com os links das notas usadas. Só lê. Use para perguntas sobre o conteúdo de um vault do Butler ("o que eu tenho anotado sobre…", "qual a voltagem da geladeira?", "quando troquei o óleo?"), sobre o que mudou ("o que eu fiz hoje?", "o que mudou ontem?", "quais as últimas notas triadas?"), sobre o Inbox ("o que tem no Inbox?", "o que vale investigar?", "resume o Inbox").
 ---
 
 # Consultar o vault
@@ -27,4 +27,4 @@ A pergunta vem em `$ARGUMENTS` quando a skill é chamada pelo nome.
 3. Uma tabela por subpasta (a raiz como "Sem subpasta"), com **Nota** e **Vale investigar?**, a frase resumida e começando pelo veredito (✅, 🤔, ❌).
 4. Feche com as 3 que mais valem investigar e quantas estão sem avaliação.
 
-Pelo painel, esta skill roda em `claude -p` na pasta do vault, sem gravar sessão, carregando só o plugin do Butler. Ele define `BUTLER_SO_LEITURA=1`, para o aviso do início da sessão não gravar nada.
+Chamada por um serviço de fora, esta skill roda em `claude -p` na pasta do vault, sem gravar sessão; com `BUTLER_SO_LEITURA=1`, o aviso do início da sessão não grava nada.

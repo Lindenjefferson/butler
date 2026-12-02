@@ -157,7 +157,7 @@ def test_fim_solta_a_trava_e_grava_o_resumo_no_estado():
         amb.rodar("fim", "--token", inicio["token"], "--resumo", "-", entrada=json.dumps(resumo).encode("utf-8"))
         estado = amb.estado()
         assert estado["trava"] is None and estado["versao"] == 1
-        assert estado["ultimo_pedido"]["garimpo"][0]["veredito"] == "✅"
+        assert sorted(estado["ultimo_pedido"]) == ["fim", "id", "inicio", "notas", "rotulo"]
         assert estado["ultimo_pedido"]["rotulo"] == "garimpo"
         assert estado["perguntas"][0]["proposta"] == "casal"
         assert not os.path.exists(os.path.join(amb.historico, "trava.json"))

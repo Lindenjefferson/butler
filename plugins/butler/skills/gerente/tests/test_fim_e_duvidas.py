@@ -274,5 +274,38 @@ def test_fim_avisa_so_o_link_quebrado_que_o_pedido_deixou():
         amb.fechar()
 
 
+def test_estado_antigo_com_campos_do_painel_continua_legivel():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        caminho = os.path.join(amb.historico, "estado.json")
+        antigo = amb.estado()
+        antigo["ultimo_pedido"] = {"id": "p1", "rotulo": "garimpo", "garimpo": [{"url": "https://example.com/a"}],
+                                   "colhidos": [{"url": "https://example.com/b"}]}
+        antigo["perguntas"] = [{"pergunta": "de quem é?", "nota": None}]
+        with open(caminho, "w", encoding="utf-8") as arquivo:
+            json.dump(antigo, arquivo)
+        assert amb.rodar("situacao")["perguntas"][0]["pergunta"] == "de quem é?"
+        amb.rodar("fim", "--token", amb.inicio("outro")["token"])
+        estado = amb.estado()
+        assert estado["versao"] == 1 and estado["perguntas"][0]["pergunta"] == "de quem é?"
+        assert "garimpo" not in estado["ultimo_pedido"]
+    finally:
+        amb.fechar()
+
+
+def test_nota_de_regras_com_a_secao_do_painel_continua_lida():
+    amb = Ambiente()
+    try:
+        regras = amb.ler("Sistema/Regras do Butler.md")
+        amb.escrever("Sistema/Regras do Butler.md", regras + "\n## Escritas toleradas do painel\n\n"
+                     "- `Inbox/` — criar uma nota nova\n\n## Notas protegidas\n\n- `Casa/Cofre.md` — teste\n")
+        amb.preparar()
+        lidas = amb.rodar("situacao")["regras"]
+        assert "toleradas" not in lidas and "Casa/Cofre.md" in lidas["protegidas"]
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())
