@@ -3,12 +3,18 @@
 `conferir` olha uma nota e devolve os achados, cada um com um `codigo` estável (é o código que uma exceção aprendida
 cala, em `## Exceções aprendidas` nas regras):
 
-- `sem_frontmatter`, `frontmatter_invalido`: o frontmatter falta ou não fecha. Quais campos e valores são válidos é
+- `sem_frontmatter`, `frontmatter_invalido`: o frontmatter falta, não fecha ou tem escape inválido entre aspas
+  duplas (um caminho do Windows com uma barra só, que o Obsidian não lê; entre aspas simples vale). Quais campos e valores são válidos é
   regra do `CLAUDE.md` do vault, que a skill confere;
 - `titulo_diferente`: o `title` do frontmatter não é o nome do arquivo (tirando os caracteres que o Windows proíbe
   num nome). Não vale para um arquivo de atualização (campo `atualiza`, que leva o título da original) nem para um
   modelo (`{{title}}`);
+- `source_repetido`: outra nota tem o mesmo link em `source` (sem diferenciar maiúsculas nem a `/` do fim), em
+  `outras`. É o sintoma de um `source` trocado ou de nota repetida; o script não sabe qual é o certo;
 - `sem_veja_tambem`: falta a seção de links do fim da nota (título em `## Caminhos`, padrão `Veja também`);
+- `trilha_de_garimpo`: fora do Inbox, um rótulo que o garimpo escreve e a triagem deveria ter tirado ("Vale
+  investigar?", "Confiança geral", as etiquetas de confiança, "na data da pesquisa"), fora de código; `linha` é a
+  primeira que casa;
 - `link_quebrado`: wikilink para uma nota ou arquivo que não existe (fora de blocos de código). Quando uma nota tem
   nome muito parecido (difflib, razão de pelo menos 0,85), o achado traz a `sugestao`: é um palpite para a pessoa
   confirmar, nunca uma correção;
@@ -40,6 +46,8 @@ from . import notas, sensivel
 from .regras import calado, sem_acento
 
 PROIBIDOS = re.compile(r'[:*?"<>|/\\]')
+TRILHA = re.compile(r"vale investigar\?|confiança geral|confiança\W{0,4}(alta|média|baixa)\b|só a fonte original diz"
+                    r"|não verificado|na data da pesquisa", re.I)
 PARECIDO = 0.85
 RECORRENTE = 3
 
@@ -67,7 +75,27 @@ def _sugestao(alvo, bases):
     return bases[achados[0]] if achados else None
 
 
-def conferir(vault, relativo, regras, nomes=None, bases=None):
+def _fonte(campos):
+    fonte = (campos or {}).get("source", "")
+    return fonte.rstrip("/").lower() if re.match(r"https?://", fonte) else None
+
+
+def fontes(vault, lista):
+    """URL do `source` (minúsculas, sem `/` no fim) → as notas que a têm."""
+    por_fonte = {}
+    for caminho in lista:
+        if not caminho.lower().endswith(".md") or caminho == "CLAUDE.md":
+            continue
+        try:
+            fonte = _fonte(notas.frontmatter(notas.ler_texto(vault, caminho)[0])[0])
+        except OSError:
+            continue
+        if fonte:
+            por_fonte.setdefault(fonte, []).append(caminho)
+    return por_fonte
+
+
+def conferir(vault, relativo, regras, nomes=None, bases=None, fontes_do_vault=None):
     if nomes is None or bases is None:
         lista = notas.arquivos(vault)
         nomes = notas.indice(lista) if nomes is None else nomes
@@ -103,9 +131,25 @@ def conferir(vault, relativo, regras, nomes=None, bases=None):
         if titulo and _titulo_normal(titulo) != _titulo_normal(nome) and not campos.get("atualiza") \
                 and "{{" not in titulo:
             achados.append(_achado("titulo_diferente", f"o title é \"{titulo}\", o arquivo é \"{nome}\""))
+        fonte = _fonte(campos)
+        if fonte:
+            if fontes_do_vault is None:
+                fontes_do_vault = fontes(vault, notas.arquivos(vault))
+            outras = [c for c in fontes_do_vault.get(fonte, []) if c != relativo]
+            if outras:
+                achados.append(_achado("source_repetido", f"o mesmo source está em {', '.join(outras)}",
+                                       outras=outras))
     titulo_links = regras.caminho("veja tambem") if regras else "Veja também"
     if titulo_links and notas.secao(texto, titulo_links) is None:
         achados.append(_achado("sem_veja_tambem", f"falta a seção \"{titulo_links}\""))
+    inbox = ((regras.caminho("inbox") if regras else None) or "Inbox").strip("/").lower() + "/"
+    if not relativo.lower().startswith(inbox):
+        codigo = notas.em_codigo(texto)
+        trilha = next((c for c in TRILHA.finditer(texto) if not codigo(c.start())), None)
+        if trilha:
+            linha = texto.count("\n", 0, trilha.start()) + 1
+            achados.append(_achado("trilha_de_garimpo", f"\"{trilha.group(0)}\" na linha {linha}: rótulo do garimpo "
+                                   "que a triagem tira", linha=linha))
     quebrados = sorted({alvo for alvo in notas.wikilinks(texto) if not notas.link_existe(alvo, nomes)})
     for alvo in quebrados:
         sugestao = _sugestao(alvo, bases)
@@ -122,27 +166,20 @@ def _filtrar(resultado, regras):
     return resultado
 
 
-def _duplicatas(vault, lista):
-    por_titulo, por_source = {}, {}
+def _duplicatas(lista, por_source):
+    por_titulo = {}
     for caminho in lista:
         if not caminho.lower().endswith(".md") or caminho == "CLAUDE.md":
             continue
         chave = re.sub(r"\W+", " ", sem_acento(caminho.rsplit("/", 1)[-1][:-3])).strip()
         por_titulo.setdefault(chave, []).append(caminho)
-        try:
-            campos, _ = notas.frontmatter(notas.ler_texto(vault, caminho)[0])
-        except OSError:
-            continue
-        fonte = (campos or {}).get("source", "")
-        if re.match(r"https?://", fonte):
-            por_source.setdefault(fonte.rstrip("/").lower(), []).append(caminho)
     saida = [{"motivo": "mesmo título", "notas": sorted(v)} for v in por_titulo.values() if len(v) > 1]
     return saida + [{"motivo": "mesmo source", "notas": sorted(v)} for v in por_source.values() if len(v) > 1]
 
 
 def revisar(vault, regras):
     lista = notas.arquivos(vault)
-    nomes, bases = notas.indice(lista), nomes_de_notas(lista)
+    nomes, bases, por_fonte = notas.indice(lista), nomes_de_notas(lista), fontes(vault, lista)
     inbox = regras.caminho("inbox") if regras else "Inbox"
     relatorio = {"notas": [], "arvore": notas.arvore(vault),
                  "pastas_vazias": notas.pastas_vazias(vault, manter=[inbox]),
@@ -150,11 +187,11 @@ def revisar(vault, regras):
                                      if notas.copia_conflito(c) and not calado(regras, c, "copia_conflito")],
                  "nomes_nfd": [c for c in lista if notas.nome_nfd(c) and not calado(regras, c, "nome_nfd")],
                  "fora_do_indice": None,
-                 "links_quebrados_recorrentes": [], "possiveis_duplicatas": _duplicatas(vault, lista),
+                 "links_quebrados_recorrentes": [], "possiveis_duplicatas": _duplicatas(lista, por_fonte),
                  "links_markdown": notas.usa_links_markdown(vault)}
     citantes = {}
     for caminho in lista:
-        resultado = conferir(vault, caminho, regras, nomes, bases)
+        resultado = conferir(vault, caminho, regras, nomes, bases, por_fonte)
         if resultado["achados"]:
             relatorio["notas"].append(resultado)
         for achado in resultado["achados"]:

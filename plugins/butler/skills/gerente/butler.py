@@ -697,8 +697,8 @@ def _conferencia(ctx, caminhos):
     if not caminhos:
         return []
     lista = notas.arquivos(ctx.vault)
-    nomes, bases = notas.indice(lista), conferencia.nomes_de_notas(lista)
-    return [conferencia.conferir(ctx.vault, ctx.relativo(c), ctx.regras, nomes, bases) for c in caminhos]
+    nomes, bases, fontes = notas.indice(lista), conferencia.nomes_de_notas(lista), conferencia.fontes(ctx.vault, lista)
+    return [conferencia.conferir(ctx.vault, ctx.relativo(c), ctx.regras, nomes, bases, fontes) for c in caminhos]
 
 
 def cmd_conferir(args):

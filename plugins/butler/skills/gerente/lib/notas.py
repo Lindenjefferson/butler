@@ -14,6 +14,7 @@ _LINK = re.compile(r"!?\[\[([^\]\n]+?)\]\]")
 _CERCA = re.compile(r"^(```|~~~).*?^\1", re.S | re.M)
 _CODIGO_INLINE = re.compile(r"`[^`\n]*`")
 _CHAVE = re.compile(r"^[A-Za-z_][\w-]*\s*:")
+_ESCAPE_RUIM = re.compile(r'\\(?![0abtnvfre "/\\N_LPxuU]).?')  # fora dos escapes do YAML entre aspas duplas
 
 
 def rel(vault, caminho):
@@ -105,6 +106,11 @@ def frontmatter(texto):
         if not _CHAVE.match(linha):
             return campos, f"linha {numero} do frontmatter não é `chave: valor`"
         chave, _, valor = linha.partition(":")
+        # As barras em par saem antes: a segunda de `C:\\Tools` não é escape do `T`.
+        ruim = valor.strip().startswith('"') and _ESCAPE_RUIM.search(valor.replace("\\\\", ""))
+        if ruim:
+            return campos, (f"linha {numero} do frontmatter: {ruim.group(0)} não é escape válido entre aspas duplas "
+                            "(use aspas simples)")
         campos[chave.strip()] = valor.strip().strip("\"'")
     return campos, "o frontmatter não fecha com `---`"
 

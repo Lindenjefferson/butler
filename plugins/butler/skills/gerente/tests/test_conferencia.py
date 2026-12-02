@@ -1,8 +1,9 @@
 """Conferência do toque, avisos das mudanças de fora e revisão do vault."""
+import datetime
 import os
 import unicodedata
 
-from apoio import Ambiente, nota, rodar_testes
+from apoio import REGRAS, Ambiente, nota, rodar_testes
 
 
 def achados(amb, caminho):
@@ -151,6 +152,50 @@ def test_ponto_devolve_a_conferencia_das_notas_gravadas():
         assert len(resposta["gravados"]) == 4
         assert [c["arquivo"] for c in resposta["conferencia"]] == ["Casa/Torta.md"]
         assert [a["codigo"] for a in resposta["conferencia"][0]["achados"]] == ["link_quebrado"]
+    finally:
+        amb.fechar()
+
+
+def test_escape_invalido_entre_aspas_duplas_e_frontmatter_invalido():
+    amb = Ambiente()
+    try:
+        amb.escrever("Inbox/Caminho.md", nota("Caminho", extra='origem: "C:\\Tools\\x"\n'))
+        assert achados(amb, "Inbox/Caminho.md") == ["frontmatter_invalido"]
+        amb.escrever("Inbox/Simples.md", nota("Simples", extra="origem: 'C:\\Tools\\x'\n"))
+        amb.escrever("Inbox/Valido.md", nota("Valido", extra='origem: "a\\nb \\"c\\" C:\\\\Tools"\n'))
+        assert achados(amb, "Inbox/Simples.md") == [] and achados(amb, "Inbox/Valido.md") == []
+    finally:
+        amb.fechar()
+
+
+def test_source_repetido_em_outra_nota():
+    amb = Ambiente()
+    try:
+        fonte = "source: teste\n"
+        amb.escrever("Inbox/A.md", nota("A").replace(fonte, "source: https://exemplo.com/p/ABC/\n"))
+        amb.escrever("Inbox/B.md", nota("B").replace(fonte, "source: https://exemplo.com/p/abc\n"))
+        amb.escrever("Inbox/C.md", nota("C").replace(fonte, "source: https://exemplo.com/p/XYZ\n"))
+        resposta = amb.rodar("conferir", "Inbox/A.md", "Inbox/C.md")["notas"]
+        assert [(a["codigo"], a["outras"]) for a in resposta[0]["achados"]] == [("source_repetido", ["Inbox/B.md"])]
+        assert resposta[1]["achados"] == []
+    finally:
+        amb.fechar()
+
+
+def test_trilha_de_garimpo_so_fora_do_inbox_e_a_excecao_cala():
+    amb = Ambiente()
+    try:
+        corpo = "Texto.\n\n`Vale investigar?` num exemplo\n\n**Confiança geral:** média"
+        amb.escrever("Inbox/Garimpada.md", nota("Garimpada", corpo))
+        amb.escrever("Casa/Triada.md", nota("Triada", corpo))
+        amb.escrever("Casa/Limpa.md", nota("Limpa", "A confiança do time subiu."))
+        assert achados(amb, "Inbox/Garimpada.md") == [] and achados(amb, "Casa/Limpa.md") == []
+        achado = amb.rodar("conferir", "Casa/Triada.md")["notas"][0]["achados"]
+        assert [a["codigo"] for a in achado] == ["trilha_de_garimpo"]
+        assert amb.ler("Casa/Triada.md").splitlines()[achado[0]["linha"] - 1].startswith("**Confiança geral")
+        amb.escrever("Sistema/Regras do Butler.md", REGRAS.replace(
+            "## Liberações", "- `Casa/Triada.md` `trilha_de_garimpo` — citação\n\n## Liberações"))
+        assert achados(amb, "Casa/Triada.md") == []
     finally:
         amb.fechar()
 

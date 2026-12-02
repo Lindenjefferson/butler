@@ -6,7 +6,7 @@ A saúde e a estrutura do vault, a pedido ("revisa se tá tudo ok", "vê se fico
 
 1. `B revisar` devolve:
    - `arvore`: cada pasta (a raiz é `""`) com as notas que ficam direto nela, inclusive as vazias;
-   - `notas`: cada nota com achados (`link_quebrado`, `sem_veja_tambem`, `sem_frontmatter`, `frontmatter_invalido`, `titulo_diferente`, `dado_sensivel`, `copia_conflito`, `nome_nfd`), já sem os que uma exceção aprendida cala. Um `link_quebrado` com `sugestao` tem uma nota de nome muito parecido: é um palpite, não uma correção;
+   - `notas`: cada nota com achados (`link_quebrado`, `sem_veja_tambem`, `sem_frontmatter`, `frontmatter_invalido`, `titulo_diferente`, `source_repetido`, `trilha_de_garimpo`, `dado_sensivel`, `copia_conflito`, `nome_nfd`), já sem os que uma exceção aprendida cala. Um `link_quebrado` com `sugestao` tem uma nota de nome muito parecido: é um palpite, não uma correção;
    - `pastas_vazias` (menos o Inbox), `copias_conflito`, `nomes_nfd`;
    - `fora_do_indice`: notas que a nota índice não cita (só quando `## Caminhos` das regras diz qual é o índice);
    - `links_quebrados_recorrentes`: um alvo inexistente que três ou mais notas citam, candidato a ganhar nota própria;
