@@ -23,6 +23,8 @@ pedido → mede (Consulta | Direto | Lote | Reforma) → preâmbulo: trava + mud
 
 ✋ espera você; Consulta não passa pelo gerente.
 
+![Um pedido, do começo ao fim](docs/diagramas/um-pedido.svg)
+
 1. **Mede o pedido** pelo que a mudança faz: uma pergunta é respondida direto; uma mudança que só acrescenta é feita e dita em uma linha; uma rotina sobre várias notas segue nota por nota e junta as dúvidas no fim; uma mudança de estrutura mostra o plano antes.
 2. **Preâmbulo.** Pega a trava (um pedido por vez no vault), grava num ponto próprio o que mudou por fora (Obsidian, outra sessão, o celular) e avisa em uma linha se uma nota protegida perdeu dados por fora, se apareceu uma cópia de conflito do sincronizador ou se um arquivo tem cara de dado sensível.
 3. **Confere na hora do toque.** Antes de mexer numa nota, confere se ela está de acordo com as regras. Se notar algo estranho, não corrige: pergunta se era para ser assim.
@@ -73,9 +75,9 @@ O vault precisa de um `CLAUDE.md` na raiz com as regras dele (pastas, frontmatte
 
 ## Componentes
 
-![Arquitetura do Butler](docs/diagramas/arquitetura-visao-geral.svg)
+![Visão geral do Butler](docs/diagramas/visao-geral.svg)
 
-O caminho de um pedido até o histórico fora do vault; a leitura de cada peça está na [arquitetura](docs/arquitetura.md).
+Quem fala com quem; o detalhe da `lib/` está na [arquitetura](docs/arquitetura.md).
 
 | Componente | Função |
 |---|---|

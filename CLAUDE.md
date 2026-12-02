@@ -47,6 +47,7 @@ Cada componente tem **uma** fonte de verdade, o próprio arquivo. Os outros docu
 | Um pedido passo a passo | [`docs/como-e-um-pedido.md`](docs/como-e-um-pedido.md) |
 | Design e plano da primeira versão | [`docs/superpowers/`](docs/superpowers/) |
 | Histórico das versões, com as notas de atualização | [`plugins/butler/UPGRADING.md`](plugins/butler/UPGRADING.md) |
+| Diagramas (visão geral, um pedido, por dentro do `butler.py`): fonte Archify, SVG e como regerar | [`docs/diagramas/`](docs/diagramas/); o roteiro, em [`docs/arquitetura.md`](docs/arquitetura.md) |
 | Apresentação, começo rápido, componentes | [`README.md`](README.md) |
 | Caminho mínimo para contribuir | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 
