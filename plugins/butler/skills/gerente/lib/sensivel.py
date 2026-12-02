@@ -20,7 +20,12 @@ O que casa:
 
 Não casa código de recuperação nem frase-semente: não têm formato que dê para reconhecer sem alarme falso.
 
-Fica de fora de propósito: número de série, MAC, placa de carro, IMEI sem palavra de cartão e valor em reais.
+Fica de fora de propósito: número de série, MAC, placa de carro, IMEI sem palavra de cartão, valor em reais e CNPJ
+(fora do rótulo).
+
+No rótulo de um pedido (`no_rotulo`): o rótulo vai para o histórico, a trava, o diário e o `estado.json`, então passa
+pelos mesmos padrões e mais o CNPJ (`00.000.000/0000-00` ou 14 dígitos seguidos, com verificadores válidos), que só é
+barrado ali; em nota, o CNPJ continua fora da lista de propósito. Sem liberações: um rótulo nunca precisa do valor.
 """
 import hashlib
 import re
@@ -53,6 +58,18 @@ def cpf_valido(digitos):
     return True
 
 
+
+def cnpj_valido(digitos):
+    if len(digitos) != 14 or digitos == digitos[0] * 14:
+        return False
+    for pesos in ((5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2), (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)):
+        resto = sum(int(d) * p for d, p in zip(digitos, pesos)) % 11
+        if (0 if resto < 2 else 11 - resto) != int(digitos[len(pesos)]):
+            return False
+    return True
+
+
+_CNPJ = re.compile(r"(?<![\d./-])(\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}|\d{14})(?![\d./-])")
 _PALAVRA_CARTAO = r"(?:cart[aã]o|cr[eé]dito|d[eé]bito|credit\s*card|debit\s*card|card(?:\s*number)?)"
 _NAO_CARTAO = r"(?!\s*(?:sd|micro\s*sd|sim|de\s+mem[oó]ria|de\s+visita|postal|do\s+sus))"
 PADROES = [
@@ -106,6 +123,15 @@ def achar(texto, liberadas=()):
                 vistos.add((numero, marca))
                 achados.append({"tipo": tipo, "linha": numero, "digital": marca})
     return achados
+
+
+
+def no_rotulo(texto):
+    """Os tipos de dado sensível no rótulo de um pedido, sem repetir e sem o valor: os de `achar` e o CNPJ."""
+    tipos = [a["tipo"] for a in achar(texto)]
+    if any(cnpj_valido(_so_digitos(c.group(1))) for c in _CNPJ.finditer(texto)):
+        tipos.append("cnpj")
+    return list(dict.fromkeys(tipos))
 
 
 def digital_de_arquivo(conteudo):

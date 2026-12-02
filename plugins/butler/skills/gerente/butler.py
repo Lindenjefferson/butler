@@ -5,7 +5,8 @@ subcomando). Sem `--vault`, usa o vault configurado que contém a pasta atual (o
 subcomando imprime um JSON em UTF-8 e sai com:
 0 ok; 2 erro de uso, de pasta ou de arquivo (o JSON traz `erro`); 3 trava ocupada por outro pedido; 4 sem histórico
 para o que foi pedido; 5 token que não é o da trava em vigor; 6 o `fim` achou arquivo mudado sem ponto. `ponto`, `fim`, `inicio` e `desfazer` devolvem
-`estado_gravado: false` quando não deu para gravar o estado.json.
+`estado_gravado: false` quando não deu para gravar o estado.json. `inicio`, `ponto`, `apagar` e `fim` recusam (saída 2,
+`rotulo_recusado` com os tipos) um `--rotulo` com dado sensível (ver lib/sensivel.py).
 
 Subcomandos:
   preparar-historico [--historico DIR] [--so-conferir]
@@ -223,6 +224,14 @@ def _avisos(ctx, fora):
     return juntos
 
 
+def _rotulo_limpo(rotulo):
+    """Recusa, antes de qualquer gravação, um rótulo com dado sensível: ele iria para o histórico, a trava e o diário."""
+    tipos = sensivel.no_rotulo(rotulo or "")
+    if tipos:
+        raise SystemExit(saida({"ok": False, "erro": f"o rótulo traz dado sensível ({', '.join(tipos)}): escreva o "
+                                                      "rótulo sem o valor", "rotulo_recusado": tipos}, USO))
+
+
 def _token(ctx, args):
     try:
         return trava.tocar(ctx.pasta_estado, args.token)
@@ -303,6 +312,7 @@ def cmd_situacao(args):
 
 
 def cmd_inicio(args):
+    _rotulo_limpo(args.rotulo)
     ctx = Contexto(args.vault)
     abandonada = None
     try:
@@ -359,6 +369,7 @@ def cmd_inicio(args):
 
 
 def cmd_ponto(args):
+    _rotulo_limpo(args.rotulo)
     ctx = Contexto(args.vault)
     atual = _token(ctx, args)
     if not ctx.ok:
@@ -634,6 +645,7 @@ def cmd_renomear(args):
 
 
 def cmd_apagar(args):
+    _rotulo_limpo(args.rotulo)
     ctx = Contexto(args.vault)
     atual = _token(ctx, args)
     inbox = ((ctx.regras.caminho("inbox") if ctx.regras else None) or "Inbox").strip("/").lower() + "/"

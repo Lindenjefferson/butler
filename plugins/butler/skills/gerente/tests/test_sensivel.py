@@ -1,11 +1,13 @@
 """Dado sensível: o que casa, o que não casa, liberação e o valor nunca na saída."""
 import json
+import os
 
 from apoio import Ambiente, nota, rodar_testes
 from lib import sensivel
 
 CPF_VALIDO = "529.982.247-25"
 CARTAO_VALIDO = "4111 1111 1111 1111"
+CNPJ = "11.222.333/0001-81"
 
 
 def tipos(texto, liberadas=()):
@@ -101,6 +103,47 @@ def test_ponto_recusa_arquivo_sensivel():
         amb.escrever("Inventários/Geladeira.md", nota("Geladeira", "Senha: hunter22"))
         resposta = amb.rodar("ponto", "--token", token, "--rotulo", "x", "Inventários/Geladeira.md")
         assert resposta["recusados"][0]["motivo"] == "dado sensível" and resposta["ponto"] is None
+    finally:
+        amb.fechar()
+
+
+def test_rotulo_acusa_o_tipo_sem_o_valor():
+    assert sensivel.no_rotulo("registra a troca de óleo") == []
+    assert sensivel.no_rotulo(f"condomínio: {CNPJ}") == ["cnpj"]
+    assert sensivel.no_rotulo("condomínio 11222333000181") == ["cnpj"]
+    assert sensivel.no_rotulo("nota 12.345.678/0001-00") == []  # verificadores errados
+    assert sensivel.no_rotulo("cadastro do CPF 529.982.247-25") == ["cpf"]
+    assert sensivel.no_rotulo("wifi, senha: hunter22") == ["senha"]
+
+
+def test_cnpj_numa_nota_continua_entrando_no_historico():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        token = amb.inicio()["token"]
+        amb.escrever("Casa/Condomínio.md", nota("Condomínio", f"CNPJ: {CNPJ}"))
+        resposta = amb.rodar("ponto", "--token", token, "--rotulo", "x", "Casa/Condomínio.md")
+        assert resposta["gravados"] == ["Casa/Condomínio.md"] and resposta["recusados"] == []
+    finally:
+        amb.fechar()
+
+
+def test_rotulo_com_dado_sensivel_e_recusado_antes_de_gravar():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        sujo = f"anota o CNPJ {CNPJ}"
+        resposta = amb.rodar("inicio", "--rotulo", sujo, "--sessao", "s", esperado=2)
+        assert resposta["rotulo_recusado"] == ["cnpj"] and "11.222" not in json.dumps(resposta)
+        assert not os.path.exists(os.path.join(amb.historico, "trava.json"))
+        assert amb.rodar("diario")["eventos"] == []
+        token = amb.inicio("anota", sessao="s")["token"]
+        amb.escrever("Inbox/X.md", nota("X"))
+        assert amb.rodar("ponto", "--token", token, "--rotulo", sujo, "Inbox/X.md", esperado=2)["rotulo_recusado"]
+        amb.rodar("ponto", "--token", token, "--rotulo", "anota: X", "Inbox/X.md")
+        assert amb.rodar("apagar", "--token", token, "--rotulo", sujo, "Inbox/X.md", esperado=2)["rotulo_recusado"]
+        assert amb.existe("Inbox/X.md")
+        assert "11.222" not in amb.git("log", "--format=%B")
     finally:
         amb.fechar()
 
