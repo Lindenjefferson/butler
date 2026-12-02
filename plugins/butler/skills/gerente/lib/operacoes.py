@@ -2,7 +2,9 @@
 
 **Mudanças de fora.** Tudo o que mudou no vault desde o último ponto foi feito fora do Butler. `registrar_fora` grava
 essas mudanças num ponto próprio, antes de o pedido começar, e relata o que merece aviso: nota protegida que perdeu
-linhas ou foi apagada, cópia de conflito nova, mudança no `CLAUDE.md` ou nas regras e nome em NFD. Arquivo com dado
+linhas ou foi apagada, cópia de conflito nova, mudança no `CLAUDE.md` ou nas regras, nome em NFD, link que ficou sem destino
+(`links_quebrados`: nas notas mudadas, ou apontando para uma que sumiu) e nota renomeada com o `title` antigo
+(`titulos_diferentes`). Arquivo com dado
 sensível e binário (imagem, PDF) ficam fora do ponto, a menos que a impressão digital esteja liberada nas regras, e
 voltam a aparecer a cada pedido até a pessoa decidir. Arquivo que o git não consegue ler fica fora e é relatado; o
 histórico continua funcionando. Na retomada de um pedido (`inicio` chamado de novo no meio dele), o que está sem
@@ -27,7 +29,7 @@ import subprocess
 import tempfile
 import unicodedata
 
-from . import notas, sensivel
+from . import conferencia, notas, sensivel
 from .regras import SEMPRE_PROTEGIDAS, calado
 
 
@@ -72,6 +74,14 @@ def registrar_fora(hist, regras, rotulo, pedido, ignorar=None):
         sha, gravados, nao_gravados = hist.gravar(gravar, "fora", f"mudanças de fora, antes de: {rotulo}", pedido)
     for item in nao_gravados:
         avisos["fora_do_historico"].append({"arquivo": item["arquivo"], "motivo": item["motivo"]})
+    avisos["links_quebrados"], avisos["titulos_diferentes"] = [], []
+    if itens:  # a varredura de links só roda quando algo mudou por fora: o aviso do início fica rápido
+        presentes = [c for e, c in itens if e != "apagado" and os.path.isfile(notas.absoluto(hist.vault, c))]
+        avisos["links_quebrados"] = conferencia.quebrados_por(hist.vault, regras, tocados=presentes,
+                                                              removidos=[c for e, c in itens if e == "apagado"])
+        avisos["titulos_diferentes"] = [
+            c for c in presentes if c.lower().endswith(".md") and any(
+                a["codigo"] == "titulo_diferente" for a in conferencia.conferir(hist.vault, c, regras)["achados"])]
     return {"ponto": sha, "arquivos": [{"estado": e, "arquivo": c} for e, c in itens],
             "gravados": len(gravados), **avisos}
 

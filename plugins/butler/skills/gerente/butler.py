@@ -21,7 +21,7 @@ Subcomandos:
   inicio --rotulo R [--sessao ID] [--continuando ARQUIVO ...]
       Pega a trava (a mesma sessão retoma a dela) e grava o ponto das mudanças de fora. Devolve `token`, `pedido`,
       `rotulo` (numa retomada, o do pedido retomado, que pode não ser o `--rotulo` de agora), `historico_ok`,
-      `motivo` e `mudancas_de_fora`, com os avisos que o aviso do início da sessão já tinha gravado e nenhum pedido
+      `motivo` e `mudancas_de_fora` (as listas de aviso estão em lib/operacoes.py), com os avisos que o aviso do início da sessão já tinha gravado e nenhum pedido
       mostrou ainda. Sem histórico, pega a trava do mesmo jeito e diz o motivo. Numa retomada, traz
       também `pontos_do_pedido` e as `duvidas` já anotadas; `--continuando` tira da varredura de mudança de fora os
       arquivos que já são sabidamente do próprio pedido, ainda sem ponto. Trava ocupada mais velha do que o prazo
@@ -216,7 +216,8 @@ def _pontos_do_pedido(ctx, pedido):
             for c in operacoes.commits_do_pedido(ctx.hist, pedido)]
 
 
-AVISOS = ("protegidas_com_remocao", "copias_conflito", "regras_mudaram", "fora_do_historico", "nomes_nfd")
+AVISOS = ("protegidas_com_remocao", "copias_conflito", "regras_mudaram", "fora_do_historico", "nomes_nfd",
+          "links_quebrados", "titulos_diferentes")
 
 
 def _avisos(ctx, fora):
@@ -516,7 +517,9 @@ def _linha_aviso(ctx, fora, ocupada, sessao=None):
             partes.append(f"{len(fora['arquivos'])} arquivo(s) mudaram por fora")
         for chave, texto in (("protegidas_com_remocao", "nota protegida perdeu dados por fora"),
                              ("copias_conflito", "cópia de conflito nova"), ("regras_mudaram", "regras mudaram"),
-                             ("fora_do_historico", "fora do histórico")):
+                             ("fora_do_historico", "fora do histórico"),
+                             ("links_quebrados", "link quebrado por fora"),
+                             ("titulos_diferentes", "título diferente do nome")):
             if fora.get(chave):
                 nomes = [i["arquivo"] if isinstance(i, dict) else i for i in fora[chave]]
                 partes.append(f"{texto}: {', '.join(nomes[:3])}{' …' if len(nomes) > 3 else ''}")

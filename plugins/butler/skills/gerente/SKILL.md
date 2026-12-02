@@ -57,7 +57,9 @@ Todo pedido que altera o vault começa aqui, venha da conversa, do nome de uma s
    - `copias_conflito`: cópia de conflito do sincronizador (`Nota (1).md`). É uma parada: confira com o usuário qual versão vale antes de tocar em qualquer uma das duas;
    - `regras_mudaram`: o `CLAUDE.md` ou as regras do Butler mudaram por fora. Releia e siga o texto novo;
    - `fora_do_historico`: arquivo que não entrou no histórico. Com dado sensível: diga o arquivo, o tipo e a linha, nunca o valor, e pergunte se é dado sensível de verdade (seção 7). Binário (imagem, PDF): pergunte se pode entrar no histórico;
-   - `nomes_nfd`: nome em Unicode decomposto, que vai dar link quebrado. Pergunte se pode renomear.
+   - `nomes_nfd`: nome em Unicode decomposto, que vai dar link quebrado. Pergunte se pode renomear;
+   - `links_quebrados`: link que ficou sem destino por uma mudança de fora (nota apagada ou renomeada no Obsidian). Diga quais e ofereça consertar neste pedido; não conserte sem o sim;
+   - `titulos_diferentes`: nota renomeada por fora com o `title` antigo. Acertar o `title` e o H1 segue sem perguntar quando a nota não é protegida.
 
 ## 4. Onde parar
 

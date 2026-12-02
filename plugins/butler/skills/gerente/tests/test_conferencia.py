@@ -230,5 +230,22 @@ def test_ponto_acusa_updated_parado_contra_o_ponto_anterior():
         amb.fechar()
 
 
+def test_mudancas_de_fora_dizem_o_que_quebraram():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Fogão.md", nota("Fogão"))
+        amb.preparar()
+        amb.apagar("Inventários/Geladeira.md")  # o índice aponta para ela
+        os.replace(amb.caminho("Casa/Fogão.md"), amb.caminho("Casa/Cooktop.md"))  # renomeada no Obsidian
+        resposta = amb.rodar("aviso")
+        assert "link quebrado por fora: Início.md" in resposta["linha"]
+        assert "título diferente do nome: Casa/Cooktop.md" in resposta["linha"]
+        fora = amb.inicio()["mudancas_de_fora"]  # o aviso já gravou o ponto: o inicio repete o que ele achou
+        assert fora["links_quebrados"] == [{"arquivo": "Início.md", "alvo": "Geladeira"}]
+        assert fora["titulos_diferentes"] == ["Casa/Cooktop.md"]
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())
