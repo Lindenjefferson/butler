@@ -81,8 +81,9 @@ def inicio(entrada):
 
 
 FERRAMENTAS = ("Write", "Edit", "MultiEdit", "NotebookEdit")
-ENTRADA_GERENTE = ("Escrita no vault do Butler sem um pedido desta sessão em andamento. Comece pela skill "
-                   "butler:gerente: o preâmbulo dela (`inicio --sessao <id desta sessão>`) pega a trava.")
+ENTRADA_GERENTE = ("Escrita no vault do Butler sem um pedido desta sessão em andamento. Correção ou acréscimo depois "
+                   "do `fim` é pedido novo: rode o preâmbulo da skill butler:gerente (`inicio --sessao <id desta "
+                   "sessão>`) antes de escrever.")
 
 
 def _decisao(decisao, motivo):

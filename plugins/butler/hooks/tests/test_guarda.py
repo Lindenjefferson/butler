@@ -123,5 +123,20 @@ def test_vault_sem_registro_com_pedido_aberto_de_uma_subpasta_segue():
         amb.fechar()
 
 
+def test_negacao_depois_do_fim_diz_que_e_pedido_novo():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        token = amb.inicio("anota", sessao="sessao-teste")["token"]
+        amb.rodar("fim", "--token", token)
+        saida = guarda(amb, "Edit", {"file_path": amb.caminho("Inventários/Geladeira.md"), "old_string": "a",
+                                     "new_string": "b"})
+        assert saida["permissionDecision"] == "deny"
+        assert "pedido novo" in saida["permissionDecisionReason"]
+        assert "inicio" in saida["permissionDecisionReason"]
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())
