@@ -50,7 +50,8 @@ Subcomandos:
       pedido deixaram (nas notas tocadas, ou apontando para uma que saiu); só avisa, nunca recusa.
   aviso [--sessao ID]
       O aviso do início da sessão: com a trava livre, pega a trava em nome da sessão, grava as mudanças de fora e
-      solta; devolve `linha`. Com BUTLER_SO_LEITURA=1 (uma consulta pelo painel, por exemplo), não grava nada.
+      solta; devolve `linha`, que conta os links quebrados do vault de agora (`N links quebrados em M notas`), sem
+      guardar nada; um erro de leitura nessa contagem só tira a parte da linha. Com BUTLER_SO_LEITURA=1 (uma consulta pelo painel, por exemplo), não grava nada.
   soltar-sessao --sessao ID
       Solta a trava se for daquela sessão (hook de fim de sessão).
   liberar-trava --forcar
@@ -539,6 +540,14 @@ def _linha_aviso(ctx, fora, ocupada, sessao=None):
             if fora.get(chave):
                 nomes = [i["arquivo"] if isinstance(i, dict) else i for i in fora[chave]]
                 partes.append(f"{texto}: {', '.join(nomes[:3])}{' …' if len(nomes) > 3 else ''}")
+    try:
+        quebrados = conferencia.links_quebrados(ctx.vault, ctx.regras)
+    except OSError:
+        quebrados = []  # o aviso nunca falha pela contagem
+    if quebrados:
+        n, m = len(quebrados), len({q["arquivo"] for q in quebrados})
+        partes.append(f"{n} link{'s' if n != 1 else ''} quebrado{'s' if n != 1 else ''} em {m} "
+                      f"nota{'s' if m != 1 else ''} (diga \"revisa\")")
     partes.append("histórico ok" if ctx.ok else f"sem histórico ({ctx.motivo}): mostrar antes de alterar várias notas")
     return "Butler: " + " · ".join(partes)
 

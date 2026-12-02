@@ -247,5 +247,18 @@ def test_mudancas_de_fora_dizem_o_que_quebraram():
         amb.fechar()
 
 
+def test_aviso_conta_os_links_quebrados():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        assert "quebrado" not in amb.rodar("aviso")["linha"]
+        amb.escrever("Casa/A.md", nota("A", links=("Sumiu", "Outro sumido")))
+        amb.escrever("Casa/B.md", nota("B", links=("Sumiu",)))
+        linha = amb.rodar("aviso", BUTLER_SO_LEITURA="1")["linha"]
+        assert '3 links quebrados em 2 notas (diga "revisa")' in linha
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())

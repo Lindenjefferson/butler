@@ -2,7 +2,7 @@
 
 `sessao.py inicio` (SessionStart): numa pasta que é um vault do Butler (preparado nesta máquina, ou com a nota de
 regras), roda o `aviso` do gerente, que grava as mudanças de fora quando a trava está livre, e devolve:
-- ao usuário, a linha do aviso (`systemMessage`);
+- ao usuário, a linha do aviso (`systemMessage`), que inclui quantos links quebrados o vault tem agora;
 - à sessão, a mesma linha, o id da sessão e a regra de entrada: pedido que altera o vault passa pela skill
   `butler:gerente`; consulta não (`additionalContext`).
 Fora de um vault do Butler, não imprime nada. Uma falha do aviso nunca impede a sessão de abrir: vira uma linha
