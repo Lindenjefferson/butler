@@ -28,7 +28,7 @@ Cada componente tem **uma** fonte de verdade, o próprio arquivo. Os outros docu
 
 | O quê | Onde |
 |---|---|
-| Medir o pedido, preâmbulo, paradas, conferência, pontos, resumo, aprender, desfazer | [`skills/gerente/SKILL.md`](plugins/butler/skills/gerente/SKILL.md); desfazer e as rotinas (revisar, registrar, remover, arquivar), em [`references/`](plugins/butler/skills/gerente/references/), um arquivo por rotina |
+| Medir o pedido, preâmbulo, paradas, conferência, pontos, resumo, aprender, desfazer | [`skills/gerente/SKILL.md`](plugins/butler/skills/gerente/SKILL.md); desfazer, aprender com o uso, trava ocupada e vault sem histórico, e as rotinas (revisar, registrar, remover, arquivar), em [`references/`](plugins/butler/skills/gerente/references/), um arquivo por assunto |
 | Cada rotina com skill própria | `plugins/butler/skills/<rotina>/SKILL.md` (`preparar`, `triagem`, `garimpo`, `fila`, `fichar`, `fundir`, `pendencias`, `consultar`, `redigir`, `projeto`, `ideia`, `ideia-para-inbox`, `explorar`, `programas`, `atualizar`) |
 | Agente de pesquisa (só leitura) | [`agents/pesquisador.md`](plugins/butler/agents/pesquisador.md); o teste das ferramentas, em `hooks/tests/test_plugin_integrity.py` |
 | Subcomandos do script, códigos de saída | docstring de [`butler.py`](plugins/butler/skills/gerente/butler.py) |
