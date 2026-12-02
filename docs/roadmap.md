@@ -32,6 +32,7 @@ Toda ideia passa pelo filtro do [`CLAUDE.md`](../CLAUDE.md) e termina numa desta
 - **Liberar dado sensível por tipo** (revisão geral do plugin): o CPF e o RG deixam a nota fora do histórico até a liberação de cada valor; um vault que guarda documentos de propósito libera um por um. Uma linha por tipo na nota de regras resolveria, mas muda o que entra no histórico: decisão do dono. Volta se as liberações valor a valor virarem rotina. Esforço: P.
 - **Pasta do vault que é um repositório git** (revisão geral do plugin): entra no histórico como apontador, sem o conteúdo, e o desfazer não a cobre. Volta com o primeiro vault que tiver um clone dentro. Esforço: P.
 - **Achados da revisão como checagens uniformes** (segunda revisão do código da 0.2.0): o `revisar` monta cada achado do vault inteiro à mão numa função só; uma lista de checagens com o mesmo formato e o mesmo jeito de calar organizaria melhor. Hoje todo achado novo já é calável. Volta quando entrar o próximo achado da revisão. O sinal apareceu (entrou o `claude_md`); espera a decisão do dono. Esforço: P.
+- **Captura de ideia por um bot** (a skill `ideia-para-inbox`, removida por falta de uso): gravar no Inbox uma ideia vinda de um serviço, com o token do gerente. Depende da decisão de política de "pedido explícito sem canal nem identidade" (Não triadas). Volta quando o dono tiver um canal de fora em uso. O texto da skill está no histórico do git. Esforço: P.
 
 ## Recusado
 

@@ -85,7 +85,6 @@ O vault precisa de um `CLAUDE.md` na raiz com as regras dele (pastas, frontmatte
 | [`redigir`](plugins/butler/skills/redigir/SKILL.md) | A forma do texto das notas, para quem lê: guia das outras skills e pedido direto de "melhora a leitura da nota X", com proposta antes e conferência de que nenhum dado saiu |
 | [`projeto`](plugins/butler/skills/projeto/SKILL.md) | Cria ou atualiza a nota curta de um projeto a partir do repositório dele |
 | [`ideia`](plugins/butler/skills/ideia/SKILL.md) | Desenvolve uma nota de ideia: pesquisa, funcionalidades, furos, veredito, promoção a projeto |
-| [`ideia-para-inbox`](plugins/butler/skills/ideia-para-inbox/SKILL.md) | Grava uma ideia curta (texto ou áudio transcrito) como nota nova no Inbox, sem pesquisar; feita para um serviço chamar, como um bot |
 | [`explorar`](plugins/butler/skills/explorar/SKILL.md) | Explora um pedaço já triado do vault (pasta, notas ou tema), pesquisa mais e propõe enxugar e organizar; aplica só o que o usuário aprovar, bloco por bloco |
 | [`pesquisador`](plugins/butler/agents/pesquisador.md) | Agente que pesquisa sem gravar nada: lê as notas indicadas e a web e devolve um relatório com fontes, que o gerente aplica com o texto à vista |
 | [`programas`](plugins/butler/skills/programas/SKILL.md) | Atualiza o inventário de programas da máquina (com o JSON do winget) e o das ferramentas do Claude Code |
