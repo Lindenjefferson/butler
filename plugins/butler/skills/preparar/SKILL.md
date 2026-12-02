@@ -57,6 +57,7 @@ Proponha, uma por uma, com o texto exato, e só grave com o sim (cada uma é uma
 - **Guia de uso com IA** do vault, se houver: o trecho da triagem passa a seguir a regra nova de "mostrar antes".
 - **Memória do Claude:** o que estiver lá como fila ("deixa na fila", "depois a gente faz") vai para a nota de pendências, se ainda valer. A memória só é apagada com o sim.
 - **Skill antiga fora do plugin:** se existir uma skill `garimpo` solta em `~/.claude/skills/garimpo`, ela responde ao mesmo pedido que o `butler:garimpo` e grava sem o preâmbulo. Proponha retirá-la (mover para fora da pasta de skills, não apagar) e só faça com o sim.
+- **Molde de dossiê,** para assunto da vida real que se arrasta (uma obra, um processo, uma compra grande) e hoje vira uma nota que só cresce: ofereça copiar `${CLAUDE_PLUGIN_ROOT}/skills/preparar/templates/Modelo de Dossiê.md` para onde o vault guarda os modelos (o `CLAUDE.md` diz; sem lugar definido, pergunte) e acrescentar ao `CLAUDE.md` esta regra: "Nota no molde de dossiê: cada novidade reescreve o `## Status` e ajusta `## O que falta`; decisão entra datada em `## Decisões`; documento entra em `## Documentos` com o link. Nada é empilhado no fim da nota." O molde e a regra ficam no vault, e o usuário os edita à vontade. Passar uma nota que já existe para o molde é uma Reforma à parte, pedida pelo usuário.
 
 ## 4. Rodar de novo
 
@@ -66,4 +67,5 @@ Rodado num vault já preparado, ou numa máquina nova, confira e ofereça refaze
 - **A nota de regras,** se sumiu: restaure-a do histórico quando ele existir (`B pedidos --nota "Sistema/Regras do Butler.md" --todos` para achar o último ponto em que ela existia, e `B desfazer --token <token> --nota "Sistema/Regras do Butler.md" --ate "<data desse ponto>"`, mostrando a versão antes de `--aplicar --aceitar`), para não perder as proteções e exceções aprendidas. Esses comandos funcionam sem a nota de regras; o `ponto`, não. Só volte ao molde se não houver histórico, e diga isso.
 - **A nota de pendências,** se sumiu, pelo mesmo caminho.
 - **A nuvem,** se a nota de regras ainda não tem `nuvem` em Caminhos: ofereça a seção 2b agora, numa Reforma pequena (preâmbulo, ponto só da nota de regras, fim). Numa máquina nova, mesmo com `nuvem` já na nota (de outra máquina), confirme se a raiz é a mesma aqui (a letra de unidade pode mudar entre PC e notebook) e corrija se não for.
+- **O molde de dossiê,** se o vault ainda não tem um: ofereça, como na seção 3.
 - O que a skill `butler:atualizar` disser que uma versão nova pede.

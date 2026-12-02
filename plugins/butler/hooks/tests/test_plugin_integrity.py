@@ -106,6 +106,13 @@ def test_caminhos_citados_existem():
             assert os.path.exists(os.path.join(PLUGIN, *citado.split("/"))), f"{caminho}: {citado}"
 
 
+def test_molde_de_dossie_tem_as_secoes_na_ordem():
+    texto = _ler(os.path.join(PLUGIN, "skills", "preparar", "templates", "Modelo de Dossiê.md"))
+    secoes = re.findall(r"^## (.+)$", texto, re.M)
+    assert secoes == ["Status", "O que falta", "Decisões", "Documentos", "Veja também"], secoes
+    assert "Modelo de Dossiê.md" in _ler(os.path.join(PLUGIN, "skills", "preparar", "SKILL.md"))
+
+
 def test_fichar_e_fundir_sao_referencias_da_triagem():
     skills = os.path.join(PLUGIN, "skills")
     for nome in ("fichar", "fundir"):
