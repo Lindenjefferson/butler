@@ -1,13 +1,34 @@
 # Arquitetura
 
-Como as peças do plugin Butler se encaixam: hooks, o `butler.py` (o "gerente" que não depende de um modelo), a `lib/` que ele chama e o histórico git fora do vault.
+Como as peças do plugin Butler se encaixam, em três diagramas, cada um respondendo a uma pergunta.
 
-## Diagrama
+## Visão geral: quem fala com quem
 
-![Arquitetura do Butler](diagramas/arquitetura-visao-geral.svg)
+![Visão geral do Butler](diagramas/visao-geral.svg)
 
-Mostra o caminho de um pedido — sessão → hooks/skills → `butler.py` → `lib/` → histórico git e pasta de estado, os dois fora do vault — e os caminhos só-leitura da skill `consultar` e do agente `pesquisador`, que nunca passam pela trava (o agente nem tem ferramenta de escrita). Não detalha as demais skills (`triagem`, `garimpo`, `fila`, `explorar`, `preparar`, `atualizar`, `programas`, `projeto`, `redigir`, `ideia`, `pendencias`, `novidades`) além de onde entram no fluxo, nem os módulos de apoio da `lib/` (`notas.py`, `estado.py`).
+O pedido entra pelo `gerente` (ou por uma rotina: `triagem`, `garimpo`, `fila`, `explorar`, `preparar`, `atualizar`, `programas`, `projeto`, `redigir`, `ideia`, `pendencias`, `novidades`), que chama o `butler.py` para a trava, os pontos e a conferência. A escrita nas notas passa pela guarda dos hooks, que só a deixa passar com o pedido desta sessão. O histórico git e a pasta de estado ficam fora do vault. A skill `consultar` e o agente `pesquisador` só leem e nunca passam pela trava (o agente nem tem ferramenta de escrita).
 
-A mesma imagem está no [README](../README.md#componentes), por isso o diagrama acompanha o código: a mudança que acrescenta, tira ou renomeia uma peça que ele mostra atualiza, no mesmo PR, a fonte [`arquitetura-visao-geral.diagrama.json`](diagramas/arquitetura-visao-geral.diagrama.json) e a imagem.
+## Um pedido, do começo ao fim
 
-Para regerar: a skill `archify` finaliza a fonte (`finalize architecture <fonte> <saída.html> --repo-root . --quality showcase`, com a saída em `.archify/`, fora do git), e a imagem vem da exportação "SVG · Claro" do próprio visualizador. A Archify roda fora deste repositório: o candidato não é código do plugin.
+![Um pedido, do começo ao fim](diagramas/um-pedido.svg)
+
+O `inicio` pega a trava e grava num ponto próprio o que mudou por fora. Cada nota concluída vira um `ponto`, um commit no histórico, com a conferência da nota. O `fim` grava o resumo e solta a trava. O passo a passo com o que você digita e vê está em [Como é um pedido](como-e-um-pedido.md).
+
+## Por dentro do `butler.py`
+
+![Por dentro do butler.py](diagramas/por-dentro.svg)
+
+Os módulos da `lib/` pelo que cada um toca: à direita, o que lê ou muda o vault; embaixo, o que fica fora dele (trava, histórico, estado, diário). Não mostra o módulo de apoio `notas.py`.
+
+## Manter os diagramas em dia
+
+Os dois primeiros diagramas estão no [README](../README.md), por isso os três acompanham o código: a mudança que acrescenta, tira ou renomeia uma peça que um deles mostra atualiza, no mesmo PR, a fonte (`diagramas/<nome>.diagrama.json`) e o SVG.
+
+Para regerar, com a skill `archify`:
+
+1. Edite a fonte e rode `finalize <tipo> docs/diagramas/<nome>.diagrama.json .archify/<nome>.html --repo-root . --quality showcase` (`architecture` ou `sequence`; a pasta `.archify/` fica fora do git). Uma tentativa nova na mesma saída leva `--out-dir .archify/<nome>-review-<n>`.
+2. Confira o recibo do `finalize`: `visualReviewRecommendation` com cruzamentos pede para mexer nas posições, não para aceitar.
+3. Exporte o SVG: `node docs/diagramas/exportar-svg.mjs .archify/<nome>.html docs/diagramas/<nome>.svg` clica no "SVG · Claro" do visualizador num Chrome sem janela.
+4. Abra o SVG e olhe antes do commit.
+
+Cada diagrama responde a uma pergunta. Quando uma peça nova não cabe sem cruzar linhas, ela vai para o diagrama que responde à pergunta dela, ou vira um diagrama novo, em vez de apertar um diagrama que já existe.

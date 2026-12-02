@@ -2,8 +2,8 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "butler — arquitetura do plugin",
-    "output": ".archify/architecture-butler-20261202-130000/butler-arquitetura.html",
+    "title": "Butler — por dentro do butler.py",
+    "output": ".archify/por-dentro.html",
     "quality_profile": "showcase",
     "locale": "pt",
     "translations": {
@@ -497,66 +497,16 @@
     "repository": {
       "provider": "github",
       "link_mode": "local-only",
-      "revision": "6060c0f3da44b26610f78b26c186331fce4488a6",
+      "revision": "4ded3562083e8ff7aea2e127ed0266ba465db40c",
       "url": "https://github.com/Lindenjefferson/butler"
     }
   },
   "components": [
     {
-      "id": "sessao",
-      "type": "external",
-      "label": "Sessão do Claude Code",
-      "sublabel": "escreve e lê o vault",
-      "pos": [
-        40,
-        40
-      ],
-      "size": [
-        150,
-        64
-      ],
-      "sources": [
-        {
-          "path": "plugins/butler/skills/gerente/SKILL.md",
-          "line": 1,
-          "end_line": 10
-        }
-      ]
-    },
-    {
-      "id": "consultar",
-      "type": "backend",
-      "label": "skill consultar",
-      "sublabel": "só leitura, sem trava",
-      "pos": [
-        40,
-        620
-      ],
-      "size": [
-        150,
-        64
-      ],
-      "sources": [
-        {
-          "path": "plugins/butler/skills/consultar/SKILL.md",
-          "line": 1,
-          "end_line": 5
-        }
-      ]
-    },
-    {
       "id": "hooks",
       "type": "security",
       "label": "hooks/sessao.py",
       "sublabel": "aviso · guarda · fim",
-      "pos": [
-        260,
-        40
-      ],
-      "size": [
-        160,
-        64
-      ],
       "sources": [
         {
           "path": "plugins/butler/hooks/hooks.json",
@@ -568,64 +518,43 @@
           "line": 1,
           "end_line": 1
         }
+      ],
+      "pos": [
+        40,
+        240
+      ],
+      "size": [
+        170,
+        64
       ]
     },
     {
       "id": "gerente",
       "type": "backend",
-      "label": "skill gerente",
-      "sublabel": "pedido turno a turno",
-      "pos": [
-        260,
-        170
-      ],
-      "size": [
-        160,
-        64
-      ],
+      "label": "gerente e rotinas",
+      "sublabel": "triagem · garimpo · fila …",
       "sources": [
         {
           "path": "plugins/butler/skills/gerente/SKILL.md",
           "line": 1,
           "end_line": 10
         }
-      ]
-    },
-    {
-      "id": "outras_skills",
-      "type": "backend",
-      "label": "outras skills",
-      "sublabel": "triagem · garimpo · explorar …",
+      ],
       "pos": [
-        260,
-        300
+        40,
+        60
       ],
       "size": [
-        160,
-        80
-      ],
-      "sources": [
-        {
-          "path": "plugins/butler/skills/gerente/butler.py",
-          "line": 9,
-          "end_line": 83
-        }
+        170,
+        64
       ]
     },
     {
       "id": "butlerpy",
       "type": "backend",
       "label": "butler.py",
-      "sublabel": "Contexto: roteia os subcomandos",
+      "sublabel": "roteia os subcomandos",
       "tag": "sem depender de um modelo",
-      "pos": [
-        500,
-        170
-      ],
-      "size": [
-        170,
-        330
-      ],
       "sources": [
         {
           "path": "plugins/butler/skills/gerente/butler.py",
@@ -637,6 +566,14 @@
           "line": 98,
           "end_line": 134
         }
+      ],
+      "pos": [
+        290,
+        40
+      ],
+      "size": [
+        170,
+        330
       ]
     },
     {
@@ -644,20 +581,20 @@
       "type": "security",
       "label": "lib/trava.py",
       "sublabel": "1 pedido por vez no vault",
-      "pos": [
-        920,
-        40
-      ],
-      "size": [
-        170,
-        64
-      ],
       "sources": [
         {
           "path": "plugins/butler/skills/gerente/lib/trava.py",
           "line": 1,
           "end_line": 20
         }
+      ],
+      "pos": [
+        40,
+        480
+      ],
+      "size": [
+        170,
+        64
       ]
     },
     {
@@ -665,20 +602,20 @@
       "type": "database",
       "label": "lib/config.py",
       "sublabel": "acha o vault e o histórico",
-      "pos": [
-        920,
-        155
-      ],
-      "size": [
-        170,
-        64
-      ],
       "sources": [
         {
           "path": "plugins/butler/skills/gerente/lib/config.py",
           "line": 1,
           "end_line": 14
         }
+      ],
+      "pos": [
+        260,
+        480
+      ],
+      "size": [
+        170,
+        64
       ]
     },
     {
@@ -686,20 +623,20 @@
       "type": "backend",
       "label": "lib/regras.py",
       "sublabel": "lê Regras do Butler.md",
-      "pos": [
-        920,
-        270
-      ],
-      "size": [
-        170,
-        64
-      ],
       "sources": [
         {
           "path": "plugins/butler/skills/gerente/lib/regras.py",
           "line": 1,
           "end_line": 35
         }
+      ],
+      "pos": [
+        610,
+        40
+      ],
+      "size": [
+        170,
+        64
       ]
     },
     {
@@ -707,20 +644,20 @@
       "type": "security",
       "label": "lib/sensivel.py",
       "sublabel": "CPF, cartão, senha, token…",
-      "pos": [
-        920,
-        385
-      ],
-      "size": [
-        170,
-        64
-      ],
       "sources": [
         {
           "path": "plugins/butler/skills/gerente/lib/sensivel.py",
           "line": 1,
           "end_line": 23
         }
+      ],
+      "pos": [
+        610,
+        310
+      ],
+      "size": [
+        170,
+        64
       ]
     },
     {
@@ -728,20 +665,20 @@
       "type": "backend",
       "label": "lib/operacoes.py",
       "sublabel": "fora do Butler · desfazer · renomear",
-      "pos": [
-        920,
-        500
-      ],
-      "size": [
-        170,
-        64
-      ],
       "sources": [
         {
           "path": "plugins/butler/skills/gerente/lib/operacoes.py",
           "line": 1,
           "end_line": 22
         }
+      ],
+      "pos": [
+        610,
+        220
+      ],
+      "size": [
+        170,
+        64
       ]
     },
     {
@@ -749,20 +686,20 @@
       "type": "backend",
       "label": "lib/conferencia.py",
       "sublabel": "conferir e revisar notas",
-      "pos": [
-        920,
-        615
-      ],
-      "size": [
-        170,
-        64
-      ],
       "sources": [
         {
           "path": "plugins/butler/skills/gerente/lib/conferencia.py",
           "line": 1,
           "end_line": 34
         }
+      ],
+      "pos": [
+        610,
+        130
+      ],
+      "size": [
+        170,
+        64
       ]
     },
     {
@@ -770,41 +707,41 @@
       "type": "external",
       "label": "Vault do Obsidian",
       "sublabel": "notas em Markdown",
-      "pos": [
-        1190,
-        40
-      ],
-      "size": [
-        160,
-        64
-      ],
       "sources": [
         {
           "path": "plugins/butler/skills/gerente/lib/notas.py",
           "line": 1,
           "end_line": 1
         }
+      ],
+      "pos": [
+        930,
+        40
+      ],
+      "size": [
+        170,
+        250
       ]
     },
     {
       "id": "historico",
       "type": "database",
       "label": "lib/historico.py",
-      "sublabel": "git fora do vault, sem remoto",
-      "pos": [
-        1190,
-        270
-      ],
-      "size": [
-        160,
-        64
-      ],
+      "sublabel": "commits fora do vault",
       "sources": [
         {
           "path": "plugins/butler/skills/gerente/lib/historico.py",
           "line": 1,
           "end_line": 14
         }
+      ],
+      "pos": [
+        480,
+        480
+      ],
+      "size": [
+        170,
+        64
       ]
     },
     {
@@ -812,20 +749,20 @@
       "type": "database",
       "label": "Histórico git",
       "sublabel": "pasta própria, nunca sincronizada",
-      "pos": [
-        1190,
-        385
-      ],
-      "size": [
-        160,
-        64
-      ],
       "sources": [
         {
           "path": "plugins/butler/skills/gerente/lib/historico.py",
           "line": 2,
           "end_line": 7
         }
+      ],
+      "pos": [
+        370,
+        640
+      ],
+      "size": [
+        170,
+        64
       ]
     },
     {
@@ -833,14 +770,6 @@
       "type": "external",
       "label": "Pasta de estado",
       "sublabel": "estado.json · diario.jsonl",
-      "pos": [
-        1190,
-        615
-      ],
-      "size": [
-        160,
-        64
-      ],
       "sources": [
         {
           "path": "plugins/butler/skills/gerente/lib/estado.py",
@@ -852,27 +781,14 @@
           "line": 1,
           "end_line": 6
         }
-      ]
-    },
-    {
-      "id": "pesquisador",
-      "type": "backend",
-      "label": "agente pesquisador",
-      "sublabel": "só lê, devolve relatório",
+      ],
       "pos": [
-        260,
-        620
+        810,
+        640
       ],
       "size": [
-        150,
+        170,
         64
-      ],
-      "sources": [
-        {
-          "path": "plugins/butler/agents/pesquisador.md",
-          "line": 1,
-          "end_line": 6
-        }
       ]
     },
     {
@@ -880,60 +796,55 @@
       "label": "lib/diario.py",
       "sublabel": "o que não virou nota",
       "type": "backend",
-      "pos": [
-        920,
-        730
-      ],
-      "size": [
-        170,
-        64
-      ],
       "sources": [
         {
           "path": "plugins/butler/skills/gerente/lib/diario.py",
           "line": 1,
           "end_line": 16
         }
+      ],
+      "pos": [
+        920,
+        480
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "estado_lib",
+      "type": "backend",
+      "label": "lib/estado.py",
+      "sublabel": "estado.json",
+      "sources": [
+        {
+          "path": "plugins/butler/skills/gerente/lib/estado.py",
+          "line": 1,
+          "end_line": 6
+        }
+      ],
+      "pos": [
+        700,
+        480
+      ],
+      "size": [
+        170,
+        64
       ]
     }
   ],
   "boundaries": [
     {
       "kind": "region",
-      "label": "skills/gerente/lib/",
+      "label": "fora do vault, nunca sincronizado",
       "wraps": [
-        "trava",
-        "config",
-        "regras",
-        "sensivel",
-        "operacoes",
-        "conferencia",
-        "diario"
+        "git_store",
+        "painel"
       ]
     }
   ],
   "connections": [
-    {
-      "id": "sessao-hooks",
-      "from": "sessao",
-      "to": "hooks",
-      "label": "Write/Edit · início/fim de sessão",
-      "variant": "emphasis"
-    },
-    {
-      "id": "sessao-gerente",
-      "from": "sessao",
-      "to": "gerente",
-      "label": "pedido",
-      "variant": "emphasis"
-    },
-    {
-      "id": "sessao-consultar",
-      "from": "sessao",
-      "to": "consultar",
-      "label": "consulta",
-      "variant": "dashed"
-    },
     {
       "id": "hooks-trava",
       "from": "hooks",
@@ -953,21 +864,6 @@
       "to": "butlerpy",
       "label": "inicio · ponto · duvida · fim",
       "variant": "emphasis"
-    },
-    {
-      "id": "outras-butlerpy",
-      "from": "outras_skills",
-      "to": "butlerpy",
-      "label": "ponto · apagar · renomear · desfazer"
-    },
-    {
-      "id": "consultar-vault",
-      "from": "consultar",
-      "to": "vault",
-      "label": "lê direto, sem trava",
-      "variant": "dashed",
-      "fromSide": "right",
-      "toSide": "bottom"
     },
     {
       "id": "butlerpy-trava",
@@ -1042,25 +938,6 @@
       "label": "aponta a pasta"
     },
     {
-      "id": "butlerpy-painel",
-      "from": "butlerpy",
-      "to": "painel",
-      "label": "grava o estado.json",
-      "variant": "dashed"
-    },
-    {
-      "id": "sessao-pesquisador",
-      "from": "sessao",
-      "to": "pesquisador",
-      "label": "pesquisa → relatório"
-    },
-    {
-      "id": "pesquisador-vault",
-      "from": "pesquisador",
-      "to": "vault",
-      "label": "lê, sem ferramenta de escrita"
-    },
-    {
       "id": "butlerpy-diario",
       "from": "butlerpy",
       "to": "diario"
@@ -1070,17 +947,25 @@
       "from": "diario",
       "to": "painel",
       "label": "uma linha por evento"
+    },
+    {
+      "id": "butlerpy-estado",
+      "from": "butlerpy",
+      "to": "estado_lib"
+    },
+    {
+      "id": "estado-pasta",
+      "from": "estado_lib",
+      "to": "painel"
     }
   ],
   "cards": [
     {
       "dot": "cyan",
-      "title": "Fluxo",
+      "title": "Entrada",
       "items": [
-        "hooks/sessao.py avisa no início, guarda cada escrita (só a trava, desde a 0.10.0) e solta no fim",
-        "A skill gerente pega a trava por butler.py inicio, grava pontos e solta em fim",
-        "consultar nunca passa pela trava: só lê o vault",
-        "O agente pesquisador só tem Read, Grep, Glob e busca na web: lê o vault, devolve o relatório, e a sessão o aplica pelo gerente"
+        "O gerente e as rotinas chamam o butler.py: inicio, ponto, duvida e fim",
+        "Os hooks dão o aviso do início da sessão, guardam cada escrita pela trava e soltam a trava no fim"
       ]
     },
     {
@@ -1099,14 +984,9 @@
         "lib/regras.py lê Sistema/Regras do Butler.md: notas protegidas, formato rígido, liberações",
         "Nada é mecânico sobre perda de conteúdo desde a 0.10.0: a parada é da skill, pelo próprio julgamento"
       ]
-    },
-    {
-      "dot": "amber",
-      "title": "Outras skills",
-      "items": [
-        "triagem, garimpo, fila, explorar, preparar, atualizar, programas, projeto, redigir, ideia, pendencias, novidades",
-        "Todas passam por butler.py para gravar; nenhuma edita o git fora dele"
-      ]
     }
-  ]
+  ],
+  "layout": {
+    "mode": "auto"
+  }
 }
