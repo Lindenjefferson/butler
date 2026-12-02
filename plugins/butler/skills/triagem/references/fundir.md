@@ -10,7 +10,7 @@ O roteiro de fichar (`fichar.md`, nesta pasta) grava direto, sem perguntar, porq
 
 ## Quando entra
 
-A triagem passa para cá toda nota do Inbox que tiver o campo de relacionada (o `CLAUDE.md` do vault define o nome do campo, normalmente `relacionada: "[[Nome da nota]]"`). Duas chamadas possíveis:
+A triagem passa para cá toda nota do Inbox que tiver o campo de relacionada (o `CLAUDE.md` do vault define o nome do campo, normalmente `relacionada: "[[Nome da nota]]"`). No modo com plano, **Propor** é a linha ❓ da nota no plano do grupo (sem `B duvida`), e **Aplicar** roda no pedido do próprio grupo quando o usuário citar a nota ("une a 5"). Sem resposta, a nota fica no Inbox e a dúvida é anotada com `B duvida`. No modo direto, vale o que segue. Duas chamadas possíveis:
 
 1. **Propor** (durante a passada normal da triagem, nota por nota): monte a proposta e anote a dúvida com `B duvida`, como a triagem já faz para todo destino incerto. A nota de Inbox não é tocada ainda — ela continua lá até o usuário responder.
 2. **Aplicar** (num pedido novo, depois que o usuário respondeu as perguntas do fim de uma triagem): executa de fato a decisão que o usuário deu para aquela dúvida.

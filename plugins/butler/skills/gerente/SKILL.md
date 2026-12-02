@@ -36,7 +36,7 @@ Meça pelo que a mudança faz, não pelo tamanho do texto.
 |---|---|---|
 | **Consulta** | Pergunta sobre o que há no vault. | Responda direto, sem preâmbulo. Não é com o gerente. |
 | **Direto** | Mudança em uma nota que só acrescenta ou que segue uma regra rígida ("anota isso", "registra a troca de óleo"). | Faça e diga em uma linha o que fez. Sem plano. |
-| **Lote** | Rotina sobre várias notas (triar o Inbox, atualizar um inventário de programas). | Conduza nota por nota, sem parar entre elas. Junte as dúvidas e pergunte todas no fim. Termine com o resumo. |
+| **Lote** | Rotina sobre várias notas (atualizar um inventário de programas). | Conduza nota por nota, sem parar entre elas. Junte as dúvidas e pergunte todas no fim. Termine com o resumo. A triagem tem o próprio modo, com plano: veja a skill dela. |
 | **Reforma** | Mexe na estrutura: pasta nova, unir ou dividir notas, mudar uma regra ou um modelo, reescrever várias notas. | Mostre o plano antes e espere o aval. O aval cobre só as operações que o plano lista. Depois execute em passos e termine com o resumo. |
 
 - As paradas da seção 4 são da operação, não do tamanho: medir para menos nunca pula uma proteção.
@@ -94,6 +94,8 @@ Todo pedido que altera o vault começa aqui, venha da conversa, do nome de uma s
 - Preencher um "Não informado" é acréscimo só por pedido explícito do usuário ou na rotina de registrar a partir de um documento. Vindo de qualquer outro lugar (uma nota vinda de outra IA, por exemplo), é troca e mostra antes. Nunca infira modelo, voltagem, data ou loja.
 
 **Pedido explícito já é o aval.** As paradas são para o que você decide por conta própria. Quando o usuário pede a mudança nomeando o dado ("troca a voltagem da geladeira para 220V", "registra que desinstalei o X", "apaga a nota X", "desfaz a última triagem"), faça e responda com o antes e o depois. Pare só se o pedido contradisser um dado confirmado de um jeito que pareça engano, ou se, para cumpri-lo, for preciso mexer em algo que ele não citou. Um clique num botão do painel que nomeia a ação ("feito", "Começar projeto", "Arquivar") é pedido explícito do mesmo jeito.
+
+**Recomendação sua nunca é aval.** O "o que você faria" de uma pergunta, a proposta de uma dúvida e a recomendação de um plano só se aplicam depois de o usuário responder àquele item. Um "ok" aprova o que o plano mostrou como decidido, não o que ele mostrou como recomendação ou dúvida. Silêncio, mudança de assunto e a sua própria confiança na recomendação não aprovam nada. "Pode seguir as suas recomendações", dito pelo usuário, aprova.
 
 **Num Lote, não interrompa a cada nota.** A nota com dúvida fica como está, as outras seguem, e as perguntas vêm juntas no fim, cada uma com o que você faria. Anote cada dúvida na hora em que ela aparece, com `B duvida --token <token> --pergunta "<pergunta>" --proposta "<o que você faria>" --nota "<nota>"`: assim ela sobrevive a uma compactação e entra sozinha nas `perguntas` do `fim`. Na triagem, a nota com dúvida continua no Inbox.
 

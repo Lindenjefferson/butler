@@ -77,7 +77,7 @@ O vault precisa de um `CLAUDE.md` na raiz com as regras dele (pastas, frontmatte
 |---|---|
 | [`gerente`](plugins/butler/skills/gerente/SKILL.md) | Entrada de todo pedido que altera o vault: mede, conduz, para nos pontos de risco, resume e desfaz; rotinas de revisar, registrar, remover e arquivar |
 | [`preparar`](plugins/butler/skills/preparar/SKILL.md) | Cria o histórico, a nota de regras e a de pendências; refaz só o que falta |
-| [`triagem`](plugins/butler/skills/triagem/SKILL.md) | Tria o Inbox pelas regras do vault, nota por nota (inclui fichar numa lista declarada e unir a uma nota existente) |
+| [`triagem`](plugins/butler/skills/triagem/SKILL.md) | Tria o Inbox pelas regras do vault: plano por grupo de até 10 notas, aplicado com o seu ok (inclui fichar numa lista declarada e unir a uma nota existente) |
 | [`garimpo`](plugins/butler/skills/garimpo/SKILL.md) | Assiste ao vídeo ou lê a página de um link, investiga o que ele cita e grava a nota no Inbox |
 | [`fila`](plugins/butler/skills/fila/SKILL.md) | Conduz uma fila grande de links pelo garimpo, lote por lote, com progresso e triagem periódica |
 | [`pendencias`](plugins/butler/skills/pendencias/SKILL.md) | Guarda o que ficou para depois e responde o que está pendente |
