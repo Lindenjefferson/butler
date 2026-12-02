@@ -12,8 +12,16 @@ O que o uso real de um vault mostrou, conferido item a item contra o código. A 
 - **Rótulo:** `inicio`, `ponto`, `apagar` e `fim` recusam um rótulo com dado sensível (os tipos de `lib/sensivel.py` e CNPJ), antes de gravar qualquer coisa.
 - **Guarda:** a negação diz que correção depois do `fim` é pedido novo.
 - **`gerente`:** sem "como desfazer" no Direto; o apelido `B` não aparece nas respostas; "Aprender com o uso", trava ocupada e vault sem histórico foram para `references/`.
+- **Conferência (M9):** quatro achados novos no toque: `frontmatter_invalido` também por escape inválido entre aspas duplas, `source_repetido`, `trilha_de_garimpo` (fora do Inbox) e `updated_parado` (a nota mudou desde o último ponto e o `updated` não; o `ponto` compara com a versão de antes dele).
+- **Links quebrados (M3):** `apagar` devolve em `apontam` os links que ficaram apontando para o que saiu; `fim` devolve `links_quebrados_novos`, os que o pedido deixou (só avisa).
+- **Mudanças de fora (M4):** `links_quebrados` e `titulos_diferentes` entram nos avisos do `inicio` e na linha do aviso do início da sessão.
+- **`renomear` (M5):** acerta o `title` e o H1 que eram exatamente o nome antigo (`titulo_atualizado`) e aceita uma pasta, que vai inteira, com os links com caminho (`movidos`).
+- **Inbox (M15):** subpasta do Inbox que ficou vazia sai junto com a última nota, no `renomear` e no `apagar` (`pastas_removidas`).
+- **`revisar` (M11):** `claude_md` confere o `CLAUDE.md` do vault contra a árvore: pastas que ele não cita e caminhos que ele cita e não existem.
+- **`arvore` (N2):** subcomando novo, só leitura, com a contagem por pasta e, com `--notas`, os nomes; a revisão e a consulta mostram o `texto` dele em vez de montar a árvore à mão.
+- **Aviso do início (N3):** conta os links quebrados do vault de agora (`N links quebrados em M notas`).
 
-**Ao atualizar:** nada muda no vault, na nota de regras nem no `estado.json`. `B ponto` seguido de `B fim` continua funcionando. Quem chama o `butler.py` por fora (um serviço, um painel): as respostas do `ponto` e do `fim` ganharam campos, e um `--rotulo` com CPF, CNPJ, senha, cartão ou token passa a sair com 2 e `rotulo_recusado`: mande o rótulo sem o valor. Rótulo que já entrou no histórico com um dado desses continua lá.
+**Ao atualizar:** nada muda no vault, na nota de regras nem no `estado.json`. `B ponto` seguido de `B fim` continua funcionando. A conferência pode acusar notas que antes passavam (`trilha_de_garimpo`, `source_repetido`, `frontmatter_invalido` por escape, `updated_parado`): corrija a nota ou cale com uma exceção aprendida. O `renomear` passa a mudar o `title` e o H1 quando eram o nome antigo: quem acertava os dois à mão depois dele não precisa mais. Subpasta vazia do Inbox passa a sair sozinha. As respostas só ganharam chaves (`claude_md` no `revisar`; `links_quebrados` e `titulos_diferentes` no `inicio` e no aviso; `apontam` e `pastas_removidas` no `apagar`; `links_quebrados_novos` no `fim`): `estado.json`, nota de regras e histórico antigos continuam legíveis. Quem chama o `butler.py` por fora (um serviço, um painel): as respostas do `ponto` e do `fim` ganharam campos, e um `--rotulo` com CPF, CNPJ, senha, cartão ou token passa a sair com 2 e `rotulo_recusado`: mande o rótulo sem o valor. Rótulo que já entrou no histórico com um dado desses continua lá.
 
 ## 0.12.1 — Novidades agrupada por nota de destino
 
