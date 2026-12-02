@@ -69,5 +69,30 @@ def test_apagar_devolve_quem_apontava_para_a_nota():
         amb.fechar()
 
 
+def test_subpasta_vazia_do_inbox_sai_com_a_ultima_nota():
+    amb = Ambiente()
+    try:
+        amb.escrever("Inbox/Lazer/Filme.md", nota("Filme"))
+        amb.escrever("Inbox/Casa/Obra/Tinta.md", nota("Tinta"))
+        amb.escrever("Inbox/Casa/Piso.md", nota("Piso"))
+        amb.escrever("Sala/Única.md", nota("Única"))
+        amb.preparar()
+        inicio = amb.inicio("triagem")
+        token = inicio["token"]
+        resposta = amb.rodar("renomear", "--token", token, "Inbox/Lazer/Filme.md", "Sala/Filme.md")
+        assert resposta["pastas_removidas"] == ["Inbox/Lazer"] and amb.existe("Inbox")
+        resposta = amb.rodar("apagar", "--token", token, "--rotulo", "x", "Inbox/Casa/Obra/Tinta.md")
+        assert resposta["pastas_removidas"] == ["Inbox/Casa/Obra"] and amb.existe("Inbox/Casa/Piso.md")
+        amb.rodar("renomear", "--token", token, "Sala/Única.md", "Inbox/Única.md")
+        amb.rodar("renomear", "--token", token, "Sala/Filme.md", "Inbox/Filme.md")
+        assert amb.existe("Sala")  # fora do Inbox a pasta vazia fica
+        amb.rodar("fim", "--token", token)
+        token = amb.inicio("desfaz")["token"]
+        amb.rodar("desfazer", "--token", token, "--pedido", inicio["pedido"], "--aplicar")
+        assert amb.existe("Inbox/Lazer/Filme.md") and amb.existe("Inbox/Casa/Obra/Tinta.md")
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())

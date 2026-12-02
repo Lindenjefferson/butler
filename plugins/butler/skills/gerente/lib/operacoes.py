@@ -310,6 +310,20 @@ def publico(plano, conteudo=()):
 
 # -- renomear ----------------------------------------------------------------------------------------------------
 
+def tirar_vazias_do_inbox(vault, pasta, inbox):
+    """Tira `pasta` (relativa) e as de cima enquanto estiverem vazias e abaixo do Inbox; nunca o Inbox. Só `os.rmdir`:
+    pasta com qualquer arquivo, ou presa pelo sincronizador, fica. Devolve as que saíram."""
+    saiu, raiz = [], inbox.strip("/").lower() + "/"
+    while pasta.lower().startswith(raiz):
+        try:
+            os.rmdir(notas.absoluto(vault, pasta))
+        except OSError:
+            break
+        saiu.append(pasta)
+        pasta = pasta.rsplit("/", 1)[0]
+    return saiu
+
+
 def renomear_pasta(vault, de, para):
     """Move a pasta inteira e reescreve os wikilinks com caminho (`[[de/Nota]]` vira `[[para/Nota]]`). Link só com
     o nome continua valendo, porque os nomes não mudam. Recusa quando `para` já existe ou fica dentro de `de`.
@@ -437,7 +451,7 @@ def renomear(vault, de, para):
         if trocado != novos.get(para, texto_de):
             novos[para], titulo = trocado, True
     os.makedirs(os.path.dirname(destino), exist_ok=True)
-    os.replace(origem, destino)  # a pasta de origem fica, mesmo vazia: tirá-la é decisão do `CLAUDE.md`
+    os.replace(origem, destino)  # a subpasta do Inbox que ficou vazia sai em quem chama; as outras ficam
     for caminho, novo in novos.items():
         with open(notas.absoluto(vault, caminho), "wb") as arquivo:
             arquivo.write(novo.encode("utf-8"))

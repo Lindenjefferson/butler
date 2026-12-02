@@ -68,7 +68,8 @@ Subcomandos:
   renomear --token T DE PARA
       Move a nota, reescreve os wikilinks que apontam para ela e grava tudo num ponto, com o filtro do `ponto`.
       `DE` pasta: move a pasta inteira de uma vez (`movidos`, cada um com `de` e `para`), reescreve os links com
-      caminho e recusa se `PARA` já existe ou fica dentro de `DE`. `titulo_atualizado: true` quer dizer que o `title` e/ou o H1, que eram o nome antigo, viraram o novo.
+      caminho e recusa se `PARA` já existe ou fica dentro de `DE`. Numa nota, a subpasta do Inbox que ficou vazia sai
+      junto (`pastas_removidas`); as outras ficam. `titulo_atualizado: true` quer dizer que o `title` e/ou o H1, que eram o nome antigo, viraram o novo.
       `links_markdown: true` quer dizer que o vault usa links em Markdown, que ele não reescreve.
       `links_nao_conferidos` lista as notas que não são UTF-8: ficam como estão, com os links por conferir à mão.
       `links_ambiguos` lista as notas com link só pelo nome antigo quando outra nota tem esse nome: não são trocados.
@@ -76,7 +77,8 @@ Subcomandos:
       Apaga os arquivos e grava a saída deles num ponto: é por aqui que uma nota é apagada, nunca por um `rm`.
       Recusa tudo (saída 2, nada apagado) se algum não for um arquivo do vault, ficar fora do Inbox sem
       `--fora-do-inbox`, ou tiver uma versão que o histórico não guarda (sem ponto, ou fora dele por dado sensível
-      ou binário): o desfazer não o devolveria. A pasta fica, mesmo vazia. `apontam` lista os links que ficaram
+      ou binário): o desfazer não o devolveria. Subpasta do Inbox que ficou vazia sai junto (`pastas_removidas`); as
+      outras ficam. `apontam` lista os links que ficaram
       apontando para o que saiu ({"arquivo", "alvo"}).
   conferir ARQUIVO...
       A mesma conferência do `ponto`, sem gravar: para olhar uma nota antes de tocar (ver lib/conferencia.py).
@@ -191,8 +193,16 @@ def saida(dados, codigo=OK):
     return codigo
 
 
+def _inbox(ctx):
+    return (ctx.regras.caminho("inbox") if ctx.regras else None) or "Inbox"
+
+
+def _pasta_de(caminho):
+    return caminho.rsplit("/", 1)[0] if "/" in caminho else ""
+
+
 def _contar_inbox(ctx):
-    pasta = (ctx.regras.caminho("inbox") if ctx.regras else None) or "Inbox"
+    pasta = _inbox(ctx)
     raiz = notas.absoluto(ctx.vault, pasta)
     if not os.path.isdir(raiz):
         return 0
@@ -648,7 +658,7 @@ def cmd_desfazer(args):
         conteudo = {ctx.relativo(a) for a in args.conteudo or []}
         return saida({"ok": True, "aplicado": False, "plano": operacoes.publico(plano, conteudo)})
     aceitar = {ctx.relativo(a) for a in args.aceitar or []}
-    manter = [(ctx.regras.caminho("inbox") if ctx.regras else None) or "Inbox"]
+    manter = [_inbox(ctx)]
     aplicados, pulados, ocupados = operacoes.aplicar(ctx.hist, plano, aceitar, manter)
     sha, recusados = None, []
     if aplicados:
@@ -674,7 +684,8 @@ def cmd_renomear(args):
         else:
             tocadas, ilegiveis, ambiguas, titulo = operacoes.renomear(ctx.vault, de, para)
             pares, rotulo = [(de, para)], f"renomeia {de} para {para}"
-            extra.update(links_ambiguos=ambiguas, titulo_atualizado=titulo)
+            extra.update(links_ambiguos=ambiguas, titulo_atualizado=titulo,
+                         pastas_removidas=operacoes.tirar_vazias_do_inbox(ctx.vault, _pasta_de(de), _inbox(ctx)))
     except (FileNotFoundError, FileExistsError) as erro:
         return saida({"ok": False, "erro": str(erro)}, USO)
     sha, recusados = None, []
@@ -695,7 +706,7 @@ def cmd_apagar(args):
     _rotulo_limpo(args.rotulo)
     ctx = Contexto(args.vault)
     atual = _token(ctx, args)
-    inbox = ((ctx.regras.caminho("inbox") if ctx.regras else None) or "Inbox").strip("/").lower() + "/"
+    inbox = _inbox(ctx).strip("/").lower() + "/"
     caminhos = list(dict.fromkeys(ctx.relativo(a) for a in args.arquivos))
     for caminho in caminhos:  # confere todos antes de apagar o primeiro
         absoluto = notas.absoluto(ctx.vault, caminho)
@@ -708,13 +719,16 @@ def cmd_apagar(args):
         else:
             continue
         return saida({"ok": False, "erro": f"{caminho}: {motivo}", "apagados": []}, USO)
+    removidas = []
     for caminho in caminhos:
         os.remove(notas.absoluto(ctx.vault, caminho))
+        removidas += operacoes.tirar_vazias_do_inbox(ctx.vault, _pasta_de(caminho), _inbox(ctx))
     sha, nao = None, []
     if ctx.ok:
         sha, _, nao = ctx.hist.gravar(caminhos, "nota", args.rotulo, atual["pedido"], rotulo_pedido=atual["rotulo"])
     return saida({"ok": True, "apagados": caminhos, "ponto": sha, "recusados": nao, "historico_ok": ctx.ok,
                   "apontam": conferencia.quebrados_por(ctx.vault, ctx.regras, removidos=caminhos),
+                  "pastas_removidas": removidas,
                   "estado_gravado": ctx.gravar_estado()})
 
 
