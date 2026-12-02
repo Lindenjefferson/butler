@@ -204,7 +204,7 @@ O que a investigação (passo 5) confirmou, com a fonte: repositório com estrel
 Quando o usuário perguntar o que tem no `Inbox` ("o que tem no Inbox?", "o que vale investigar?", "resume o Inbox"), não assista nada: só leia as notas.
 
 1. Liste as notas `.md` do `Inbox`, inclusive as das subpastas.
-2. De cada uma, pegue o título e a frase depois de `**Vale investigar?**`. Nota sem essa frase aparece como "não avaliada" (veio de outro lugar ou é anterior a esta skill). Notas índice (`type: indice`) e de atualização (`atualiza:` no frontmatter) vão numa linha à parte, sem avaliação.
+2. De cada uma, pegue o título e a frase depois de `**Vale investigar?**`. Nota sem essa frase aparece como "não avaliada" (veio de outro lugar ou é anterior a esta skill). Notas índice (`type: indice`) vão numa linha à parte, sem avaliação.
 3. Monte uma tabela por subpasta (a raiz do `Inbox` como "Sem subpasta"), com as colunas **Nota** e **Vale investigar?**. Resuma a frase em poucas palavras, começando pelo veredito (✅ sim, 🤔 talvez, ❌ não).
 4. Termine com as 3 notas que mais valem investigar primeiro e, se houver, quantas estão sem avaliação.
 

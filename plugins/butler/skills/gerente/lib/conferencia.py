@@ -7,8 +7,7 @@ cala, em `## Exceções aprendidas` nas regras):
   duplas (um caminho do Windows com uma barra só, que o Obsidian não lê; entre aspas simples vale). Quais campos e valores são válidos é
   regra do `CLAUDE.md` do vault, que a skill confere;
 - `titulo_diferente`: o `title` do frontmatter não é o nome do arquivo (tirando os caracteres que o Windows proíbe
-  num nome). Não vale para um arquivo de atualização (campo `atualiza`, que leva o título da original) nem para um
-  modelo (`{{title}}`);
+  num nome). Não vale para um modelo (`{{title}}`);
 - `updated_parado`: a nota mudou desde o último ponto e o `updated` continua o mesmo de lá (e não é o de hoje).
   Depende do histórico: quem chama passa em `antes` a versão do último ponto (o `conferir` e o `ponto` passam; a
   revisão não);
@@ -150,9 +149,8 @@ def conferir(vault, relativo, regras, nomes=None, bases=None, fontes_do_vault=No
     else:
         titulo = campos.get("title")
         nome = relativo.rsplit("/", 1)[-1][:-3]
-        # Um arquivo de atualização leva o título da original, e um modelo leva o marcador do Obsidian.
-        if titulo and _titulo_normal(titulo) != _titulo_normal(nome) and not campos.get("atualiza") \
-                and "{{" not in titulo:
+        # Um modelo leva o marcador do Obsidian.
+        if titulo and _titulo_normal(titulo) != _titulo_normal(nome) and "{{" not in titulo:
             achados.append(_achado("titulo_diferente", f"o title é \"{titulo}\", o arquivo é \"{nome}\""))
         if _updated_parado(texto, campos, antes):
             achados.append(_achado("updated_parado", f"a nota mudou desde o último ponto e o updated continua "

@@ -26,7 +26,6 @@ Toda ideia passa pelo filtro do [`CLAUDE.md`](../CLAUDE.md) e termina numa desta
 - **Expurgar um dado sensível do histórico** (revisão do plano da primeira versão): refazer o histórico sem um arquivo que entrou nele com um dado sensível. Hoje o dado sensível achado não entra no histórico; um que passou antes de virar padrão conhecido fica nele, e a rotina `revisar` só avisa. Mexe em reescrever o histórico, que é o que garante o desfazer. Volta no primeiro caso real de dado sensível dentro do histórico. Esforço: M.
 - **Caminhos longos no Windows** (revisão do plano da primeira versão): o prefixo `\\?\` para notas com caminho acima de 260 caracteres. Volta quando um vault real tiver uma nota assim. Esforço: P.
 - **Registro de links para outras origens** (design da primeira versão): o registro hoje guarda os links que o garimpo processou; links colados à mão numa nota não entram. Volta quando um link repetido escapar da checagem "já está no vault". Esforço: P.
-- **Prompt para o ChatGPT e o Claude mobile** (design da primeira versão): um texto pronto para a outra IA escrever o arquivo de atualização no formato que a triagem aplica. Volta quando um arquivo de atualização vier no formato errado. Esforço: P.
 - **macOS** (README): nada foi testado no macOS; os caminhos do histórico padrão caem em `~/.local/share/butler`. Volta com o primeiro uso num Mac. Esforço: P.
 - **Guarda também no Bash** (versão 0.2.0): a guarda confere de quem é o pedido no Write e no Edit; um `mv`, `rm` ou `>` pelo Bash dentro do vault não passa por ela. Mover e apagar já têm porta no script (`renomear`, `apagar`), que confere o token. Conferir comando de shell é adivinhação. Volta se uma escrita pelo Bash escapar da trava num vault real. Esforço: M.
 - **Trava que vale entre máquinas** (revisão geral do plugin): a trava e o histórico ficam na máquina, e o vault é sincronizado; dois computadores no mesmo vault não se enxergam, e só a cópia de conflito do sincronizador acusa. Uma trava dentro do vault viajaria com atraso pelo sincronizador e deixaria um arquivo do Butler entre as notas. Volta se dois computadores passarem a escrever no mesmo vault no mesmo dia. Esforço: G.
@@ -36,6 +35,7 @@ Toda ideia passa pelo filtro do [`CLAUDE.md`](../CLAUDE.md) e termina numa desta
 
 ## Recusado
 
+- **Prompt para o ChatGPT e o Claude mobile** (design da primeira versão): o fluxo do arquivo de atualização saiu da triagem sem nenhum uso; uma nota vinda de outra IA entra pelo Inbox como nota comum, com as paradas do gerente.
 - **Vários agentes por persona com um despachante** (o hq): o "medir o pedido" do gerente já faz o mesmo roteamento em níveis, sem o custo de vários agentes. O `butler:pesquisador` é outra coisa: nenhum despachante decide sozinho para quem vai o pedido. O dono pede ou aceita cada pesquisa, e o agente só lê.
 - **Unir ou promover notas sozinho depois de um prazo** (o consolidate e o crystallize do AGENTS): contraria "parar pelo risco"; unir é sempre a parada 2.
 - **Log de ações dentro do vault** (o `log.md` do AGENTS): deixaria marca de alteração no vault; o histórico fora dele já é esse registro, e o `pedidos` o lê.

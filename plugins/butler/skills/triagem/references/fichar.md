@@ -33,7 +33,7 @@ Um filme, uma receita (ou outra classificação do mesmo tipo) vira **uma linha*
    - A frase diz só o que a nota do Inbox já tinha: no filme, o ano e por que foi indicado; na receita, os ingredientes principais e o tempo; em outra classificação, o que fizer sentido para aquela lista. Não pesquise de novo nem invente dados além do que a nota já trouxe.
    - Sem data no texto, se o `CLAUDE.md` pedir assim: a data vai no `updated` da lista. Atualize o `updated`.
    - Nota protegida: acrescentar um item segue direto. Formato rígido: siga a regra da nota à risca.
-5. **Apagar a nota do Inbox.** O conteúdo dela já está, condensado, na linha que acabou de ser gravada — o mesmo caso do arquivo de atualização do Inbox que o `butler:gerente` já apaga sem parar (o `CLAUDE.md` manda, e o conteúdo já está no destino). Não é uma parada de "perda de informação": é o fim esperado deste modo.
+5. **Apagar a nota do Inbox.** O conteúdo dela já está, condensado, na linha que acabou de ser gravada. Não é uma parada de "perda de informação": é o fim esperado deste modo.
 
 ## Nota por assunto
 

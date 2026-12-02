@@ -77,7 +77,7 @@ Todo pedido que altera o vault começa aqui, venha da conversa, do nome de uma s
 **Para e mostra antes:**
 
 1. **Nota protegida:** trocar, remover ou reescrever um dado que já está nela. Acrescentar não para.
-2. **Perda de informação ou de sentido em qualquer nota:** apagar uma nota, unir duas, sobrescrever conteúdo, substituir um dado confirmado. Duas notas são apagadas sem parada, porque o conteúdo delas já está condensado no destino: o arquivo de atualização do Inbox depois de aplicado (o `CLAUDE.md` manda apagar) e a nota do Inbox que o fichar da triagem acabou de gravar numa lista, dentro da triagem.
+2. **Perda de informação ou de sentido em qualquer nota:** apagar uma nota, unir duas, sobrescrever conteúdo, substituir um dado confirmado. Uma nota é apagada sem parada, porque o conteúdo dela já está no destino: a nota do Inbox que a triagem acabou de fichar.
 3. **Dúvida de dono ou de destino:** o dono da nota (campo de pessoa, se o vault usa) ambíguo, ou pasta de destino incerta.
 4. **Achado estranho na conferência** (seção 5).
 5. **O que o `CLAUDE.md` já manda avisar:** dado contraditório ou ambíguo, senha ou documento numa nota, cópia de conflito.
@@ -91,7 +91,7 @@ Todo pedido que altera o vault começa aqui, venha da conversa, do nome de uma s
 
 - Item novo (uma entrada na linha do tempo, um equipamento, um programa) é acréscimo.
 - Campos derivados que o formato da nota exige (a "última troca de cada item", a referência mais recente, as garantias em vigor) mudam junto com a entrada só quando ela é a mais recente, e a resposta mostra o antes e o depois de cada um. Entrada antiga não mexe neles. Tirar um item de uma lista derivada mostra antes.
-- Preencher um "Não informado" é acréscimo só por pedido explícito do usuário ou na rotina de registrar a partir de um documento. Vindo de qualquer outro lugar (um arquivo de atualização escrito por outra IA, por exemplo), é troca e mostra antes. Nunca infira modelo, voltagem, data ou loja.
+- Preencher um "Não informado" é acréscimo só por pedido explícito do usuário ou na rotina de registrar a partir de um documento. Vindo de qualquer outro lugar (uma nota vinda de outra IA, por exemplo), é troca e mostra antes. Nunca infira modelo, voltagem, data ou loja.
 
 **Pedido explícito já é o aval.** As paradas são para o que você decide por conta própria. Quando o usuário pede a mudança nomeando o dado ("troca a voltagem da geladeira para 220V", "registra que desinstalei o X"), faça e responda com o antes e o depois. Pare só se o pedido contradisser um dado confirmado de um jeito que pareça engano, ou se, para cumpri-lo, for preciso mexer em algo que ele não citou. Um clique num botão do painel que nomeia a ação ("feito", "Começar projeto", "Arquivar") é pedido explícito do mesmo jeito.
 
