@@ -95,23 +95,20 @@ Todo pedido que altera o vault começa aqui, venha da conversa, do nome de uma s
 
 **A guarda de escrita** (o hook do plugin) confere cada Write e Edit no vault: nega a escrita sem o pedido desta sessão em andamento (rode o preâmbulo). Não confere o conteúdo — nota protegida e perda de informação são paradas desta skill, pelo seu próprio julgamento, sem rede por trás.
 
-## 5. Conferir antes de tocar
+## 5. Conferir o que tocou
 
-Antes de alterar uma nota:
-
-1. `B conferir "<nota>"`. Devolve se ela é protegida ou de formato rígido e os achados (`codigo` e `mensagem`).
-2. Confira você mesmo o frontmatter contra a regra do `CLAUDE.md` (campos obrigatórios, valores válidos): o script só sabe se ele existe e fecha.
-3. Nota de formato rígido: siga a regra dela à risca e não sugira nada.
-4. Nota de formato livre: leia a nota, duas ou três notas parecidas e o modelo dela antes de agir. Acrescentar segue a forma que a nota já tem. Nota nova: escreva com a estrutura que julgar melhor e diga em uma linha qual escolheu e em que notas se baseou; sem nota parecida, use o modelo e diga que não achou nenhuma. Reestruturar uma nota que já existe é reescrita: mostre a proposta antes. A forma do texto, na nota nova e na reescrita, é a da skill `butler:redigir`.
-5. Tudo certo: siga calado. Algo destoa: não corrija, pergunte se era para ser assim. Corrigir, só depois da resposta.
-6. Achado `dado_sensivel`: é a parada 5. Diga a nota, o tipo e a linha, nunca o valor, e pergunte se é dado sensível de verdade (seção 7). O `ponto` não grava esse arquivo enquanto ele não sair da nota ou for liberado.
+1. Antes de alterar: pela nota de regras (seção 1), saiba se a nota é protegida ou de formato rígido; na dúvida, `B conferir "<nota>"` diz, sem gravar.
+2. Nota de formato rígido: siga a regra dela à risca e não sugira nada.
+3. Nota de formato livre: leia a nota, duas ou três notas parecidas e o modelo dela antes de agir. Acrescentar segue a forma que a nota já tem. Nota nova: escreva com a estrutura que julgar melhor e diga em uma linha qual escolheu e em que notas se baseou; sem nota parecida, use o modelo e diga que não achou nenhuma. Reestruturar uma nota que já existe é reescrita: mostre a proposta antes. A forma do texto, na nota nova e na reescrita, é a da skill `butler:redigir`.
+4. Confira você mesmo o frontmatter contra a regra do `CLAUDE.md` (campos obrigatórios, valores válidos): o script só sabe se ele existe e fecha.
+5. Depois de gravar, o `ponto` devolve `conferencia`: vazia, siga calado; com achado, não corrija: pergunte se era para ser assim (parada 4), mesmo que o achado já existisse antes do seu toque. Num Lote, é uma dúvida (`B duvida`). Corrigir, só depois da resposta, num ponto novo.
 
 Antes de gravar, confira se a nota mudou desde que você a leu (o usuário pode estar com ela aberta no Obsidian). Se mudou, não sobrescreva: releia e pergunte.
 
 ## 6. Gravar e resumir
 
 - **Um ponto por nota concluída:** `B ponto --token <token> --rotulo "<pedido>: <nota>" <arquivos>`. Liste todos os arquivos que você tocou por aquela nota: num movimento, o caminho antigo e o novo; a nota índice e a nota de registro, se mudaram. Nunca grave arquivo que você não tocou. Num Direto, um ponto só.
-- **`recusados` com dado sensível:** o arquivo não entrou no histórico. Diga isso e trate aquela nota como sem histórico (mostre antes de mudar de novo) até o usuário resolver.
+- **`recusados` com dado sensível:** o arquivo não entrou no histórico. É a parada 5: diga a nota, o tipo e a linha, nunca o valor, pergunte se é dado sensível de verdade (seção 7) e trate a nota como sem histórico (mostre antes de mudar de novo) até o usuário resolver.
 - **Renomear ou mover uma nota:** `B renomear --token <token> "<de>" "<para>"` move, reescreve os wikilinks (mantendo apelido e seção) e grava um ponto. Ele não mexe no conteúdo da nota: se o nome mudou, atualize o título no frontmatter, a nota índice e, se a nota é destino de uma linha do registro de links, o destino da linha; depois grave essas mudanças com `B ponto`. Dois pontos para a mesma nota é o esperado: o desfazer de um pedido volta os dois. A pasta de origem fica, mesmo vazia: se o `CLAUDE.md` mandar tirar pasta vazia, tire-a (nunca o Inbox) e diga no resumo. Liste no resumo as notas cujos links mudaram, inclusive as protegidas: o link continua apontando para a mesma nota, nenhum dado muda. As de `links_nao_conferidos` (nota que não é UTF-8) ficaram como estavam: diga quais são, para os links delas serem conferidos à mão. As de `links_ambiguos` têm um link só com o nome antigo e há outra nota com esse nome: pergunte, no fim, para qual das duas cada link aponta.
 - **Apagar uma nota:** sempre `B apagar --token <token> --rotulo "<pedido>: <nota>" "<nota>"`, nunca um `rm`: ele apaga e grava a saída num ponto (não a liste de novo no `B ponto`). Fora do Inbox, só com `--fora-do-inbox`, depois da parada 2. Se ele recusar porque o histórico não tem aquela versão, grave o ponto da nota antes; nota que fica fora do histórico (dado sensível, binário) não é apagada por aqui: diga isso ao usuário.
 - **Resumo** de todo Lote e de toda Reforma, sempre neste formato:

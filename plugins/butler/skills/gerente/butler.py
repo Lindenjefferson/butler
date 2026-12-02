@@ -29,7 +29,8 @@ Subcomandos:
   ponto --token T --rotulo R ARQUIVO...
       Grava um ponto com só esses arquivos (um apagado ou movido entra pelo caminho antigo e pelo novo). Recusa
       pasta, arquivo ilegível, arquivo com dado sensível e binário, e os devolve em `recusados`. Cada ponto leva o
-      rótulo do pedido (o do `inicio`), que `pedidos` e `desfazer` mostram.
+      rótulo do pedido (o do `inicio`), que `pedidos` e `desfazer` mostram. Devolve em `conferencia` os achados das
+      notas gravadas (ver lib/conferencia.py), só das que têm algum.
   duvida --token T --pergunta P [--proposta X] [--nota ARQ]
       Anota na trava uma dúvida de um Lote, na hora em que ela aparece: volta na retomada e entra nas `perguntas`
       do `fim`, mesmo que a conversa tenha sido compactada no meio.
@@ -69,7 +70,7 @@ Subcomandos:
       `--fora-do-inbox`, ou tiver uma versão que o histórico não guarda (sem ponto, ou fora dele por dado sensível
       ou binário): o desfazer não o devolveria. A pasta fica, mesmo vazia.
   conferir ARQUIVO...
-      A conferência do toque (ver lib/conferencia.py).
+      A mesma conferência do `ponto`, sem gravar: para olhar uma nota antes de tocar (ver lib/conferencia.py).
   sensivel ARQUIVO...
       Só a detecção de dado sensível.
   revisar
@@ -380,7 +381,9 @@ def cmd_ponto(args):
                                               rotulo_pedido=atual["rotulo"]) if gravar else (None, [], []))
     except ErroGit as erro:
         return saida({"ok": False, "erro": str(erro)}, SEM_HISTORICO)
+    existentes = [c for c in gravados if os.path.isfile(notas.absoluto(ctx.vault, c))]
     return saida({"ok": True, "ponto": sha, "gravados": gravados, "recusados": recusados + nao,
+                  "conferencia": [r for r in _conferencia(ctx, existentes) if r["achados"]],
                   "estado_gravado": ctx.gravar_estado()})
 
 
@@ -670,12 +673,18 @@ def cmd_apagar(args):
                   "estado_gravado": ctx.gravar_estado()})
 
 
-def cmd_conferir(args):
-    ctx = Contexto(args.vault)
+def _conferencia(ctx, caminhos):
+    """O resultado de `conferencia.conferir` para cada caminho, com o índice do vault montado uma vez."""
+    if not caminhos:
+        return []
     lista = notas.arquivos(ctx.vault)
     nomes, bases = notas.indice(lista), conferencia.nomes_de_notas(lista)
-    resultados = [conferencia.conferir(ctx.vault, ctx.relativo(a), ctx.regras, nomes, bases) for a in args.arquivos]
-    return saida({"ok": True, "regras_lidas": ctx.regras is not None, "notas": resultados})
+    return [conferencia.conferir(ctx.vault, ctx.relativo(c), ctx.regras, nomes, bases) for c in caminhos]
+
+
+def cmd_conferir(args):
+    ctx = Contexto(args.vault)
+    return saida({"ok": True, "regras_lidas": ctx.regras is not None, "notas": _conferencia(ctx, args.arquivos)})
 
 
 def cmd_sensivel(args):

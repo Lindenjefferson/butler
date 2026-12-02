@@ -136,5 +136,24 @@ def test_revisar_relata_sem_corrigir():
         amb.fechar()
 
 
+def test_ponto_devolve_a_conferencia_das_notas_gravadas():
+    amb = Ambiente()
+    try:
+        amb.escrever("Casa/Velha.md", nota("Velha"))
+        amb.preparar()
+        token = amb.inicio()["token"]
+        amb.escrever("Casa/Boa.md", nota("Boa"))
+        amb.escrever("Casa/Torta.md", nota("Torta", links=("Não Existe",)))
+        amb.escrever("Início.md", amb.ler("Início.md") + "- [[Boa]]\n")  # sem_veja_tambem calado nas regras
+        amb.apagar("Casa/Velha.md")
+        resposta = amb.rodar("ponto", "--token", token, "--rotulo", "x", "Casa/Boa.md", "Casa/Torta.md",
+                             "Início.md", "Casa/Velha.md")
+        assert len(resposta["gravados"]) == 4
+        assert [c["arquivo"] for c in resposta["conferencia"]] == ["Casa/Torta.md"]
+        assert [a["codigo"] for a in resposta["conferencia"][0]["achados"]] == ["link_quebrado"]
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())
