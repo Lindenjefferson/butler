@@ -151,9 +151,8 @@ def anotar_duvida(pasta, token, duvida):
 
 
 def _chave_duvida(duvida):
-    """A mesma pergunta sobre a mesma nota, ainda que reescrita sem acento, com outra pontuação ou outra proposta."""
-    if not isinstance(duvida, dict):
-        return json.dumps(duvida, sort_keys=True, ensure_ascii=False)
+    """A mesma pergunta sobre a mesma nota, ainda que reescrita sem acento, com outra pontuação ou outra proposta.
+    Toda dúvida aqui já é objeto: o `fim` passa as listas por `estado.perguntas`."""
     texto = " ".join(re.sub(r"[^\w]+", " ", sem_acento(str(duvida.get("pergunta", "")))).split())
     return texto, duvida.get("nota")
 
@@ -163,8 +162,7 @@ def somar_duvida(duvidas, duvida):
     chave = _chave_duvida(duvida)
     for existente in duvidas:
         if _chave_duvida(existente) == chave:
-            if isinstance(existente, dict) and isinstance(duvida, dict) and duvida.get("desde") \
-                    and str(duvida["desde"]) < str(existente.get("desde") or "9999"):
+            if duvida.get("desde") and str(duvida["desde"]) < str(existente.get("desde") or "9999"):
                 existente["desde"] = duvida["desde"]
             return
     duvidas.append(duvida)
@@ -172,7 +170,7 @@ def somar_duvida(duvidas, duvida):
 
 def responde(resposta, duvida):
     """A `resposta` (`pergunta` e/ou `nota`) é desta dúvida: o que ela traz bate, comparado como em `somar_duvida`."""
-    if not isinstance(resposta, dict) or not isinstance(duvida, dict) or not (resposta.get("pergunta") or resposta.get("nota")):
+    if not (resposta.get("pergunta") or resposta.get("nota")):
         return False
     mesma_pergunta = not resposta.get("pergunta") or _chave_duvida(resposta)[0] == _chave_duvida(duvida)[0]
     return mesma_pergunta and (not resposta.get("nota") or resposta["nota"] == duvida.get("nota"))

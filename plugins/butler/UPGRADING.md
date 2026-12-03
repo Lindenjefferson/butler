@@ -2,6 +2,12 @@
 
 O que cada versão entregou e o que muda para quem atualiza. O arquivo vai junto com cada versão instalada: a skill `atualizar` lê o **Ao atualizar** de cada versão pulada, da mais antiga para a mais nova. Termine o pedido em andamento no vault antes de atualizar (a skill `atualizar` confere). As ideias que ainda não viraram versão estão no [roadmap](../../docs/roadmap.md). O que é major, minor e patch está no [`CLAUDE.md`](../../CLAUDE.md).
 
+## 0.13.1 — pergunta solta no estado
+
+- **`fim` e `situacao`:** uma pergunta guardada como texto solto (vinda de um resumo com `"perguntas": ["..."]`) é lida como `{"pergunta": "..."}`, ganha `desde` e sai da lista com `respondidas`, que também aceita texto solto. Antes ela ficava presa para sempre no `situacao`. O item que não é texto nem objeto é descartado.
+
+**Ao atualizar:** nada muda. A pergunta solta que já está no `estado.json` vira objeto no próximo `fim`.
+
 ## 0.13.0 — revisão pelo uso real
 
 O que o uso real de um vault mostrou, conferido item a item contra o código. A revisão e os itens estão na spec [`2026-12-02-revisao-do-uso.md`](../../docs/superpowers/specs/2026-12-02-revisao-do-uso.md). PR #15.
