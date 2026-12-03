@@ -124,6 +124,42 @@ def test_pergunta_respondida_sai_pelo_resumo_do_fim():
         amb.fechar()
 
 
+def test_pergunta_solta_de_estado_antigo_vira_objeto_e_sai_quando_respondida():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        caminho = os.path.join(amb.historico, "estado.json")
+        antigo = amb.estado()
+        solta = "4 códigos pendentes estão corrompidos. Preciso do link original de novo?"
+        antigo["perguntas"] = [solta, {"pergunta": "Arquivo o projeto Y?", "desde": "2026-11-30"}, 7, None]
+        with open(caminho, "w", encoding="utf-8") as arquivo:
+            json.dump(antigo, arquivo)
+        assert [p["pergunta"] for p in amb.rodar("situacao")["perguntas"]] == [solta, "Arquivo o projeto Y?"]
+        token = amb.inicio("respostas", sessao="s")["token"]
+        resumo = json.dumps({"respondidas": [{"pergunta": solta}]})
+        amb.rodar("fim", "--token", token, "--resumo", "-", entrada=resumo.encode("utf-8"))
+        assert [p["pergunta"] for p in amb.estado()["perguntas"]] == ["Arquivo o projeto Y?"]
+    finally:
+        amb.fechar()
+
+
+def test_resumo_com_pergunta_e_resposta_soltas():
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        token = amb.inicio("garimpo", sessao="s")["token"]
+        resumo = json.dumps({"perguntas": ["Reprocesso o link A?", "", 3]})
+        amb.rodar("fim", "--token", token, "--resumo", "-", entrada=resumo.encode("utf-8"))
+        perguntas = amb.estado()["perguntas"]
+        assert [p["pergunta"] for p in perguntas] == ["Reprocesso o link A?"] and perguntas[0]["desde"]
+        outro = amb.inicio("garimpo: respostas", sessao="s")["token"]
+        resumo = json.dumps({"respondidas": ["reprocesso o link a"]})
+        amb.rodar("fim", "--token", outro, "--resumo", "-", entrada=resumo.encode("utf-8"))
+        assert amb.estado()["perguntas"] == []
+    finally:
+        amb.fechar()
+
+
 def test_duvida_com_token_errado_e_recusada():
     amb = Ambiente()
     try:

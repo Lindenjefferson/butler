@@ -485,23 +485,22 @@ def cmd_fim(args):
     ultimo = {"id": atual["pedido"], "rotulo": atual["rotulo"], "inicio": atual["inicio"], "fim": trava.agora()}
     if isinstance(resumo.get("notas"), list):
         ultimo["notas"] = resumo["notas"]
-    perguntas = list(atual.get("duvidas") or [])
-    for pergunta in resumo.get("perguntas") if isinstance(resumo.get("perguntas"), list) else []:
+    perguntas = estado.perguntas(atual.get("duvidas"))
+    for pergunta in estado.perguntas(resumo.get("perguntas")):
         trava.somar_duvida(perguntas, pergunta)
     # As perguntas de um pedido anterior que ainda esperam resposta não saem de vista só porque este pedido
     # terminou: continuam, até o resumo de um pedido as trazer em `respondidas` ou a nota que elas citam deixar de
     # existir (se a nota some, a pergunta sobre ela deixou de fazer sentido).
-    respondidas = resumo.get("respondidas") if isinstance(resumo.get("respondidas"), list) else []
+    respondidas = estado.perguntas(resumo.get("respondidas"))
     for pergunta in estado.ler(ctx.pasta_estado).get("perguntas") or []:
-        nota_citada = pergunta.get("nota") if isinstance(pergunta, dict) else None
+        nota_citada = pergunta.get("nota")
         if nota_citada is not None and not os.path.isfile(notas.absoluto(ctx.vault, nota_citada)):
             continue
         if not any(trava.responde(resposta, pergunta) for resposta in respondidas):
             trava.somar_duvida(perguntas, pergunta)
     hoje = datetime.date.today()
     for pergunta in perguntas:
-        if isinstance(pergunta, dict):
-            pergunta.setdefault("desde", hoje.isoformat())
+        pergunta.setdefault("desde", hoje.isoformat())
     penduradas = _pendurar(ctx, atual, [p for p in perguntas if estado.vencida(p, hoje)], sem_ponto)
     perguntas = [p for p in perguntas if not any(p is q for q in penduradas)]
     viraram = [{"pergunta": p.get("pergunta"), "nota": p.get("nota")} for p in penduradas]

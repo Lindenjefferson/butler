@@ -32,7 +32,8 @@ que citam deixa de existir no vault (foi fichada, fundida, apagada ou renomeada)
 pergunta entrou (repetida, fica a mais velha); a de um estado antigo, sem `desde`, ganha a data do primeiro `fim`. A
 pergunta com mais de `PRAZO_PERGUNTA_DIAS` dias sai da lista quando o `fim` consegue gravá-la como linha `[eu]` na
 seção `## Itens` da nota de pendências; sem a nota, sem a seção, com a nota mudada sem ponto ou com dado sensível na
-linha, continua na lista. Os `avisos` se acumulam do aviso do início da sessão até o `fim` do pedido seguinte, que os limpa depois de o pedido
+linha, continua na lista. Uma pergunta gravada como texto solto (de um resumo antigo ou mal formado) é lida como
+`{"pergunta": "<texto>"}`; o item que não é texto nem objeto é descartado na leitura. Os `avisos` se acumulam do aviso do início da sessão até o `fim` do pedido seguinte, que os limpa depois de o pedido
 os mostrar.
 
 `trava.json` é a fonte da trava; aqui ela é uma cópia. Um leitor que precise da trava exata lê o `trava.json` ao lado.
@@ -58,13 +59,31 @@ def vencida(pergunta, hoje):
         return False
 
 
+def pergunta(item):
+    """A pergunta como objeto: o texto solto vira `{"pergunta": texto}`; o vazio ou de outro tipo dá None."""
+    if isinstance(item, dict):
+        return item
+    if isinstance(item, str) and item.strip():
+        return {"pergunta": item.strip()}
+    return None
+
+
+def perguntas(itens):
+    """As perguntas de uma lista, todas como objeto (ver `pergunta`); o que não é lista dá []."""
+    return [p for p in map(pergunta, itens) if p is not None] if isinstance(itens, list) else []
+
+
 def ler(pasta):
     try:
         with open(os.path.join(pasta, ARQUIVO), encoding="utf-8") as arquivo:
             dados = json.load(arquivo)
-        return dados if isinstance(dados, dict) else {}
     except (OSError, ValueError):
         return {}
+    if not isinstance(dados, dict):
+        return {}
+    if "perguntas" in dados:
+        dados["perguntas"] = perguntas(dados["perguntas"])
+    return dados
 
 
 def gravar(pasta, **campos):
