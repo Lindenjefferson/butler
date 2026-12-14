@@ -39,7 +39,7 @@ Status: **caminho escolhido pelo dono** (gerar da mesma fonte, começando pelo `
 
 - Regras do repositório (`CLAUDE.md`): fonte única por componente, nada de um vault específico em `plugins/butler/` (o `test_plugin_integrity.py` confere), checagem antes de prompt, teste primeiro, UTF-8 e LF, português do Brasil.
 - Contexto no Muse: todas as descrições ficam sempre carregadas, e as skills lá têm hoje de 6 a 19 KB. A portátil deve sair menor que a do plugin, porque perde os trechos só do Claude Code (trava, retomada, saídas do script).
-- O Vault MCP é o contrato do Duet (seção 7 do desenho dele): `listar_pasta`, `buscar`, `ler_nota`, `ler_regras`, `editar_trecho`, `substituir_conteudo`, `criar_nota`, `criar_pasta`, `mover`, `renomear`, `mandar_para_lixeira`, `restaurar_da_lixeira`, `versoes_da_nota`, `restaurar_versao`; toda troca de conteúdo exige a `versao` lida e recusa com `CONFLITO`; `CLAUDE.md` e `Sistema/Regras do Butler.md` só de leitura; pastas de ponto invisíveis. Os nomes podem mudar até o dono aprovar aquele desenho: o adaptador do Duet é o único arquivo que muda junto.
+- O Vault MCP é o contrato do Duet (seção 7 do desenho dele): `listar_pasta`, `buscar`, `ler_nota`, `ler_regras`, `editar_trecho`, `substituir_conteudo`, `criar_nota`, `criar_pasta`, `mover`, `renomear`, `mandar_para_lixeira`, `restaurar_da_lixeira`, `versoes_da_nota`, `restaurar_versao`; toda troca de conteúdo exige a `versao` lida e recusa com `CONFLITO`; `CLAUDE.md` (em qualquer pasta) e `Sistema/Regras do Butler.md` só de leitura; pastas de ponto invisíveis; erros `FORA_DO_VAULT`, `PROTEGIDA`, `CONFLITO`, `JA_EXISTE`, `NAO_ENCONTRADO`, `TRECHO_NAO_UNICO`, `TIPO_NAO_ACEITO`, `GRANDE_DEMAIS`, `RECONECTAR`, `CAMINHO_AMBIGUO`, `VALIDACAO`, `ERRO_INESPERADO`. Os nomes podem mudar até o dono aprovar aquele desenho: o adaptador do Duet é o único arquivo que muda junto.
 - Pelo Duet, `editar_trecho` conta só com o prazo normal de versões do Drive (cerca de 30 dias ou 100 versões); `substituir_conteudo` e `restaurar_versao` marcam a versão anterior para sempre.
 
 ## Caminhos avaliados
@@ -163,7 +163,7 @@ A triagem nota por nota, com veredito, é preferência do dono e vai para a seç
 
 ## Esperando fatos do Muse e do Duet (pedidos ao hub)
 
-- Se o Muse aceita pasta com `references/` e caminho relativo, e se há teto rígido de tamanho por skill.
+- ~~Formato do Muse~~ respondido: aceita pasta com `SKILL.md` (frontmatter `name` e `description`) e `references/*.md`, e resolve `references/x.md` contra a pasta do arquivo. Sem teto conhecido; a descrição de toda skill fica sempre no prompt e o corpo só é lido quando a skill é acionada.
 - Se o Duet tem skills de verdade ou só arquivos soltos no projeto (decide a saída achatada).
 - O texto atual das quatro skills do Muse, exportado para o PC: o adaptador `muse` sai delas, não de memória.
 
