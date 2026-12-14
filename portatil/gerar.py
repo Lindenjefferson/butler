@@ -11,6 +11,7 @@ Marcação (nos `SKILL.md` e nas `references/` do plugin; comentários HTML, que
 
 Adaptador (`portatil/adaptadores/<ambiente>.md`): uma seção `## <capacidade>` por item de `CAPACIDADES`, todas presentes,
 sem repetir nem inventar. O texto da seção (sem as linhas em branco das pontas) é a troca; seção vazia vale "".
+A capacidade com sufixo `_frase` é a forma que cabe no meio de uma frase (ex.: `preambulo_frase`, numa lista de passos).
 
 `portatil/skills.json`: `{"<skill>": {"referencias": ["<r>", ...], "tirar_da_descricao": ["<trecho exato>", ...]}}`.
 `referencias` lista os `references/<r>.md` da skill que a portátil leva; `tirar_da_descricao` os trechos exatos que a
@@ -30,7 +31,7 @@ import subprocess
 import sys
 import zipfile
 
-CAPACIDADES = ("preambulo", "ler", "gravar", "criar", "mover", "renomear", "apagar", "ponto", "duvida", "fim",
+CAPACIDADES = ("preambulo", "preambulo_frase", "ler", "gravar", "criar", "mover", "renomear", "apagar", "ponto", "duvida", "fim",
                "conferir", "desfazer", "aprender", "sensivel", "pesquisar", "conferir_dados")
 AMBIENTES = ("muse", "claude-ai")
 

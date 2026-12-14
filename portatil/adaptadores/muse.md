@@ -1,0 +1,74 @@
+# Adaptador: Muse
+
+O vault é uma pasta no Google Drive, e o Muse lê e grava os arquivos `.md` pela API do Drive. Não há script, trava
+nem histórico git. Cada seção abaixo é o texto que entra na skill portátil no lugar do que o plugin faz; o texto de
+cada uma fica numa linha só, para servir como parágrafo ou como item de lista. As seções de `ponto` a
+`conferir_dados` são iguais às do adaptador `claude-ai`.
+
+## preambulo
+
+Antes de gravar, baixe a versão atual do `CLAUDE.md` da raiz do vault e da nota `Sistema/Regras do Butler.md` e siga o que elas mandam. Se notar uma mudança feita por fora (nota protegida que perdeu linhas, link que ficou sem destino), avise em uma linha, sem bloquear nem corrigir; uma cópia de conflito do sincronizador (`Nota (1).md`) é parada: pergunte qual versão vale antes de tocar em qualquer uma das duas.
+
+## preambulo_frase
+
+releitura do `CLAUDE.md` e da nota de regras (versão atual, baixada do Drive)
+
+## ler
+
+Para ler uma nota, baixe a versão atual do arquivo pelo Drive e guarde, junto com o texto, o `md5Checksum` e a data de modificação que o Drive informa: são eles que dizem, na hora de gravar, se a nota mudou desde a leitura.
+
+## gravar
+
+Para gravar, edite uma cópia do texto baixado, conferindo que o trecho a trocar aparece uma única vez (se aparecer mais de uma, amplie o trecho); mantenha a quebra de linha (CRLF ou LF) e o UTF-8 do original; antes de enviar, confira que a nota não mudou desde a leitura (se mudou, não sobrescreva: releia e pergunte); grave no mesmo arquivo, com o mesmo ID, nunca como arquivo novo; depois baixe de novo e compare com o que pretendia gravar.
+
+## criar
+
+Para criar uma nota, confira antes se a pasta já tem um arquivo com o mesmo nome, sem diferença de maiúsculas e minúsculas; se tiver, pare e pergunte, sem trocar o nome sozinho nem sobrescrever. A nota nova é um `.md` em UTF-8 dentro da pasta de destino.
+
+## mover
+
+Para mover, troque a pasta-pai do arquivo (`addParents` com o destino e `removeParents` com a origem), sem copiar nem recriar: o ID fica o mesmo, e os `[[links]]` só pelo nome continuam valendo; um link escrito com o caminho da pasta antiga se corrige como num renomear.
+
+## renomear
+
+Renomear fora do Obsidian quebra os `[[links]]`: depois de trocar o nome do arquivo (mesmo ID), busque no vault cada forma do nome antigo (`[[Nome]]`, `[[Nome|apelido]]`, `[[Nome#seção]]`, `![[Nome]]` e a forma com caminho) e corrija uma por uma, mantendo apelido e seção; acerte o `title` e o H1 da própria nota quando eram iguais ao nome antigo. Liste no resumo as notas cujos links mudaram.
+
+## apagar
+
+Apagar é só mandar para a lixeira do Drive: `files update` com `{"trashed": true}`, um item por vez, conferindo que o item ficou com `trashed = true` antes de dizer que foi. Nunca use `files delete`, que é exclusão definitiva, sem lixeira e sem volta. Nunca mande uma pasta inteira para a lixeira sem o usuário ter pedido aquela pasta pelo nome.
+
+## ponto
+
+Nota concluída: não há o que registrar além da própria nota; guarde-a para o resumo do fim, com o que mudou nela (de onde para onde, o que foi completado).
+
+## duvida
+
+Dúvida no meio do trabalho: guarde a nota, a pergunta e o que você faria, e siga com as outras; as dúvidas vão juntas numa lista no fim da resposta, porque não há onde guardá-las entre conversas.
+
+## fim
+
+Feche com o resumo no formato do gerente: no Direto, uma linha com o que mudou; num Lote ou numa Reforma, o que mudou nota por nota, o que ficou esperando o usuário e como desfazer cada nota (lixeira ou versão anterior), sem prometer desfazer o pedido inteiro. Pergunta que ficou sem resposta porque a conversa seguiu para outro assunto vira uma linha da nota de pendências, pela skill `butler-pendencias`.
+
+## conferir
+
+Antes de alterar, veja pela nota de regras se a nota é protegida ou de formato rígido; na dúvida, trate como protegida e mostre antes. Depois de gravar, releia a nota e compare com o que pretendia gravar; um achado estranho não se corrige sozinho: pergunte.
+
+## desfazer
+
+Desfazer é nota por nota: o que foi para a lixeira volta com `files update` e `{"trashed": false}`; uma edição volta a uma versão anterior do histórico de versões do arquivo no Drive, e antes de voltar mostre a versão atual e a que vai voltar. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
+
+## aprender
+
+O `CLAUDE.md` e a nota de regras só mudam pelo PC, com o Butler: proponha a regra nova e, com o sim do usuário, grave-a como uma linha `[eu]` da nota de pendências, com o texto exato da regra, para ser aplicada no PC. Nunca edite essas duas notas daqui.
+
+## sensivel
+
+Dado sensível (senha, cartão, documento, token): nunca copie o valor para a resposta, para outra nota nem para um resumo; diga a nota, o tipo do dado e a linha, e pergunte se é sensível de verdade.
+
+## pesquisar
+
+Pesquisa na web vai para um subagente só de leitura, se o ambiente tiver um; sem ele, pesquise na própria conversa e dê a fonte e o grau de confiança de cada afirmação.
+
+## conferir_dados
+
+Antes de trocar o texto de uma nota pelo proposto, compare à mão os números, as datas, os links e os nomes da nota com os da proposta: nenhum pode sumir nem mudar sem o usuário ver.
