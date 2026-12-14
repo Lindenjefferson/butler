@@ -5,8 +5,8 @@ os nomes das ferramentas e dos erros são o contrato daquele projeto. Não há s
 seção abaixo é o texto que entra na skill portátil no lugar do que o plugin faz; o texto de cada uma fica numa linha
 só, para servir como parágrafo ou como item de lista. As seções que não dependem do ambiente (`ponto`, `duvida`,
 `fim`, `conferir`, `sensivel`, `pesquisar`, `conferir_dados`, as formas `_frase` delas, `modo_direto`,
-`sem_historico_frase`, `lote_frase`, `mudanca_de_fora_frase`, `conferir_depois_frase` e `so_no_pc`) são iguais às
-do adaptador `muse`.
+`sem_historico_frase`, `lote_frase`, `mudanca_de_fora_frase`, `conferir_depois_frase`, `so_no_pc`, `fora_do_inbox`,
+`pessoa_padrao_frase` e `depois_do_fim_frase`) são iguais às do adaptador `muse`.
 
 ## preambulo
 
@@ -86,7 +86,7 @@ veja pela nota de regras se ela é protegida ou de formato rígido (na dúvida, 
 
 ## desfazer
 
-Desfazer é nota por nota: o que foi para a lixeira volta com `restaurar_da_lixeira`; uma edição volta com `versoes_da_nota` e `restaurar_versao`, e antes de voltar mostre a versão atual e a que vai voltar. Uma edição de trecho só volta dentro do prazo de versões do Drive, cerca de 30 dias ou 100 versões. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
+Desfazer é nota por nota: o que foi para a lixeira volta com `restaurar_da_lixeira`; uma edição volta com `versoes_da_nota` e `restaurar_versao`, e antes de voltar mostre a versão atual e a que vai voltar. Uma edição de trecho só volta dentro do prazo de versões do Drive, cerca de 30 dias ou 100 versões. Nota movida ou renomeada volta com `mover` ou `renomear` de novo, com os `[[links]]` corrigidos como num renomear, nota por nota e mostrado antes. "Desfaz a última triagem" é desfazer cada nota daquela triagem: liste-as e mostre o que volta antes de mexer. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
 
 ## aprender
 
@@ -139,3 +139,15 @@ releia a nota e compare com o que pretendia gravar; com achado estranho (frontma
 ## so_no_pc
 
 este pedido se faz no PC, com o plugin.
+
+## fora_do_inbox
+
+Gravar fora do Inbox por decisão sua, mesmo numa nota só, também se mostra antes; um pedido explícito que nomeia a nota e o dado continua sendo o aval (seção 4, "Pedido explícito já é o aval").
+
+## pessoa_padrao_frase
+
+a pessoa padrão declarada na nota de regras (`## Pessoa padrão`)
+
+## depois_do_fim_frase
+
+Depois do resumo

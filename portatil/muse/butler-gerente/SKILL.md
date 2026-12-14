@@ -1,6 +1,6 @@
 ---
 name: butler-gerente
-description: Gerente do vault do Obsidian. Use antes de qualquer escrita num vault do Butler, para todo pedido que cria, altera, move, renomeia, apaga ou arquiva notas, como "anota isso", "registra a troca de óleo", "tria o Inbox", "arquiva o projeto X", "remove isso", "desfaz a última triagem", "volta a nota X como estava ontem". Não use para consulta ("o que eu sei sobre X?", "ficou algo pendente?"), que é respondida direto, sem o gerente.
+description: Gerente do vault do Obsidian. Use antes de qualquer escrita num vault do Butler, para todo pedido que cria, altera, move, renomeia, apaga ou arquiva notas, como "anota isso", "registra a troca de óleo", "tria o Inbox", "arquiva o projeto X", "remove isso", "desfaz a última triagem" e "volta a nota X como estava ontem". Não use para consulta ("o que eu sei sobre X?", "ficou algo pendente?"), que é respondida direto, sem o gerente.
 ---
 <!-- Gerado por portatil/gerar.py a partir de plugins/butler/skills/gerente. Não edite: mude a fonte e gere de novo. -->
 
@@ -44,6 +44,7 @@ Todo pedido que altera o vault começa aqui, venha da conversa ou do nome de uma
 1. Antes de gravar, baixe a versão atual do `CLAUDE.md` da raiz do vault e da nota `Sistema/Regras do Butler.md` e siga o que elas mandam. Se notar uma mudança feita por fora (nota protegida que perdeu linhas, link que ficou sem destino), avise em uma linha, sem bloquear nem corrigir; uma cópia de conflito do sincronizador (`Nota (1).md`) é parada: pergunte qual versão vale antes de tocar em qualquer uma das duas.
 3. Depois de uma compactação: continue de onde parou e diga isso em uma linha. As notas com dúvida continuam no Inbox; não anote de novo a mesma dúvida.
 4. Como aqui não há histórico completo (a lixeira e as versões do Drive voltam só nota por nota), mostre antes de mover ou alterar várias notas.
+Gravar fora do Inbox por decisão sua, mesmo numa nota só, também se mostra antes; um pedido explícito que nomeia a nota e o dado continua sendo o aval (seção 4, "Pedido explícito já é o aval").
 5. **Mudança feita por fora** (no Obsidian, em outro aparelho) que você notar ao ler: dê um aviso de uma linha para cada uma, mesmo que o pedido não toque nessas notas, sem bloquear nem corrigir:
    - nota protegida que perdeu linhas ou foi apagada fora do Butler;
    - cópia de conflito do sincronizador (`Nota (1).md`). É uma parada: confira com o usuário qual versão vale antes de tocar em qualquer uma das duas;
@@ -68,7 +69,7 @@ Todo pedido que altera o vault começa aqui, venha da conversa ou do nome de uma
 
 1. **Nota protegida:** trocar, remover ou reescrever um dado que já está nela. Acrescentar não para.
 2. **Perda de informação ou de sentido em qualquer nota:** apagar uma nota, unir duas, sobrescrever conteúdo, substituir um dado confirmado. Uma nota é apagada sem parada, porque o conteúdo dela já está no destino: a nota do Inbox que a triagem acabou de fichar.
-3. **Dúvida de dono ou de destino:** o dono da nota (campo de pessoa, se o vault usa) ambíguo, ou pasta de destino incerta. Com `regras.pessoa_padrao` declarada, a nota nova nasce com ela sem perguntar; a parada fica para quando o conteúdo indicar outra pessoa.
+3. **Dúvida de dono ou de destino:** o dono da nota (campo de pessoa, se o vault usa) ambíguo, ou pasta de destino incerta. Com a pessoa padrão declarada na nota de regras (`## Pessoa padrão`), a nota nova nasce com ela sem perguntar; a parada fica para quando o conteúdo indicar outra pessoa.
 4. **Achado estranho na conferência** (seção 5).
 5. **O que o `CLAUDE.md` já manda avisar:** dado contraditório ou ambíguo, senha ou documento numa nota, cópia de conflito.
 6. **Pasta nova** que o `CLAUDE.md` não prevê.
@@ -109,14 +110,14 @@ Para gravar, edite uma cópia do texto baixado, conferindo que o trecho a trocar
 - **Resumo** de todo Lote e de toda Reforma, sempre neste formato:
   - **O que mudou**, nota por nota (de onde para onde, o que foi completado);
   - **O que ficou esperando você**, com a pergunta e o que você faria;
-  - Desfazer é nota por nota: o que foi para a lixeira volta com `files update` e `{"trashed": false}`; uma edição volta a uma versão anterior do histórico de versões do arquivo no Drive, e antes de voltar mostre a versão atual e a que vai voltar. O Drive só guarda as versões por cerca de 30 dias ou 100 versões: uma edição, ou uma reforma que reescreveu a nota inteira, só volta enquanto a versão anterior ainda estiver guardada. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
+  - Desfazer é nota por nota: o que foi para a lixeira volta com `files update` e `{"trashed": false}`; uma edição volta a uma versão anterior do histórico de versões do arquivo no Drive, e antes de voltar mostre a versão atual e a que vai voltar. O Drive só guarda as versões por cerca de 30 dias ou 100 versões: uma edição, ou uma reforma que reescreveu a nota inteira, só volta enquanto a versão anterior ainda estiver guardada. Nota movida ou renomeada volta movendo ou renomeando de novo, com os `[[links]]` corrigidos como num renomear, nota por nota e mostrado antes. "Desfaz a última triagem" é desfazer cada nota daquela triagem: liste-as e mostre o que volta antes de mexer. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
 
   No Direto, uma linha com o que mudou, sem "como desfazer": o desfazer vale do mesmo jeito, só não é anunciado a cada pedido.
 
 - Feche com o resumo no formato do gerente: no Direto, uma linha com o que mudou; num Lote ou numa Reforma, o que mudou nota por nota, o que ficou esperando o usuário e como desfazer cada nota (lixeira ou versão anterior), sem prometer desfazer o pedido inteiro. Pergunta que ficou sem resposta porque a conversa seguiu para outro assunto vira uma linha da nota de pendências, pela skill `butler-pendencias`.
 
 - No resumo vão só caminhos, títulos e decisões: nunca conteúdo de nota nem dado sensível.
-- Aplicar as respostas é um pedido novo, com o preâmbulo e as mesmas paradas. Depois do `fim`, qualquer correção ou acréscimo ("além disso", "na verdade"), mesmo na mesma nota e na mesma conversa, é pedido novo.
+- Aplicar as respostas é um pedido novo, com o preâmbulo e as mesmas paradas. Depois do resumo, qualquer correção ou acréscimo ("além disso", "na verdade"), mesmo na mesma nota e na mesma conversa, é pedido novo.
 - **Pergunta sem resposta:** se o usuário seguir para outro assunto sem responder, ou disser "depois", a pergunta vira uma linha da nota de pendências pela skill `butler-pendencias`. Enquanto a conversa ainda está nela, não vira.
 
 ## 7. Aprender com o uso
@@ -128,7 +129,7 @@ Quando o usuário disser "isso eu queria ter visto antes", "isso não precisa pe
 
 ## 8. Desfazer
 
-Desfazer é nota por nota: o que foi para a lixeira volta com `files update` e `{"trashed": false}`; uma edição volta a uma versão anterior do histórico de versões do arquivo no Drive, e antes de voltar mostre a versão atual e a que vai voltar. O Drive só guarda as versões por cerca de 30 dias ou 100 versões: uma edição, ou uma reforma que reescreveu a nota inteira, só volta enquanto a versão anterior ainda estiver guardada. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
+Desfazer é nota por nota: o que foi para a lixeira volta com `files update` e `{"trashed": false}`; uma edição volta a uma versão anterior do histórico de versões do arquivo no Drive, e antes de voltar mostre a versão atual e a que vai voltar. O Drive só guarda as versões por cerca de 30 dias ou 100 versões: uma edição, ou uma reforma que reescreveu a nota inteira, só volta enquanto a versão anterior ainda estiver guardada. Nota movida ou renomeada volta movendo ou renomeando de novo, com os `[[links]]` corrigidos como num renomear, nota por nota e mostrado antes. "Desfaz a última triagem" é desfazer cada nota daquela triagem: liste-as e mostre o que volta antes de mexer. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
 
 ## 9. Rotinas
 

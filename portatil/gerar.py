@@ -16,7 +16,8 @@ com sufixo `_passo`, uma frase no imperativo que abre um passo numerado (ex.: `g
 
 `portatil/skills.json`: `{"<skill>": {"referencias": ["<r>", ...], "tirar_da_descricao": ["<trecho exato>", ...]}}`.
 `referencias` lista os `references/<r>.md` da skill que a portátil leva; `tirar_da_descricao` os trechos exatos que a
-descrição do plugin tem e a portátil não deve ter.
+descrição do plugin tem e a portátil não deve ter. Um item `["<trecho>", "<troca>"]` troca o trecho em vez de tirar
+(ex.: devolver o "e" antes do último item de uma lista que perdeu o fim).
 
 Saída: `portatil/<ambiente>/butler-<skill>/SKILL.md` e `references/<r>.md`. A referência de outra skill portada, citada
 pelo caminho do plugin, é copiada junto. Nada do que só existe no plugin (`sobras`) pode sobrar no arquivo gerado.
@@ -37,7 +38,7 @@ CAPACIDADES = ("preambulo", "preambulo_frase", "regras_frase", "ler", "gravar", 
                "conferir", "conferir_frase", "desfazer", "aprender", "sensivel", "pesquisar", "conferir_dados",
                "conferir_dados_frase", "diferencas_frase", "modo_direto",
                "sem_historico_frase", "bastidores", "lote_frase", "mudanca_de_fora_frase", "conferir_depois_frase",
-               "so_no_pc")
+               "so_no_pc", "fora_do_inbox", "pessoa_padrao_frase", "depois_do_fim_frase")
 AMBIENTES = ("muse", "claude-ai")
 
 _TOKEN = r"<!--\s*(?:acesso:\s*[\w-]+|/acesso|so-plugin|/so-plugin)\s*-->"
@@ -147,10 +148,11 @@ def trocar_nomes(texto):
 
 
 def descricao_portatil(descricao, tirar):
-    for trecho in tirar:
+    for item in tirar:
+        trecho, troca = (item, "") if isinstance(item, str) else item
         if trecho not in descricao:
             raise ValueError(f"trecho não está na descrição: {trecho!r}")
-        descricao = descricao.replace(trecho, "", 1)
+        descricao = descricao.replace(trecho, troca, 1)
     descricao = re.sub(r",(\s*,)+", ",", descricao)
     descricao = re.sub(r";(\s*;)+", ";", descricao)
     descricao = re.sub(r"[ \t]{2,}", " ", descricao)

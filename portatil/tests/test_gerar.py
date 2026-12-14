@@ -128,6 +128,12 @@ def test_tirar_da_descricao_ausente_falha():
     falha(gerar.descricao_portatil, "Faz X.", ["Y"])
 
 
+def test_trocar_na_descricao():
+    descricao = 'Faz X, como "a", "b", "c" e "d".'
+    assert gerar.descricao_portatil(descricao, [' e "d"', ['", "c"', '" e "c"']]) == 'Faz X, como "a", "b" e "c".'
+    falha(gerar.descricao_portatil, "Faz X.", [["Y", "Z"]])
+
+
 def test_sobras():
     casos = ["use `B ponto` aqui", "`B`", "${CLAUDE_PLUGIN_ROOT}/x", "rode butler.py fim", "sh python.sh",
              "CLAUDE_SESSION_ID", "$ARGUMENTS", "chame /butler:triagem", "<!-- acesso: x -->",

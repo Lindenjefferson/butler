@@ -39,4 +39,4 @@ A nota do Inbox segue como nota nova (tira o campo `relacionada`) e é triada pe
 
 ## Como desfazer
 
-Desfazer é nota por nota: o que foi para a lixeira volta com `restaurar_da_lixeira`; uma edição volta com `versoes_da_nota` e `restaurar_versao`, e antes de voltar mostre a versão atual e a que vai voltar. Uma edição de trecho só volta dentro do prazo de versões do Drive, cerca de 30 dias ou 100 versões. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
+Desfazer é nota por nota: o que foi para a lixeira volta com `restaurar_da_lixeira`; uma edição volta com `versoes_da_nota` e `restaurar_versao`, e antes de voltar mostre a versão atual e a que vai voltar. Uma edição de trecho só volta dentro do prazo de versões do Drive, cerca de 30 dias ou 100 versões. Nota movida ou renomeada volta com `mover` ou `renomear` de novo, com os `[[links]]` corrigidos como num renomear, nota por nota e mostrado antes. "Desfaz a última triagem" é desfazer cada nota daquela triagem: liste-as e mostre o que volta antes de mexer. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.

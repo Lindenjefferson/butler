@@ -25,7 +25,8 @@ PORTADAS_NESTA_ENTREGA = {"gerente", "triagem", "pendencias", "novidades", "redi
 # O que não depende do ambiente: o mesmo texto nos dois adaptadores.
 CAPACIDADES_COMUNS = ("ponto", "duvida", "duvida_frase", "fim", "conferir", "conferir_frase", "sensivel", "pesquisar",
                       "conferir_dados", "conferir_dados_frase", "modo_direto", "sem_historico_frase", "lote_frase",
-                      "mudanca_de_fora_frase", "conferir_depois_frase", "so_no_pc")
+                      "mudanca_de_fora_frase", "conferir_depois_frase", "so_no_pc",
+                      "fora_do_inbox", "pessoa_padrao_frase", "depois_do_fim_frase")
 
 
 def _arquivos(raiz):
