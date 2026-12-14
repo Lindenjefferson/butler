@@ -34,7 +34,7 @@ import zipfile
 
 CAPACIDADES = ("preambulo", "preambulo_frase", "ler", "gravar", "gravar_frase", "gravar_passo", "criar", "mover",
                "renomear", "apagar", "ponto", "duvida", "fim", "conferir", "desfazer", "aprender", "sensivel",
-               "pesquisar", "conferir_dados")
+               "pesquisar", "conferir_dados", "diferencas_frase")
 AMBIENTES = ("muse", "claude-ai")
 
 _TOKEN = r"<!--\s*(?:acesso:\s*[\w-]+|/acesso|so-plugin|/so-plugin)\s*-->"

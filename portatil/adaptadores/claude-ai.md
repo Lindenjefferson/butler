@@ -81,3 +81,7 @@ Pesquisa na web vai para um subagente só de leitura, se o ambiente tiver um; se
 ## conferir_dados
 
 Antes de trocar o texto de uma nota pelo proposto, compare à mão os números, as datas, os links e os nomes da nota com os da proposta: nenhum pode sumir nem mudar sem o usuário ver.
+
+## diferencas_frase
+
+o que o passo anterior achou de diferente (dado que sumiu ou que entrou)
