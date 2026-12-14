@@ -21,6 +21,14 @@ Para ler uma nota, baixe a versão atual do arquivo pelo Drive e guarde, junto c
 
 Para gravar, edite uma cópia do texto baixado, conferindo que o trecho a trocar aparece uma única vez (se aparecer mais de uma, amplie o trecho); mantenha a quebra de linha (CRLF ou LF) e o UTF-8 do original; antes de enviar, confira que a nota não mudou desde a leitura (se mudou, não sobrescreva: releia e pergunte); grave no mesmo arquivo, com o mesmo ID, nunca como arquivo novo; depois baixe de novo e compare com o que pretendia gravar.
 
+## gravar_frase
+
+edição segura (no mesmo arquivo, mantendo a quebra de linha e o UTF-8, sem sobrescrever se a nota mudou desde a leitura: aí releia e pergunte)
+
+## gravar_passo
+
+Grave no mesmo arquivo, mantendo a quebra de linha e o UTF-8 e sem sobrescrever se a nota mudou desde a leitura (aí releia e pergunte); depois baixe de novo e compare com o que pretendia gravar
+
 ## criar
 
 Para criar uma nota, confira antes se a pasta já tem um arquivo com o mesmo nome, sem diferença de maiúsculas e minúsculas; se tiver, pare e pergunte, sem trocar o nome sozinho nem sobrescrever. A nota nova é um `.md` em UTF-8 dentro da pasta de destino.
@@ -55,7 +63,7 @@ Antes de alterar, veja pela nota de regras se a nota é protegida ou de formato 
 
 ## desfazer
 
-Desfazer é nota por nota: o que foi para a lixeira volta com `files update` e `{"trashed": false}`; uma edição volta a uma versão anterior do histórico de versões do arquivo no Drive, e antes de voltar mostre a versão atual e a que vai voltar. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
+Desfazer é nota por nota: o que foi para a lixeira volta com `files update` e `{"trashed": false}`; uma edição volta a uma versão anterior do histórico de versões do arquivo no Drive, e antes de voltar mostre a versão atual e a que vai voltar. O Drive só guarda as versões por cerca de 30 dias ou 100 versões: uma edição, ou uma reforma que reescreveu a nota inteira, só volta enquanto a versão anterior ainda estiver guardada. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
 
 ## aprender
 

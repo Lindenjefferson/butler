@@ -29,11 +29,11 @@ O que entra: o que o usuário mandar deixar para depois e as perguntas do Butler
 
 1. Primeiro, confira se as ferramentas do Vault MCP (`ler_regras`, `ler_nota`, `editar_trecho` e as demais) estão nesta conversa. Sem elas, diga em uma linha que daqui não alcança o vault e ofereça o texto pronto para o usuário anotar depois; nunca grave por outro conector. Com elas, chame `ler_regras` antes de gravar e siga o `CLAUDE.md` e a nota de regras que ela devolve.
 2. Acrescente a linha no fim de `## Itens`. É acréscimo: segue direto.
-3. Feche com o resumo no formato do gerente: no Direto, uma linha com o que mudou; num Lote ou numa Reforma, o que mudou nota por nota, o que ficou esperando o usuário e como desfazer cada nota (lixeira ou versão anterior), sem prometer desfazer o pedido inteiro. Pergunta que ficou sem resposta porque a conversa seguiu para outro assunto vira uma linha da nota de pendências, pela skill `butler-pendencias`.
+3. Grave com `editar_trecho` e a `versao` lida (em `CONFLITO`, não insista: releia e pergunte); depois releia com `ler_nota` e compare com o que pretendia gravar, e confirme em uma linha.
 
 ## Fazendo
 
-"Tô fazendo X", "comecei X": a linha ganha `(fazendo)`. "Parei", "deixa pra depois": o marcador sai e a linha fica. Se o item ainda não está na nota, entra já com o marcador. Não é parada (nada se perde): `ler_regras` (sem as ferramentas do Vault MCP na conversa, não grave: ofereça o texto pronto), edição, e uma linha de confirmação.
+"Tô fazendo X", "comecei X": a linha ganha `(fazendo)`. "Parei", "deixa pra depois": o marcador sai e a linha fica. Se o item ainda não está na nota, entra já com o marcador. Não é parada (nada se perde): `ler_regras` (sem as ferramentas do Vault MCP na conversa, não grave: ofereça o texto pronto), edição com `editar_trecho` e a `versao` lida (em `CONFLITO`, não insista: releia e pergunte), e uma linha de confirmação.
 
 ## Consultar
 
@@ -44,4 +44,4 @@ O que entra: o que o usuário mandar deixar para depois e as perguntas do Butler
 - Quando o usuário disser que foi feito ou que desistiu, a linha sai sem deixar marca.
 - **Nunca tire um item por achar que foi resolvido:** pergunte.
 - A exceção é a pergunta do próprio Butler: quando o usuário responde, a linha dela sai.
-- Mudar ou tirar a linha: `ler_regras` (sem as ferramentas do Vault MCP na conversa, não grave: ofereça o texto pronto), edição.
+- Mudar ou tirar a linha: `ler_regras` (sem as ferramentas do Vault MCP na conversa, não grave: ofereça o texto pronto), edição com `editar_trecho` e a `versao` lida (em `CONFLITO`, não insista: releia e pergunte).

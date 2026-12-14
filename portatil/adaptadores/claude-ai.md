@@ -22,6 +22,14 @@ Leia com `ler_nota` e guarde a `versao` que ela devolve: toda troca de conteúdo
 
 Edite com `editar_trecho`, mandando a `versao` lida e um trecho exato que aparece uma vez só; `substituir_conteudo` fica para a reforma da nota inteira. `CONFLITO`: a nota mudou desde a leitura; não insista: releia com `ler_nota` e pergunte. `TRECHO_NAO_UNICO`: amplie o trecho até ele aparecer uma vez só. `PROTEGIDA`: a nota só muda pelo PC; diga isso em uma linha. `RECONECTAR`: peça ao usuário para reconectar o Vault MCP, sem gravar por outro caminho. Depois de gravar, releia e compare com o que pretendia gravar.
 
+## gravar_frase
+
+edição com `editar_trecho` e a `versao` lida (em `CONFLITO`, não insista: releia e pergunte)
+
+## gravar_passo
+
+Grave com `editar_trecho` e a `versao` lida (em `CONFLITO`, não insista: releia e pergunte); depois releia com `ler_nota` e compare com o que pretendia gravar
+
 ## criar
 
 Crie com `criar_nota`. `JA_EXISTE` é parada: a pasta já tem uma nota com esse nome, e a resposta aponta qual; mostre ao usuário e pergunte, sem trocar o nome sozinho.

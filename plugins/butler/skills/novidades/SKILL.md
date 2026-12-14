@@ -23,7 +23,7 @@ Seção `## Itens`, com um subtítulo por nota de destino (`### [[Nota de destin
 ## Entrar
 
 - **Pela triagem,** logo depois de mover uma nota<!-- so-plugin --> (ver o passo dela no `skills/triagem/SKILL.md`)<!-- /so-plugin -->. A escrita entra no mesmo pedido<!-- so-plugin --> e no mesmo `B ponto` daquela nota<!-- /so-plugin -->.
-- **Por pedido explícito do usuário,** para o que já está numa nota do vault: <!-- acesso: preambulo_frase -->preâmbulo do gerente<!-- /acesso -->, uma linha sob o subtítulo da nota (`### [[Nota]]`, ou `### [[Nota#Seção]]` quando ele nomear um trecho), com um resumo de 1 frase tirado da nota<!-- so-plugin -->, `B fim --arquivos <nota>`<!-- /so-plugin -->.<!-- so-plugin --> "O que triamos hoje" sai de `B pedidos --desde hoje`.<!-- /so-plugin --> É acréscimo: segue direto.
+- **Por pedido explícito do usuário,** para o que já está numa nota do vault: <!-- acesso: preambulo_frase -->preâmbulo do gerente<!-- /acesso -->, uma linha sob o subtítulo da nota (`### [[Nota]]`, ou `### [[Nota#Seção]]` quando ele nomear um trecho), com um resumo de 1 frase tirado da nota, <!-- acesso: gravar_frase -->`B fim --arquivos <nota>`<!-- /acesso -->.<!-- so-plugin --> "O que triamos hoje" sai de `B pedidos --desde hoje`.<!-- /so-plugin --> É acréscimo: segue direto.
 - O que não é uma nota do vault (uma coisa a fazer, uma ideia solta) não entra aqui: ofereça, em uma linha, guardar como pendência (`butler:pendencias`).
 - Outra skill nunca acrescenta por conta própria.
 
@@ -35,4 +35,4 @@ Seção `## Itens`, com um subtítulo por nota de destino (`### [[Nota de destin
 
 - O usuário diz que já viu um item, um assunto (a seção inteira) "já vi tudo" ou "pode limpar tudo": a(s) linha(s) saem sem deixar marca.<!-- so-plugin --> O histórico guarda o que saiu.<!-- /so-plugin -->
 - **Nunca tire um item por achar que o usuário já deve ter visto:** pergunte ou espere o aviso dele.
-- Tirar a(s) linha(s): <!-- acesso: preambulo_frase -->preâmbulo do gerente<!-- /acesso -->, edição<!-- so-plugin -->, `B fim --arquivos <nota>`<!-- /so-plugin -->.
+- Tirar a(s) linha(s): <!-- acesso: preambulo_frase -->preâmbulo do gerente<!-- /acesso -->, <!-- acesso: gravar_frase -->edição<!-- /acesso --><!-- so-plugin -->, `B fim --arquivos <nota>`<!-- /so-plugin -->.

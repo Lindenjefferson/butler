@@ -28,11 +28,11 @@ O que entra: o que o usuário mandar deixar para depois e as perguntas do Butler
 
 1. <!-- acesso: preambulo -->Preâmbulo do gerente.<!-- /acesso -->
 2. Acrescente a linha no fim de `## Itens`. É acréscimo: segue direto.
-3. <!-- acesso: fim -->`B fim --arquivos <nota>`, e confirme em uma linha.<!-- /acesso -->
+3. <!-- acesso: gravar_passo -->`B fim --arquivos <nota>`<!-- /acesso -->, e confirme em uma linha.
 
 ## Fazendo
 
-"Tô fazendo X", "comecei X": a linha ganha `(fazendo)`. "Parei", "deixa pra depois": o marcador sai e a linha fica. Se o item ainda não está na nota, entra já com o marcador. Não é parada (nada se perde): <!-- acesso: preambulo_frase -->preâmbulo<!-- /acesso -->, edição, <!-- so-plugin -->`B fim --arquivos <nota>`, <!-- /so-plugin -->e uma linha de confirmação.
+"Tô fazendo X", "comecei X": a linha ganha `(fazendo)`. "Parei", "deixa pra depois": o marcador sai e a linha fica. Se o item ainda não está na nota, entra já com o marcador. Não é parada (nada se perde): <!-- acesso: preambulo_frase -->preâmbulo<!-- /acesso -->, <!-- acesso: gravar_frase -->edição<!-- /acesso -->, <!-- so-plugin -->`B fim --arquivos <nota>`, <!-- /so-plugin -->e uma linha de confirmação.
 
 ## Consultar
 
@@ -43,7 +43,7 @@ O que entra: o que o usuário mandar deixar para depois e as perguntas do Butler
 - Quando o usuário disser que foi feito ou que desistiu, a linha sai sem deixar marca.<!-- so-plugin --> O histórico guarda o que saiu.<!-- /so-plugin -->
 - **Nunca tire um item por achar que foi resolvido:** pergunte.
 - A exceção é a pergunta do próprio Butler: quando o usuário responde, a linha dela sai.
-- Mudar ou tirar a linha: <!-- acesso: preambulo_frase -->preâmbulo<!-- /acesso -->, edição<!-- so-plugin -->, `B fim --arquivos <nota>`<!-- /so-plugin -->.
+- Mudar ou tirar a linha: <!-- acesso: preambulo_frase -->preâmbulo<!-- /acesso -->, <!-- acesso: gravar_frase -->edição<!-- /acesso --><!-- so-plugin -->, `B fim --arquivos <nota>`<!-- /so-plugin -->.
 
 <!-- so-plugin -->
 ## O que já estava na memória do Claude

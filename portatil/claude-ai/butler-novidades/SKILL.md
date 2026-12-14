@@ -24,7 +24,7 @@ Seção `## Itens`, com um subtítulo por nota de destino (`### [[Nota de destin
 ## Entrar
 
 - **Pela triagem,** logo depois de mover uma nota. A escrita entra no mesmo pedido.
-- **Por pedido explícito do usuário,** para o que já está numa nota do vault: `ler_regras` (sem as ferramentas do Vault MCP na conversa, não grave: ofereça o texto pronto), uma linha sob o subtítulo da nota (`### [[Nota]]`, ou `### [[Nota#Seção]]` quando ele nomear um trecho), com um resumo de 1 frase tirado da nota. É acréscimo: segue direto.
+- **Por pedido explícito do usuário,** para o que já está numa nota do vault: `ler_regras` (sem as ferramentas do Vault MCP na conversa, não grave: ofereça o texto pronto), uma linha sob o subtítulo da nota (`### [[Nota]]`, ou `### [[Nota#Seção]]` quando ele nomear um trecho), com um resumo de 1 frase tirado da nota, edição com `editar_trecho` e a `versao` lida (em `CONFLITO`, não insista: releia e pergunte). É acréscimo: segue direto.
 - O que não é uma nota do vault (uma coisa a fazer, uma ideia solta) não entra aqui: ofereça, em uma linha, guardar como pendência (`butler-pendencias`).
 - Outra skill nunca acrescenta por conta própria.
 
@@ -36,4 +36,4 @@ Seção `## Itens`, com um subtítulo por nota de destino (`### [[Nota de destin
 
 - O usuário diz que já viu um item, um assunto (a seção inteira) "já vi tudo" ou "pode limpar tudo": a(s) linha(s) saem sem deixar marca.
 - **Nunca tire um item por achar que o usuário já deve ter visto:** pergunte ou espere o aviso dele.
-- Tirar a(s) linha(s): `ler_regras` (sem as ferramentas do Vault MCP na conversa, não grave: ofereça o texto pronto), edição.
+- Tirar a(s) linha(s): `ler_regras` (sem as ferramentas do Vault MCP na conversa, não grave: ofereça o texto pronto), edição com `editar_trecho` e a `versao` lida (em `CONFLITO`, não insista: releia e pergunte).
