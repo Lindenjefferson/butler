@@ -36,7 +36,8 @@ CAPACIDADES = ("preambulo", "preambulo_frase", "regras_frase", "ler", "gravar", 
                "mover", "mover_frase", "renomear", "apagar", "apagar_frase", "ponto", "duvida", "duvida_frase", "fim",
                "conferir", "conferir_frase", "desfazer", "aprender", "sensivel", "pesquisar", "conferir_dados",
                "conferir_dados_frase", "diferencas_frase", "modo_direto",
-               "sem_historico_frase")
+               "sem_historico_frase", "bastidores", "lote_frase", "mudanca_de_fora_frase", "conferir_depois_frase",
+               "so_no_pc")
 AMBIENTES = ("muse", "claude-ai")
 
 _TOKEN = r"<!--\s*(?:acesso:\s*[\w-]+|/acesso|so-plugin|/so-plugin)\s*-->"

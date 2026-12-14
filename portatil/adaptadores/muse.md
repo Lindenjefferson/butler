@@ -4,7 +4,8 @@ O vault é uma pasta no Google Drive, e o Muse lê e grava os arquivos `.md` pel
 nem histórico git. Cada seção abaixo é o texto que entra na skill portátil no lugar do que o plugin faz; o texto de
 cada uma fica numa linha só, para servir como parágrafo ou como item de lista. As seções que não dependem do
 ambiente (`ponto`, `duvida`, `fim`, `conferir`, `sensivel`, `pesquisar`, `conferir_dados`, as formas `_frase`
-delas, `modo_direto` e `sem_historico_frase`) são iguais às do adaptador `claude-ai`.
+delas, `modo_direto`, `sem_historico_frase`, `lote_frase`, `mudanca_de_fora_frase`, `conferir_depois_frase` e
+`so_no_pc`) são iguais às do adaptador `claude-ai`.
 
 ## preambulo
 
@@ -52,7 +53,7 @@ Renomear fora do Obsidian quebra os `[[links]]`: depois de trocar o nome do arqu
 
 ## apagar
 
-Apagar é só mandar para a lixeira do Drive: `files update` com `{"trashed": true}`, um item por vez, conferindo que o item ficou com `trashed = true` antes de dizer que foi. Nunca use `files delete`, que é exclusão definitiva, sem lixeira e sem volta. Nunca mande uma pasta inteira para a lixeira sem o usuário ter pedido aquela pasta pelo nome.
+Apagar é só mandar para a lixeira do Drive: `files update` com `{"trashed": true}`, um item por vez, conferindo que o item ficou com `trashed = true` antes de dizer que foi. Nunca use `files delete`, que é exclusão definitiva, sem lixeira e sem volta. Nunca mande uma pasta inteira para a lixeira sem o usuário ter pedido aquela pasta pelo nome. Depois, busque no vault os `[[links]]` para a nota que saiu e tire-os no mesmo pedido, como menção; em nota protegida ou registro vale a regra da nota: a linha fica e o texto deixa de apontar.
 
 ## apagar_frase
 
@@ -117,3 +118,23 @@ não existe aqui: mesmo quando o pedido disser "tria sozinho", "sem confirmar" o
 ## sem_historico_frase
 
 Como aqui não há histórico completo (a lixeira e as versões do Drive voltam só nota por nota), mostre
+
+## bastidores
+
+Nas respostas ao usuário, nunca mostre IDs do Drive, chamadas da API nem caminhos internos: diga o que ele pode pedir em palavras ("diga *arquiva a ideia X*", "diga *volta a nota X como estava ontem*").
+
+## lote_frase
+
+Mostre antes o plano, com as notas e o que muda em cada uma, e espere o aval, porque aqui não há histórico completo para desfazer um lote (a lixeira e as versões do Drive voltam nota por nota); depois conduza nota por nota, sem parar entre elas.
+
+## mudanca_de_fora_frase
+
+**Mudança feita por fora** (no Obsidian, em outro aparelho) que você notar ao ler: dê um aviso de uma linha para cada uma
+
+## conferir_depois_frase
+
+releia a nota e compare com o que pretendia gravar; com achado estranho (frontmatter incompleto, link quebrado, dado que contradiz a nota)
+
+## so_no_pc
+
+este pedido se faz no PC, com o plugin.
