@@ -24,7 +24,7 @@ import test_plugin_integrity as integridade  # noqa: E402
 PORTADAS_NESTA_ENTREGA = {"gerente", "triagem", "pendencias", "novidades", "redigir"}
 # O que não depende do ambiente: o mesmo texto nos dois adaptadores.
 CAPACIDADES_COMUNS = ("ponto", "duvida", "duvida_frase", "fim", "conferir", "conferir_frase", "sensivel", "pesquisar",
-                      "conferir_dados", "conferir_dados_frase")
+                      "conferir_dados", "conferir_dados_frase", "modo_direto", "sem_historico_frase")
 
 
 def _arquivos(raiz):

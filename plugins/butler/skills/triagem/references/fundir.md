@@ -10,7 +10,7 @@ O roteiro de fichar (`fichar.md`, nesta pasta) grava direto, sem perguntar, porq
 
 ## Quando entra
 
-A triagem passa para cá toda nota do Inbox que tiver o campo de relacionada (o `CLAUDE.md` do vault define o nome do campo, normalmente `relacionada: "[[Nome da nota]]"`). No modo com plano, **Propor** é a linha ❓ da nota no plano do grupo<!-- so-plugin --> (sem `B duvida`)<!-- /so-plugin -->, e **Aplicar** roda no pedido do próprio grupo quando o usuário citar a nota ("une a 5"). Sem resposta, a nota fica no Inbox e a dúvida é anotada <!-- acesso: duvida_frase -->com `B duvida`<!-- /acesso -->. No modo direto, vale o que segue. Duas chamadas possíveis:
+A triagem passa para cá toda nota do Inbox que tiver o campo de relacionada (o `CLAUDE.md` do vault define o nome do campo, normalmente `relacionada: "[[Nome da nota]]"`). No modo com plano, **Propor** é a linha ❓ da nota no plano do grupo<!-- so-plugin --> (sem `B duvida`)<!-- /so-plugin -->, e **Aplicar** roda no pedido do próprio grupo quando o usuário citar a nota ("une a 5"). Sem resposta, a nota fica no Inbox e a dúvida é anotada <!-- acesso: duvida_frase -->com `B duvida`<!-- /acesso -->.<!-- so-plugin --> No modo direto, vale o que segue.<!-- /so-plugin --> Duas chamadas possíveis:
 
 1. **Propor** (durante a passada normal da triagem, nota por nota): monte a proposta e anote a dúvida <!-- acesso: duvida_frase -->com `B duvida`<!-- /acesso -->, como a triagem já faz para todo destino incerto. A nota de Inbox não é tocada ainda — ela continua lá até o usuário responder.
 2. **Aplicar** (num pedido novo, depois que o usuário respondeu as perguntas do fim de uma triagem): executa de fato a decisão que o usuário deu para aquela dúvida.
@@ -30,6 +30,8 @@ Só roda quando o usuário já respondeu que sim, nesta dúvida específica (nun
 2. **Reler a nota relacionada logo antes de escrever.** Mudou desde que você leu: releia e funda sobre o texto novo.
 3. **Escrever a seção nova**, no fim da nota ou perto de uma seção parecida, com o conteúdo inteiro da nota do Inbox (não um resumo de uma linha — isso é o que diferencia do roteiro de fichar), na forma da skill `butler:redigir`: a trilha de garimpo sai, os dados e os links ficam. Sem data no texto, se o `CLAUDE.md` pedir assim: atualize só o `updated`. Acrescente a URL de origem ao `source` da nota relacionada (vira lista), se ainda não estiver lá.
 4. **Apagar a nota do Inbox.** O conteúdo dela já está, inteiro, na seção nova — não é perda de informação, é o fim esperado da fusão que o usuário acabou de confirmar.
+   <!-- acesso: apagar -->
+   <!-- /acesso -->
 5. **Registro de links**, se a nota do Inbox vier de um link: o destino da linha passa a ser o título da nota relacionada, status conforme a regra da nota do registro para "movida/unida".
 
 ## Com o não

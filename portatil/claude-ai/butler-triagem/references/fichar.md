@@ -52,3 +52,7 @@ Para cada nota fichada (ou "já estava"):
 - no resumo final da triagem, junta os fichados numa linha só: "Fichados: 2 filmes em `<lista>`, 1 seção em `<nota de viagem>`; 1 já estava".
 
 Desfazer é nota por nota: o que foi para a lixeira volta com `restaurar_da_lixeira`; uma edição volta com `versoes_da_nota` e `restaurar_versao`, e antes de voltar mostre a versão atual e a que vai voltar. Uma edição de trecho só volta dentro do prazo de versões do Drive, cerca de 30 dias ou 100 versões. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
+
+## Sem histórico
+
+Gravar fora do Inbox é alterar (ou criar) uma nota fora dele. Como aqui não há histórico completo (a lixeira e as versões do Drive voltam só nota por nota), mostre o item e o destino antes de gravar e espere o sim, como manda o modo sem histórico do gerente.

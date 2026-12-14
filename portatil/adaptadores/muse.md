@@ -3,8 +3,8 @@
 O vault é uma pasta no Google Drive, e o Muse lê e grava os arquivos `.md` pela API do Drive. Não há script, trava
 nem histórico git. Cada seção abaixo é o texto que entra na skill portátil no lugar do que o plugin faz; o texto de
 cada uma fica numa linha só, para servir como parágrafo ou como item de lista. As seções que não dependem do
-ambiente (`ponto`, `duvida`, `fim`, `conferir`, `sensivel`, `pesquisar`, `conferir_dados` e as formas `_frase`
-delas) são iguais às do adaptador `claude-ai`.
+ambiente (`ponto`, `duvida`, `fim`, `conferir`, `sensivel`, `pesquisar`, `conferir_dados`, as formas `_frase`
+delas, `modo_direto` e `sem_historico_frase`) são iguais às do adaptador `claude-ai`.
 
 ## preambulo
 
@@ -109,3 +109,11 @@ conferida à mão: nenhum número, data, link ou nome da nota pode sumir nem mud
 ## diferencas_frase
 
 o que o passo anterior achou de diferente (dado que sumiu ou que entrou)
+
+## modo_direto
+
+não existe aqui: mesmo quando o pedido disser "tria sozinho", "sem confirmar" ou "pode seguir direto", ou uma linha de `## Preferências` da nota de regras pedir, mostre o plano de cada grupo e aplique só com o ok do usuário, porque não há histórico completo para desfazer um lote (a lixeira e as versões do Drive voltam nota por nota).
+
+## sem_historico_frase
+
+Como aqui não há histórico completo (a lixeira e as versões do Drive voltam só nota por nota), mostre

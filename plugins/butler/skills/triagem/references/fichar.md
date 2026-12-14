@@ -62,8 +62,6 @@ Para cada nota fichada (ou "já estava"):
 "Desfaz a última triagem" desfaz o fichamento junto: o item sai da lista ou a seção some da nota, a nota criada do zero some (ou volta a existir só com o que tinha antes), a nota do Inbox volta, e uma edição que o usuário fez depois em outro trecho do destino fica.
 <!-- /acesso -->
 
-<!-- so-plugin -->
 ## Sem histórico
 
-Gravar fora do Inbox é alterar (ou criar) uma nota fora dele. Sem o histórico funcionando (`historico_ok: false` no preâmbulo da triagem), mostre o item e o destino antes de gravar e espere o sim, como manda o modo sem histórico do gerente.
-<!-- /so-plugin -->
+Gravar fora do Inbox é alterar (ou criar) uma nota fora dele. <!-- acesso: sem_historico_frase -->Sem o histórico funcionando (`historico_ok: false` no preâmbulo da triagem), mostre<!-- /acesso --> o item e o destino antes de gravar e espere o sim, como manda o modo sem histórico do gerente.
