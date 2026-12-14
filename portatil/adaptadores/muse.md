@@ -5,7 +5,8 @@ nem histórico git. Cada seção abaixo é o texto que entra na skill portátil 
 cada uma fica numa linha só, para servir como parágrafo ou como item de lista. As seções que não dependem do
 ambiente (`ponto`, `duvida`, `fim`, `conferir`, `sensivel`, `pesquisar`, `conferir_dados`, as formas `_frase`
 delas, `modo_direto`, `sem_historico_frase`, `lote_frase`, `mudanca_de_fora_frase`, `conferir_depois_frase`,
-`so_no_pc`, `fora_do_inbox`, `pessoa_padrao_frase` e `depois_do_fim_frase`) são iguais às do adaptador `claude-ai`.
+`so_no_pc`, `fora_do_inbox`, `pessoa_padrao_frase`, `depois_do_fim_frase`, `desfazer_frase`, `liberar_sensivel`,
+`plano_do_grupo_frase` e `fichar_nome_frase`) são iguais às do adaptador `claude-ai`.
 
 ## preambulo
 
@@ -49,11 +50,11 @@ trocando a pasta-pai do arquivo (`addParents` e `removeParents`), sem copiar nem
 
 ## renomear
 
-Renomear fora do Obsidian quebra os `[[links]]`: depois de trocar o nome do arquivo (mesmo ID), busque no vault cada forma do nome antigo (`[[Nome]]`, `[[Nome|apelido]]`, `[[Nome#seção]]`, `![[Nome]]` e a forma com caminho) e corrija uma por uma, mantendo apelido e seção; acerte o `title` e o H1 da própria nota quando eram iguais ao nome antigo. Liste no resumo as notas cujos links mudaram.
+Renomear fora do Obsidian quebra os `[[links]]`: depois de trocar o nome do arquivo (mesmo ID), busque no vault cada forma do nome antigo (`[[Nome]]`, `[[Nome|apelido]]`, `[[Nome#seção]]`, `![[Nome]]` e a forma com caminho) e corrija uma por uma, mantendo apelido e seção; acerte o `title` e o H1 da própria nota quando eram iguais ao nome antigo. Se a busca do Drive não achar os links, leia as notas das pastas do vault à procura deles ou avise que a lista pode estar incompleta. Liste no resumo as notas cujos links mudaram.
 
 ## apagar
 
-Apagar é só mandar para a lixeira do Drive: `files update` com `{"trashed": true}`, um item por vez, conferindo que o item ficou com `trashed = true` antes de dizer que foi. Nunca use `files delete`, que é exclusão definitiva, sem lixeira e sem volta. Nunca mande uma pasta inteira para a lixeira sem o usuário ter pedido aquela pasta pelo nome. Depois, busque no vault os `[[links]]` para a nota que saiu e tire-os no mesmo pedido, como menção; em nota protegida ou registro vale a regra da nota: a linha fica e o texto deixa de apontar.
+Apagar é só mandar para a lixeira do Drive: `files update` com `{"trashed": true}`, um item por vez, conferindo que o item ficou com `trashed = true` antes de dizer que foi. Nunca use `files delete`, que é exclusão definitiva, sem lixeira e sem volta. Uma pasta só vai para a lixeira se o usuário a pediu pelo nome ou se o `CLAUDE.md` manda tirar pasta vazia, e só vazia: antes, liste os filhos dela sem filtro (anexos, arquivos que não são nota e os que começam com ponto contam); com algum, deixe a pasta e diga isso. Depois, busque no vault os `[[links]]` para a nota que saiu e tire-os no mesmo pedido, como menção; em nota protegida ou registro vale a regra da nota: a linha fica e o texto deixa de apontar.
 
 ## apagar_frase
 
@@ -85,7 +86,7 @@ veja pela nota de regras se ela é protegida ou de formato rígido (na dúvida, 
 
 ## desfazer
 
-Desfazer é nota por nota: o que foi para a lixeira volta com `files update` e `{"trashed": false}`; uma edição volta a uma versão anterior do histórico de versões do arquivo no Drive, e antes de voltar mostre a versão atual e a que vai voltar. O Drive só guarda as versões por cerca de 30 dias ou 100 versões: uma edição, ou uma reforma que reescreveu a nota inteira, só volta enquanto a versão anterior ainda estiver guardada. Nota movida ou renomeada volta movendo ou renomeando de novo, com os `[[links]]` corrigidos como num renomear, nota por nota e mostrado antes. "Desfaz a última triagem" é desfazer cada nota daquela triagem: liste-as e mostre o que volta antes de mexer. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
+Desfazer é nota por nota: o que foi para a lixeira nesta conversa volta com `files update` e `{"trashed": false}`; de outra conversa, a nota apagada volta pela lixeira do Google Drive, e quem a restaura é o usuário: diga o nome e a pasta de onde ela saiu. Uma edição volta a uma versão anterior do histórico de versões do arquivo no Drive, e antes de voltar mostre a versão atual e a que vai voltar. O Drive só guarda as versões por cerca de 30 dias ou 100 versões: uma edição, ou uma reforma que reescreveu a nota inteira, só volta enquanto a versão anterior ainda estiver guardada. Nota movida ou renomeada volta movendo ou renomeando de novo, com os `[[links]]` corrigidos como num renomear, nota por nota e mostrado antes. "Desfaz a última triagem" é desfazer cada nota daquela triagem: se você não sabe quais notas um pedido passado tocou (foi em outra conversa), diga isso e ofereça procurá-las (na nota de novidades, pela data de modificação) antes de mexer; achadas, liste-as e mostre o que volta. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
 
 ## aprender
 
@@ -101,15 +102,19 @@ Pesquisa na web vai para um subagente só de leitura, se o ambiente tiver um; se
 
 ## conferir_dados
 
-Antes de trocar o texto de uma nota pelo proposto, compare à mão os números, as datas, os links e os nomes da nota com os da proposta: nenhum pode sumir nem mudar sem o usuário ver.
+Antes de trocar o texto de uma nota pelo proposto, compare à mão os números, as datas, os links, os nomes, as ressalvas e os comandos da nota com os da proposta: nenhum pode sumir nem mudar sem o usuário ver.
 
 ## conferir_dados_frase
 
-conferida à mão: nenhum número, data, link ou nome da nota pode sumir nem mudar sem o usuário ver
+conferida à mão: nenhum número, data, link, nome, ressalva ou comando da nota pode sumir nem mudar sem o usuário ver
 
 ## diferencas_frase
 
 o que o passo anterior achou de diferente (dado que sumiu ou que entrou)
+
+## reescrever_frase
+
+grave a nota inteira no mesmo arquivo, mantendo a quebra de linha e o UTF-8 e sem sobrescrever se a nota mudou desde a leitura (aí releia e pergunte)
 
 ## modo_direto
 
@@ -150,3 +155,19 @@ a pessoa padrão declarada na nota de regras (`## Pessoa padrão`)
 ## depois_do_fim_frase
 
 Depois do resumo
+
+## desfazer_frase
+
+**Como desfazer** cada nota (lixeira ou versão anterior), como na seção 8, sem prometer desfazer o pedido inteiro.
+
+## liberar_sensivel
+
+- Alarme falso de dado sensível: liberar o dado se faz só no PC, com o plugin. Com o usuário dizendo que não é sensível, siga com a nota e, com o sim dele, anote numa linha `[eu]` da nota de pendências qual nota e qual linha liberar, nunca o valor.
+
+## plano_do_grupo_frase
+
+grava sem parada à parte (o plano do grupo da triagem já mostra o item e o destino, e o ok do grupo é o sim)
+
+## fichar_nome_frase
+
+roteiro de destino declarado

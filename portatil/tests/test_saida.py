@@ -23,7 +23,8 @@ import test_plugin_integrity as integridade  # noqa: E402
 CAPACIDADES_COMUNS = ("ponto", "duvida", "duvida_frase", "fim", "conferir", "conferir_frase", "sensivel", "pesquisar",
                       "conferir_dados", "conferir_dados_frase", "modo_direto", "sem_historico_frase", "lote_frase",
                       "mudanca_de_fora_frase", "conferir_depois_frase", "so_no_pc",
-                      "fora_do_inbox", "pessoa_padrao_frase", "depois_do_fim_frase")
+                      "fora_do_inbox", "pessoa_padrao_frase", "depois_do_fim_frase", "desfazer_frase",
+                      "liberar_sensivel", "plano_do_grupo_frase", "fichar_nome_frase")
 
 
 # As skills portadas são as chaves de portatil/skills.json; uma portátil não cita nenhuma de fora dela.

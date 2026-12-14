@@ -136,7 +136,7 @@ Antes de gravar, confira se a nota mudou desde que você a leu (o usuário pode 
 - **Resumo** de todo Lote e de toda Reforma, sempre neste formato:
   - **O que mudou**, nota por nota (de onde para onde, o que foi completado);
   - **O que ficou esperando você**, com a pergunta e o que você faria;
-  - <!-- acesso: desfazer -->**Como desfazer**: "diga *desfaz <rótulo do pedido>*".<!-- /acesso -->
+  - <!-- acesso: desfazer_frase -->**Como desfazer**: "diga *desfaz <rótulo do pedido>*".<!-- /acesso -->
 
   No Direto, uma linha com o que mudou, sem "como desfazer": o desfazer vale do mesmo jeito, só não é anunciado a cada pedido.
 

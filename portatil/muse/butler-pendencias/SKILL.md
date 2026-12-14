@@ -1,6 +1,6 @@
 ---
 name: butler-pendencias
-description: Dona da nota de pendências do vault. Guarda o que ficou para depois ("deixa na fila", "depois a gente faz", "anota pra depois"), o que você mandar pôr como a fazer ("coloca na minha lista de tarefas") e as perguntas do Butler que ficaram sem resposta, marca o que está em andamento ("tô fazendo X"), responde o que está pendente ("ficou algo pendente?", "o que ficou pra trás?", "o que eu tô fazendo?") e tira o item quando ele foi feito ou abandonado. Use num vault do Butler; nos repositórios de código, as pendências são de outra ferramenta.
+description: "Dona da nota de pendências do vault. Guarda o que ficou para depois (\"deixa na fila\", \"depois a gente faz\", \"anota pra depois\"), o que você mandar pôr como a fazer (\"coloca na minha lista de tarefas\") e as perguntas do Butler que ficaram sem resposta, marca o que está em andamento (\"tô fazendo X\"), responde o que está pendente (\"ficou algo pendente?\", \"o que ficou pra trás?\", \"o que eu tô fazendo?\") e tira o item quando ele foi feito ou abandonado. Use num vault do Butler; nos repositórios de código, as pendências são de outra ferramenta."
 ---
 <!-- Gerado por portatil/gerar.py a partir de plugins/butler/skills/pendencias. Não edite: mude a fonte e gere de novo. -->
 

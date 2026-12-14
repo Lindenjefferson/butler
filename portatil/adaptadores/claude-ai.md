@@ -6,7 +6,8 @@ seção abaixo é o texto que entra na skill portátil no lugar do que o plugin 
 só, para servir como parágrafo ou como item de lista. As seções que não dependem do ambiente (`ponto`, `duvida`,
 `fim`, `conferir`, `sensivel`, `pesquisar`, `conferir_dados`, as formas `_frase` delas, `modo_direto`,
 `sem_historico_frase`, `lote_frase`, `mudanca_de_fora_frase`, `conferir_depois_frase`, `so_no_pc`, `fora_do_inbox`,
-`pessoa_padrao_frase` e `depois_do_fim_frase`) são iguais às do adaptador `muse`.
+`pessoa_padrao_frase`, `depois_do_fim_frase`, `desfazer_frase`, `liberar_sensivel`, `plano_do_grupo_frase` e
+`fichar_nome_frase`) são iguais às do adaptador `muse`.
 
 ## preambulo
 
@@ -26,7 +27,7 @@ Leia com `ler_nota` e guarde a `versao` que ela devolve: toda troca de conteúdo
 
 ## gravar
 
-Edite com `editar_trecho`, mandando a `versao` lida e um trecho exato que aparece uma vez só; `substituir_conteudo` fica para a reforma da nota inteira. `CONFLITO`: a nota mudou desde a leitura; não insista: releia com `ler_nota` e pergunte. `TRECHO_NAO_UNICO`: amplie o trecho até ele aparecer uma vez só. `PROTEGIDA`: a nota só muda pelo PC; diga isso em uma linha. `RECONECTAR`: peça ao usuário para reconectar o Vault MCP, sem gravar por outro caminho. Depois de gravar, releia e compare com o que pretendia gravar.
+Edite com `editar_trecho`, mandando a `versao` lida e um trecho exato que aparece uma vez só; `substituir_conteudo` fica para a reforma da nota inteira. `CONFLITO`: a nota mudou desde a leitura; não insista: releia com `ler_nota` e pergunte. `TRECHO_NAO_UNICO`: amplie o trecho até ele aparecer uma vez só. `PROTEGIDA`: a nota só muda pelo PC; diga isso em uma linha. `TRECHO_AUSENTE`: o trecho não está mais na nota; releia com `ler_nota` e pergunte. `CODIFICACAO`: a nota não é UTF-8 e não muda por aqui; pare e diga isso ao usuário. `RECONECTAR`: peça ao usuário para reconectar o Vault MCP, sem gravar por outro caminho. Depois de gravar, releia e compare com o que pretendia gravar.
 
 ## gravar_frase
 
@@ -54,7 +55,7 @@ Renomeie com `renomear`, que não reescreve nada sozinho: ele devolve, por nota,
 
 ## apagar
 
-Apagar é `mandar_para_lixeira`, com a `versao` lida, um item por vez; a resposta traz o caminho original, que vai para o resumo. Não há exclusão definitiva. Nunca mande uma pasta para a lixeira sem o usuário ter pedido aquela pasta pelo nome (e ela só vai vazia: `PASTA_NAO_VAZIA`). Depois, busque no vault os `[[links]]` para a nota que saiu e tire-os no mesmo pedido, como menção; em nota protegida ou registro vale a regra da nota: a linha fica e o texto deixa de apontar.
+Apagar é `mandar_para_lixeira`, com a `versao` lida, um item por vez; a resposta traz o caminho original, que vai para o resumo. Não há exclusão definitiva. Uma pasta só vai para a lixeira se o usuário a pediu pelo nome ou se o `CLAUDE.md` manda tirar pasta vazia, e só vazia: antes, liste-a com `listar_pasta` (anexos e arquivos que não são nota contam); `PASTA_NAO_VAZIA` quer dizer que ela tem filhos, inclusive os que você não vê: deixe a pasta e diga isso. Depois, busque no vault os `[[links]]` para a nota que saiu e tire-os no mesmo pedido, como menção; em nota protegida ou registro vale a regra da nota: a linha fica e o texto deixa de apontar.
 
 ## apagar_frase
 
@@ -86,7 +87,7 @@ veja pela nota de regras se ela é protegida ou de formato rígido (na dúvida, 
 
 ## desfazer
 
-Desfazer é nota por nota: o que foi para a lixeira volta com `restaurar_da_lixeira`; uma edição volta com `versoes_da_nota` e `restaurar_versao`, e antes de voltar mostre a versão atual e a que vai voltar. Uma edição de trecho só volta dentro do prazo de versões do Drive, cerca de 30 dias ou 100 versões. Nota movida ou renomeada volta com `mover` ou `renomear` de novo, com os `[[links]]` corrigidos como num renomear, nota por nota e mostrado antes. "Desfaz a última triagem" é desfazer cada nota daquela triagem: liste-as e mostre o que volta antes de mexer. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
+Desfazer é nota por nota. Uma edição volta com `versoes_da_nota` e `restaurar_versao`, e antes de voltar mostre a versão atual e a que vai voltar; uma edição de trecho só volta dentro do prazo de versões do Drive, cerca de 30 dias ou 100 versões. Nota movida ou renomeada volta com `mover` ou `renomear` de novo, com os `[[links]]` corrigidos como num renomear, nota por nota e mostrado antes. O que foi para a lixeira nesta conversa volta com `restaurar_da_lixeira`, com o que `mandar_para_lixeira` devolveu; de outra conversa, a nota apagada volta pela lixeira do Google Drive, e quem a restaura é o usuário: diga o nome e a pasta de onde ela saiu. "Desfaz a última triagem" é desfazer cada nota daquela triagem: se você não sabe quais notas um pedido passado tocou (foi em outra conversa), diga isso e ofereça procurá-las (na nota de novidades, pela data de modificação) antes de mexer; achadas, liste-as e mostre o que volta. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
 
 ## aprender
 
@@ -102,15 +103,19 @@ Pesquisa na web vai para um subagente só de leitura, se o ambiente tiver um; se
 
 ## conferir_dados
 
-Antes de trocar o texto de uma nota pelo proposto, compare à mão os números, as datas, os links e os nomes da nota com os da proposta: nenhum pode sumir nem mudar sem o usuário ver.
+Antes de trocar o texto de uma nota pelo proposto, compare à mão os números, as datas, os links, os nomes, as ressalvas e os comandos da nota com os da proposta: nenhum pode sumir nem mudar sem o usuário ver.
 
 ## conferir_dados_frase
 
-conferida à mão: nenhum número, data, link ou nome da nota pode sumir nem mudar sem o usuário ver
+conferida à mão: nenhum número, data, link, nome, ressalva ou comando da nota pode sumir nem mudar sem o usuário ver
 
 ## diferencas_frase
 
 o que o passo anterior achou de diferente (dado que sumiu ou que entrou)
+
+## reescrever_frase
+
+grave a nota inteira com `substituir_conteudo` e a `versao` lida, que guarda de vez a versão anterior (em `CONFLITO`, não insista: releia e pergunte)
 
 ## modo_direto
 
@@ -151,3 +156,19 @@ a pessoa padrão declarada na nota de regras (`## Pessoa padrão`)
 ## depois_do_fim_frase
 
 Depois do resumo
+
+## desfazer_frase
+
+**Como desfazer** cada nota (lixeira ou versão anterior), como na seção 8, sem prometer desfazer o pedido inteiro.
+
+## liberar_sensivel
+
+- Alarme falso de dado sensível: liberar o dado se faz só no PC, com o plugin. Com o usuário dizendo que não é sensível, siga com a nota e, com o sim dele, anote numa linha `[eu]` da nota de pendências qual nota e qual linha liberar, nunca o valor.
+
+## plano_do_grupo_frase
+
+grava sem parada à parte (o plano do grupo da triagem já mostra o item e o destino, e o ok do grupo é o sim)
+
+## fichar_nome_frase
+
+roteiro de destino declarado

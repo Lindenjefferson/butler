@@ -1,6 +1,6 @@
 ---
 name: butler-triagem
-description: Tria o Inbox de um vault do Butler pelas regras do CLAUDE.md: mostra o plano em grupos de até 10 notas, aplica com o ok do usuário e segue para o grupo seguinte. Use quando o usuário pedir "tria o Inbox", "faz a triagem", "organiza o que chegou".
+description: "Tria o Inbox de um vault do Butler pelas regras do CLAUDE.md: mostra o plano em grupos de até 10 notas, aplica com o ok do usuário e segue para o grupo seguinte. Use quando o usuário pedir \"tria o Inbox\", \"faz a triagem\", \"organiza o que chegou\"."
 ---
 <!-- Gerado por portatil/gerar.py a partir de plugins/butler/skills/triagem. Não edite: mude a fonte e gere de novo. -->
 
@@ -58,7 +58,7 @@ Para cada nota aprovada no plano, sem parar entre elas:
    - **Nota com cara de garimpo mas sem o campo `classificacao`** (tem a linha "Vale investigar?", veio de antes desta versão do garimpo, ou de outra origem): infira a classificação pelo conteúdo, só para decidir se é caso de fichar. Não aplique o fichar sozinho nessa inferência — ela nunca vem do garimpo, então pode errar; junte essas notas numa dúvida só no fim ("estas parecem classificação `<X>`: ficha em `<destino>`?"), com a proposta de cada uma. Sem resposta, seguem pelo destino normal (passo 4).
 3. **Nota com o campo de relacionada** (o `CLAUDE.md` define): siga `references/fundir.md` para esta nota, no lugar do passo 4 abaixo. O roteiro não decide sozinho (decidir unir é parada, por perda de sentido): anota a dúvida na lista de perguntas do fim da resposta e deixa a nota no Inbox até o usuário responder, num pedido novo de aplicar respostas. Com o não (manter separadas), a nota é triada como qualquer outra, com o campo `relacionada` tirado e um link para a nota relacionada no "Veja também".
 4. **Nota comum:** decida o destino pelo `CLAUDE.md`, complete o frontmatter, acrescente o "Veja também" com links para notas que existem, mova trocando a pasta-pai do arquivo (`addParents` e `removeParents`), sem copiar nem recriar (os `[[links]]` só pelo nome continuam valendo; um link escrito com o caminho da pasta antiga se busca no vault e se corrige um por um) e acrescente a nota à nota índice.
-   - Nota de garimpo de formato livre: ao sair do Inbox ela fica na forma final da skill `butler-redigir` (a trilha de garimpo sai, os dados e os links ficam), conferida à mão: nenhum número, data, link ou nome da nota pode sumir nem mudar sem o usuário ver.
+   - Nota de garimpo de formato livre: ao sair do Inbox ela fica na forma final da skill `butler-redigir` (a trilha de garimpo sai, os dados e os links ficam), conferida à mão: nenhum número, data, link, nome, ressalva ou comando da nota pode sumir nem mudar sem o usuário ver.
    - Destino ou dono (campo de pessoa) incerto: a nota fica no Inbox, e a pergunta vai para o fim, com o que você faria. Anote-a na hora na lista de perguntas do fim da resposta, como o gerente manda (vale para toda dúvida desta lista).
    - Pasta de destino que ainda não existe: se o `CLAUDE.md` a prevê, crie; se não, é parada.
    - Já existe nota com o mesmo nome no destino: parada.

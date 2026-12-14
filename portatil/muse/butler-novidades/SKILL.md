@@ -1,6 +1,6 @@
 ---
 name: butler-novidades
-description: Dona da nota de novidades do vault. Guarda o que a triagem moveu do Inbox para o destino final recentemente, agrupado por assunto/pasta, para o usuário revisar o conteúdo sem abrir nota por nota. Responde "o que é novidade?", "o que foi triado recentemente?" e tira o item quando o usuário disser que já viu. A triagem acrescenta sozinha; o usuário também pode pedir ("adiciona na lista de novidades") e tirar ("já vi", "já vi tudo", "remove da lista de novidades").
+description: "Dona da nota de novidades do vault. Guarda o que a triagem moveu do Inbox para o destino final recentemente, agrupado por assunto/pasta, para o usuário revisar o conteúdo sem abrir nota por nota. Responde \"o que é novidade?\", \"o que foi triado recentemente?\" e tira o item quando o usuário disser que já viu. A triagem acrescenta sozinha; o usuário também pode pedir (\"adiciona na lista de novidades\") e tirar (\"já vi\", \"já vi tudo\", \"remove da lista de novidades\")."
 ---
 <!-- Gerado por portatil/gerar.py a partir de plugins/butler/skills/novidades. Não edite: mude a fonte e gere de novo. -->
 

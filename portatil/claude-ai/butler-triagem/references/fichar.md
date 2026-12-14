@@ -1,9 +1,9 @@
 # Fichar
 
-O modo direto da triagem: quando a classificação de uma nota já tem destino declarado no `CLAUDE.md` do vault, ela não passa pela decisão normal (pasta própria, "Veja também", nota índice) — vai direto para onde já está combinado. Dois formatos, pelo tipo do destino declarado:
+O roteiro de destino declarado da triagem: quando a classificação de uma nota já tem destino declarado no `CLAUDE.md` do vault, ela não passa pela decisão normal (pasta própria, "Veja também", nota índice) — vai direto para onde já está combinado. Dois formatos, pelo tipo do destino declarado:
 
 - **Lista compartilhada** (destino sem `<destino>` no caminho, como `Lazer/Filmes para Assistir.md`): a nota vira **uma linha**, como fichar um item num catálogo — é o caso de filme e receita hoje.
-- **Nota por assunto** (destino com `<destino>` no caminho, como `Viagens/<destino>.md`): a nota vira uma **seção inteira** numa nota dedicada àquele destino (a cidade, o país, a viagem) — é o caso de viagem hoje. O mecanismo de escrever a seção é o mesmo do roteiro de fundir (`fundir.md`, nesta pasta); a diferença é que aqui o destino já está declarado, então não há dúvida a tirar e nunca para para perguntar.
+- **Nota por assunto** (destino com `<destino>` no caminho, como `Viagens/<destino>.md`): a nota vira uma **seção inteira** numa nota dedicada àquele destino (a cidade, o país, a viagem) — é o caso de viagem hoje. O mecanismo de escrever a seção é o mesmo do roteiro de fundir (`fundir.md`, nesta pasta); a diferença é que aqui o destino já está declarado, então não há dúvida a tirar e grava sem parada à parte (o plano do grupo da triagem já mostra o item e o destino, e o ok do grupo é o sim).
 
 A triagem segue este roteiro nota por nota, depois de ler a nota do Inbox inteira. Este roteiro roda dentro do pedido da triagem, depois do preâmbulo dela.
 
@@ -35,7 +35,7 @@ Um filme, uma receita (ou outra classificação do mesmo tipo) vira **uma linha*
 
 ## Nota por assunto
 
-Uma viagem (ou outra classificação com `<destino>` no caminho) vira uma **seção inteira**, não uma linha — o conteúdo inteiro da nota do Inbox, igual ao que o roteiro de fundir faz ao unir duas notas, só que sem pedir confirmação, porque o destino já está declarado.
+Uma viagem (ou outra classificação com `<destino>` no caminho) vira uma **seção inteira**, não uma linha — o conteúdo inteiro da nota do Inbox, igual ao que o roteiro de fundir faz ao unir duas notas, só que grava sem parada à parte (o plano do grupo da triagem já mostra o item e o destino, e o ok do grupo é o sim), porque o destino já está declarado.
 
 1. **Achar a nota do destino:** o destino é a cidade, o país ou a viagem que a nota do Inbox cita; procure, na pasta declarada, a nota cujo título bate. Uma só bate: é ela.
 2. **Destino ambíguo** (duas notas podem bater) ou **o conteúdo não diz onde é:** vira a dúvida descrita em "Quando entra" — não adivinhe.
@@ -51,8 +51,4 @@ Para cada nota fichada (ou "já estava"):
 - a nota do Inbox vai para a lixeira com `mandar_para_lixeira`, um item por vez, com a `versao` lida;
 - no resumo final da triagem, junta os fichados numa linha só: "Fichados: 2 filmes em `<lista>`, 1 seção em `<nota de viagem>`; 1 já estava".
 
-Desfazer é nota por nota: o que foi para a lixeira volta com `restaurar_da_lixeira`; uma edição volta com `versoes_da_nota` e `restaurar_versao`, e antes de voltar mostre a versão atual e a que vai voltar. Uma edição de trecho só volta dentro do prazo de versões do Drive, cerca de 30 dias ou 100 versões. Nota movida ou renomeada volta com `mover` ou `renomear` de novo, com os `[[links]]` corrigidos como num renomear, nota por nota e mostrado antes. "Desfaz a última triagem" é desfazer cada nota daquela triagem: liste-as e mostre o que volta antes de mexer. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
-
-## Sem histórico
-
-Gravar fora do Inbox é alterar (ou criar) uma nota fora dele. Como aqui não há histórico completo (a lixeira e as versões do Drive voltam só nota por nota), mostre o item e o destino antes de gravar e espere o sim, como manda o modo sem histórico do gerente.
+Desfazer é nota por nota. Uma edição volta com `versoes_da_nota` e `restaurar_versao`, e antes de voltar mostre a versão atual e a que vai voltar; uma edição de trecho só volta dentro do prazo de versões do Drive, cerca de 30 dias ou 100 versões. Nota movida ou renomeada volta com `mover` ou `renomear` de novo, com os `[[links]]` corrigidos como num renomear, nota por nota e mostrado antes. O que foi para a lixeira nesta conversa volta com `restaurar_da_lixeira`, com o que `mandar_para_lixeira` devolveu; de outra conversa, a nota apagada volta pela lixeira do Google Drive, e quem a restaura é o usuário: diga o nome e a pasta de onde ela saiu. "Desfaz a última triagem" é desfazer cada nota daquela triagem: se você não sabe quais notas um pedido passado tocou (foi em outra conversa), diga isso e ofereça procurá-las (na nota de novidades, pela data de modificação) antes de mexer; achadas, liste-as e mostre o que volta. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.

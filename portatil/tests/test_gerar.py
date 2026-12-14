@@ -1,6 +1,7 @@
 """Gerador das skills portáteis: adaptador, blocos marcados, caminhos, nomes, descrição, sobras e a pasta gerada."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -39,6 +40,12 @@ def test_adaptador_completo():
     assert set(dados) == set(gerar.CAPACIDADES)
     assert dados["ponto"] == ""
     assert dados["ler"] == "texto de ler"
+
+
+def test_docstring_explica_cada_capacidade():
+    linhas = [l.split("|")[1] for l in gerar.__doc__.split("\n") if l.startswith("| `")]
+    explicadas = {nome for linha in linhas for nome in re.findall(r"`(\w+)`", linha)}
+    assert explicadas == set(gerar.CAPACIDADES), set(gerar.CAPACIDADES) ^ explicadas
 
 
 def test_adaptador_sem_capacidade_falha():
@@ -116,6 +123,7 @@ def test_sem_marcacao():
 
 def test_nomes():
     assert gerar.trocar_nomes("use butler:triagem") == "use butler-triagem"
+    assert gerar.trocar_nomes("chame /butler:triagem") == "chame /butler:triagem"
 
 
 def test_tirar_da_descricao():
@@ -151,18 +159,21 @@ SKILL_X = ("---\nname: x\ndescription: Faz X, também Y. Use para X.\n---\n\n# X
            "e butler:x.\n")
 
 
-def repo_sintetico(skill=SKILL_X, config=None):
+def repo_sintetico(skill=SKILL_X, config=None, outras=None):
+    """`outras`: {"<skill>": "<SKILL.md>"}, skills a mais, cada uma com a própria references/r.md."""
     raiz = tempfile.mkdtemp(prefix="butler-portatil-")
-    base = os.path.join(raiz, "plugins", "butler", "skills", "x")
-    os.makedirs(os.path.join(base, "references"))
     os.makedirs(os.path.join(raiz, "portatil", "adaptadores"))
-    for caminho, texto in ((os.path.join(base, "SKILL.md"), skill),
-                           (os.path.join(base, "references", "r.md"), "# R\n\nref <!-- acesso: duvida -->`B duvida`"
-                            "<!-- /acesso -->\n"),
-                           (os.path.join(raiz, "portatil", "skills.json"),
-                            json.dumps(config or {"x": {"referencias": ["r"], "tirar_da_descricao": [", também Y"]}})),
-                           (os.path.join(raiz, "portatil", "adaptadores", "amb.md"),
-                            adaptador_texto(ponto="Anote a nota.", duvida="pergunte"))):
+    arquivos = [(os.path.join(raiz, "portatil", "skills.json"),
+                 json.dumps(config or {"x": {"referencias": ["r"], "tirar_da_descricao": [", também Y"]}})),
+                (os.path.join(raiz, "portatil", "adaptadores", "muse.md"),
+                 adaptador_texto(ponto="Anote a nota.", duvida="pergunte"))]
+    for nome, texto in {"x": skill, **(outras or {})}.items():
+        base = os.path.join(raiz, "plugins", "butler", "skills", nome)
+        os.makedirs(os.path.join(base, "references"))
+        arquivos += [(os.path.join(base, "SKILL.md"), texto),
+                     (os.path.join(base, "references", "r.md"), f"# R de {nome}\n\nref <!-- acesso: duvida -->"
+                      "`B duvida`<!-- /acesso -->\n")]
+    for caminho, texto in arquivos:
         with open(caminho, "w", encoding="utf-8", newline="\n") as arquivo:
             arquivo.write(texto)
     return raiz
@@ -172,10 +183,10 @@ def test_gerar_monta_pasta():
     raiz = repo_sintetico()
     try:
         saida = os.path.join(raiz, "saida")
-        assert gerar.gerar("amb", saida, raiz) == ["butler-x/SKILL.md", "butler-x/references/r.md"]
+        assert gerar.gerar("muse", saida, raiz) == ["butler-x/SKILL.md", "butler-x/references/r.md"]
         with open(os.path.join(saida, "butler-x", "SKILL.md"), encoding="utf-8", newline="") as arquivo:
             texto = arquivo.read()
-        assert texto.startswith("---\nname: butler-x\ndescription: Faz X. Use para X.\n---\n"), texto
+        assert texto.startswith('---\nname: butler-x\ndescription: "Faz X. Use para X."\n---\n'), texto
         assert "<!-- Gerado por portatil/gerar.py" in texto
         assert "Anote a nota." in texto and "B ponto" not in texto
         assert "references/r.md" in texto and "butler-x." in texto
@@ -188,7 +199,7 @@ def test_gerar_monta_pasta():
 def test_gerar_recusa_sobra():
     raiz = repo_sintetico(SKILL_X + "\nB ponto solto, `B ponto`.\n")
     try:
-        falha(gerar.gerar, "amb", os.path.join(raiz, "saida"), raiz, trecho="butler-x/SKILL.md")
+        falha(gerar.gerar, "muse", os.path.join(raiz, "saida"), raiz, trecho="butler-x/SKILL.md")
     finally:
         shutil.rmtree(raiz, ignore_errors=True)
 
@@ -196,9 +207,67 @@ def test_gerar_recusa_sobra():
 def test_gerar_recusa_referencia_solta():
     raiz = repo_sintetico(SKILL_X + "\nVeja ${CLAUDE_PLUGIN_ROOT}/skills/x/references/outra.md.\n")
     try:
-        falha(gerar.gerar, "amb", os.path.join(raiz, "saida"), raiz, trecho="references/outra.md")
-        falha(gerar.gerar, "amb", os.path.join(raiz, "saida"), raiz, trecho="butler-x/SKILL.md")
+        falha(gerar.gerar, "muse", os.path.join(raiz, "saida"), raiz, trecho="references/outra.md")
+        falha(gerar.gerar, "muse", os.path.join(raiz, "saida"), raiz, trecho="butler-x/SKILL.md")
     finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
+def _skill_md(texto):
+    with open(os.path.join(texto, "saida", "butler-x", "SKILL.md"), encoding="utf-8", newline="") as arquivo:
+        return arquivo.read()
+
+
+def test_descricao_entre_aspas_duplas():
+    skill = SKILL_X.replace("Faz X, também Y.", 'Faz X, também Y: mostra o "plano" em C:\\pasta.')
+    raiz = repo_sintetico(skill)
+    try:
+        gerar.gerar("muse", os.path.join(raiz, "saida"), raiz)
+        linha = _skill_md(raiz).split("\n")[2]
+        assert linha == 'description: "Faz X: mostra o \\"plano\\" em C:\\\\pasta. Use para X."', linha
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
+def test_descricao_vazia_ou_em_bloco_falha():
+    for valor in ("", ">", "|", ">-"):
+        raiz = repo_sintetico(SKILL_X.replace("description: Faz X, também Y. Use para X.", f"description: {valor}"),
+                              config={"x": {"referencias": ["r"]}})
+        try:
+            falha(gerar.gerar, "muse", os.path.join(raiz, "saida"), raiz, trecho="descrição")
+        finally:
+            shutil.rmtree(raiz, ignore_errors=True)
+
+
+def test_gerar_recusa_comando_do_plugin():
+    raiz = repo_sintetico(SKILL_X + "\nChame /butler:x sem marcação.\n")
+    try:
+        falha(gerar.gerar, "muse", os.path.join(raiz, "saida"), raiz, trecho="/butler:")
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
+def test_referencia_copiada_com_o_nome_de_uma_propria_falha():
+    skill_y = "---\nname: y\ndescription: Faz Y.\n---\n\n# Y\n"
+    skill = SKILL_X + "Veja também ${CLAUDE_PLUGIN_ROOT}/skills/y/references/r.md.\n"
+    raiz = repo_sintetico(skill, config={"x": {"referencias": ["r"]}, "y": {}}, outras={"y": skill_y})
+    try:
+        falha(gerar.gerar, "muse", os.path.join(raiz, "saida"), raiz, trecho="references/r.md")
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
+def test_ambiente_desconhecido_sai_com_uso():
+    raiz = repo_sintetico()
+    anterior = os.environ.get("BUTLER_PORTATIL_REPO")
+    os.environ["BUTLER_PORTATIL_REPO"] = raiz
+    try:
+        assert gerar.main(["--ambiente", "lua"]) == 2
+    finally:
+        if anterior is None:
+            os.environ.pop("BUTLER_PORTATIL_REPO", None)
+        else:
+            os.environ["BUTLER_PORTATIL_REPO"] = anterior
         shutil.rmtree(raiz, ignore_errors=True)
 
 
@@ -241,9 +310,9 @@ def test_zip():
     anterior = os.environ.get("BUTLER_PORTATIL_REPO")
     os.environ["BUTLER_PORTATIL_REPO"] = raiz
     try:
-        assert gerar.main(["--ambiente", "amb", "--zip", os.path.join(raiz, "dentro")]) == 2
-        assert gerar.main(["--ambiente", "amb", "--zip", destino]) == 0
-        with zipfile.ZipFile(os.path.join(destino, "amb", "butler-x.zip")) as pacote:
+        assert gerar.main(["--ambiente", "muse", "--zip", os.path.join(raiz, "dentro")]) == 2
+        assert gerar.main(["--ambiente", "muse", "--zip", destino]) == 0
+        with zipfile.ZipFile(os.path.join(destino, "muse", "butler-x.zip")) as pacote:
             nomes = pacote.namelist()
         assert nomes and all(n.startswith("butler-x/") for n in nomes), nomes
         assert "butler-x/SKILL.md" in nomes

@@ -12,7 +12,43 @@ Marcação (nos `SKILL.md` e nas `references/` do plugin; comentários HTML, que
 Adaptador (`portatil/adaptadores/<ambiente>.md`): uma seção `## <capacidade>` por item de `CAPACIDADES`, todas presentes,
 sem repetir nem inventar. O texto da seção (sem as linhas em branco das pontas) é a troca; seção vazia vale "".
 A capacidade com sufixo `_frase` é a forma que cabe no meio de uma frase (ex.: `preambulo_frase`, numa lista de passos);
-com sufixo `_passo`, uma frase no imperativo que abre um passo numerado (ex.: `gravar_passo`).
+com sufixo `_passo`, uma frase no imperativo que abre um passo numerado (ex.: `gravar_passo`). O que cada uma diz:
+
+| Capacidade | O que o texto diz no ambiente |
+|---|---|
+| `preambulo`, `preambulo_frase` | como começar um pedido: alcançar o vault e ler o `CLAUDE.md` e a nota de regras antes de gravar |
+| `regras_frase` | abre um parêntese que diz onde está a nota de regras lida ("na nota de regras (a que ...,") |
+| `ler` | como ler uma nota e guardar o que prova, na hora de gravar, que ela não mudou |
+| `gravar`, `gravar_frase`, `gravar_passo` | como editar um trecho sem sobrescrever uma versão mais nova, e os erros da escrita |
+| `reescrever_frase` | como gravar a nota inteira numa reforma, pelo caminho que guarda a versão anterior |
+| `criar` | como criar uma nota sem repetir um nome que a pasta já tem |
+| `mover`, `mover_frase` | como mover mantendo o arquivo e os `[[links]]` |
+| `renomear` | como renomear e corrigir cada link para o nome antigo |
+| `apagar`, `apagar_frase` | apagar é mandar para a lixeira, um item por vez; quando uma pasta pode ir |
+| `ponto` | o que fazer quando uma nota fica pronta (no plugin, gravar um ponto no histórico) |
+| `duvida`, `duvida_frase` | onde guardar uma dúvida até o fim da resposta |
+| `fim` | como fechar o pedido: o resumo e a pergunta que vira pendência |
+| `conferir`, `conferir_frase` | como saber se a nota é protegida ou de formato rígido antes de alterar |
+| `conferir_depois_frase` | como conferir depois de gravar, até o "com achado estranho" que a frase continua |
+| `conferir_dados`, `conferir_dados_frase` | como conferir que uma reescrita não perdeu nem mudou dado |
+| `diferencas_frase` | o que a conferência de dados achou de diferente |
+| `desfazer` | como desfazer, nota por nota, e o que não dá para desfazer |
+| `desfazer_frase` | a linha "como desfazer" do resumo, que aponta para a seção de desfazer |
+| `aprender` | como uma regra nova chega ao `CLAUDE.md` e à nota de regras |
+| `liberar_sensivel` | como tratar um alarme falso de dado sensível |
+| `sensivel` | o que fazer com dado sensível, sem nunca repetir o valor |
+| `pesquisar` | para onde vai uma pesquisa na web |
+| `modo_direto` | se a triagem tem modo sem plano |
+| `sem_historico_frase` | abre a frase "..., mostre" que diz o que se mostra antes por falta de histórico |
+| `fora_do_inbox` | gravar fora do Inbox por decisão própria se mostra antes |
+| `lote_frase` | como conduzir um Lote |
+| `plano_do_grupo_frase` | por que o fichar da triagem não para à parte |
+| `fichar_nome_frase` | o nome do roteiro de fichar |
+| `mudanca_de_fora_frase` | abre a lista de mudanças feitas por fora que se avisam |
+| `bastidores` | o que nunca aparece na resposta (IDs, chamadas internas) |
+| `so_no_pc` | o pedido que só se faz no PC, com o plugin |
+| `pessoa_padrao_frase` | onde está a pessoa padrão declarada |
+| `depois_do_fim_frase` | o marco a partir do qual uma correção é pedido novo |
 
 `portatil/skills.json`: `{"<skill>": {"referencias": ["<r>", ...], "tirar_da_descricao": ["<trecho exato>", ...]}}`.
 `referencias` lista os `references/<r>.md` da skill que a portátil leva; `tirar_da_descricao` os trechos exatos que a
@@ -33,13 +69,15 @@ import subprocess
 import sys
 import zipfile
 
-CAPACIDADES = ("preambulo", "preambulo_frase", "regras_frase", "ler", "gravar", "gravar_frase", "gravar_passo", "criar",
-               "mover", "mover_frase", "renomear", "apagar", "apagar_frase", "ponto", "duvida", "duvida_frase", "fim",
-               "conferir", "conferir_frase", "desfazer", "aprender", "sensivel", "pesquisar", "conferir_dados",
-               "conferir_dados_frase", "diferencas_frase", "modo_direto",
-               "sem_historico_frase", "bastidores", "lote_frase", "mudanca_de_fora_frase", "conferir_depois_frase",
-               "so_no_pc", "fora_do_inbox", "pessoa_padrao_frase", "depois_do_fim_frase")
+CAPACIDADES = ("preambulo", "preambulo_frase", "regras_frase", "ler", "gravar", "gravar_frase", "gravar_passo",
+               "reescrever_frase", "criar", "mover", "mover_frase", "renomear", "apagar", "apagar_frase", "ponto",
+               "duvida", "duvida_frase", "fim", "conferir", "conferir_frase", "conferir_depois_frase", "conferir_dados",
+               "conferir_dados_frase", "diferencas_frase", "desfazer", "desfazer_frase", "aprender",
+               "liberar_sensivel", "sensivel", "pesquisar", "modo_direto", "sem_historico_frase", "fora_do_inbox",
+               "lote_frase", "plano_do_grupo_frase", "fichar_nome_frase", "mudanca_de_fora_frase", "bastidores",
+               "so_no_pc", "pessoa_padrao_frase", "depois_do_fim_frase")
 AMBIENTES = ("muse", "claude-ai")
+_USO = "uso: python portatil/gerar.py [--ambiente muse|claude-ai] [--zip PASTA] [--neutra REF]"
 
 _TOKEN = r"<!--\s*(?:acesso:\s*[\w-]+|/acesso|so-plugin|/so-plugin)\s*-->"
 _RE_TOKEN = re.compile(_TOKEN)
@@ -144,7 +182,7 @@ def trocar_caminhos(texto, skill, portadas):
 
 
 def trocar_nomes(texto):
-    return re.sub(r"\bbutler:([\w-]+)", r"butler-\1", texto)
+    return re.sub(r"(?<![/\w])butler:([\w-]+)", r"butler-\1", texto)
 
 
 def descricao_portatil(descricao, tirar):
@@ -215,6 +253,10 @@ def _frontmatter(texto, arquivo):
     return campos, texto[achado.end():]
 
 
+def _aspas(texto):
+    return '"' + texto.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
 def _processar(texto, skill, portadas, adaptador):
     texto = trocar_blocos(texto, adaptador)
     texto, copiar = trocar_caminhos(texto, skill, portadas)
@@ -231,18 +273,22 @@ def gerar(ambiente, saida, repo):
         origem = os.path.join(_fonte(repo, skill), "SKILL.md")
         campos, corpo = _frontmatter(_ler(origem), origem)
         descricao = descricao_portatil(campos.get("description", ""), dados.get("tirar_da_descricao", []))
+        if not descricao or descricao[0] in ">|":
+            raise ValueError(f"{origem}: descrição vazia ou em bloco (> ou |); use uma linha só")
         corpo, copiar = _processar(corpo, skill, portadas, adaptador)
         arquivos[f"{pasta}/SKILL.md"] = (
-            f"---\nname: {pasta}\ndescription: {descricao}\n---\n"
+            f"---\nname: {pasta}\ndescription: {_aspas(descricao)}\n---\n"
             f"<!-- Gerado por portatil/gerar.py a partir de plugins/butler/skills/{skill}. "
             f"Não edite: mude a fonte e gere de novo. -->\n{corpo}")
         fila = [(skill, r) for r in dados.get("referencias", [])] + sorted(copiar)
-        feitas = set()
+        donos = {}
         while fila:
             dono, ref = fila.pop(0)
-            if (dono, ref) in feitas:
+            if donos.get(ref) == dono:
                 continue
-            feitas.add((dono, ref))
+            if ref in donos:
+                raise ValueError(f"{pasta}: references/{ref}.md viria de {donos[ref]} e de {dono}")
+            donos[ref] = dono
             texto = _ler(os.path.join(_fonte(repo, dono), "references", f"{ref}.md"))
             texto, mais = _processar(texto, dono, portadas, adaptador)
             fila += sorted(mais)
@@ -309,7 +355,10 @@ def main(argv):
                 raise IndexError
             i += 2
     except IndexError:
-        print("uso: python portatil/gerar.py [--ambiente muse|claude-ai] [--zip PASTA] [--neutra REF]")
+        print(_USO)
+        return 2
+    if any(a not in AMBIENTES for a in ambientes):
+        print(_USO)
         return 2
     repo = _raiz()
     if neutra:

@@ -106,7 +106,7 @@ Reescrever uma nota que já existe é Reforma do `butler:gerente`: a proposta ap
    - a nota como ficaria;
    - o que muda, em poucas linhas (o que subiu, o que virou lista, que rótulos de trilha saíram);
    - <!-- acesso: diferencas_frase -->o que o passo 5 deixou em `sumiu` e `novo`<!-- /acesso -->, com o motivo de cada um, ou "nenhum dado saiu nem entrou".
-7. **Com o sim:** releia a nota (mudou desde o passo 2: refaça a proposta sobre o texto novo), <!-- acesso: gravar_frase -->grave<!-- /acesso -->, atualize o campo de data do frontmatter<!-- so-plugin -->, `B ponto` e `B fim`<!-- /so-plugin -->. Com o não ou com ajustes, a nota fica como está até a proposta nova ser aceita.
+7. **Com o sim:** releia a nota (mudou desde o passo 2: refaça a proposta sobre o texto novo), <!-- acesso: reescrever_frase -->grave<!-- /acesso -->, atualize o campo de data do frontmatter<!-- so-plugin -->, `B ponto` e `B fim`<!-- /so-plugin -->. Com o não ou com ajustes, a nota fica como está até a proposta nova ser aceita.
 
 - **O que parecer errado ou contraditório** na nota fica como está e vira pergunta. Corrigir não é redigir.
 - **Renomear a nota, dividir em duas ou unir com outra** não entra neste pedido: sugira no fim, numa linha, e só faça com outro sim (<!-- so-plugin -->`B renomear` e <!-- /so-plugin -->as paradas do gerente).

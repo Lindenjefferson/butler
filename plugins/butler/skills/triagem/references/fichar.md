@@ -1,9 +1,9 @@
 # Fichar
 
-O modo direto da triagem: quando a classificação de uma nota já tem destino declarado no `CLAUDE.md` do vault, ela não passa pela decisão normal (pasta própria, "Veja também", nota índice) — vai direto para onde já está combinado. Dois formatos, pelo tipo do destino declarado:
+O <!-- acesso: fichar_nome_frase -->modo direto<!-- /acesso --> da triagem: quando a classificação de uma nota já tem destino declarado no `CLAUDE.md` do vault, ela não passa pela decisão normal (pasta própria, "Veja também", nota índice) — vai direto para onde já está combinado. Dois formatos, pelo tipo do destino declarado:
 
 - **Lista compartilhada** (destino sem `<destino>` no caminho, como `Lazer/Filmes para Assistir.md`): a nota vira **uma linha**, como fichar um item num catálogo — é o caso de filme e receita hoje.
-- **Nota por assunto** (destino com `<destino>` no caminho, como `Viagens/<destino>.md`): a nota vira uma **seção inteira** numa nota dedicada àquele destino (a cidade, o país, a viagem) — é o caso de viagem hoje. O mecanismo de escrever a seção é o mesmo do roteiro de fundir (`fundir.md`, nesta pasta); a diferença é que aqui o destino já está declarado, então não há dúvida a tirar e nunca para para perguntar.
+- **Nota por assunto** (destino com `<destino>` no caminho, como `Viagens/<destino>.md`): a nota vira uma **seção inteira** numa nota dedicada àquele destino (a cidade, o país, a viagem) — é o caso de viagem hoje. O mecanismo de escrever a seção é o mesmo do roteiro de fundir (`fundir.md`, nesta pasta); a diferença é que aqui o destino já está declarado, então não há dúvida a tirar e <!-- acesso: plano_do_grupo_frase -->nunca para para perguntar<!-- /acesso -->.
 
 <!-- so-plugin -->`B` é o comando da skill `butler:gerente` (`sh "${CLAUDE_PLUGIN_ROOT}/hooks/python.sh" "${CLAUDE_PLUGIN_ROOT}/skills/gerente/butler.py"`). <!-- /so-plugin -->A triagem segue este roteiro nota por nota, depois de ler a nota do Inbox inteira. Este roteiro roda dentro do pedido da triagem, depois do preâmbulo dela<!-- so-plugin -->: mesmo token, sem `B inicio` nem `B fim` próprios<!-- /so-plugin -->.
 
@@ -39,7 +39,7 @@ Um filme, uma receita (ou outra classificação do mesmo tipo) vira **uma linha*
 
 ## Nota por assunto
 
-Uma viagem (ou outra classificação com `<destino>` no caminho) vira uma **seção inteira**, não uma linha — o conteúdo inteiro da nota do Inbox, igual ao que o roteiro de fundir faz ao unir duas notas, só que sem pedir confirmação, porque o destino já está declarado.
+Uma viagem (ou outra classificação com `<destino>` no caminho) vira uma **seção inteira**, não uma linha — o conteúdo inteiro da nota do Inbox, igual ao que o roteiro de fundir faz ao unir duas notas, só que <!-- acesso: plano_do_grupo_frase -->sem pedir confirmação<!-- /acesso -->, porque o destino já está declarado.
 
 1. **Achar a nota do destino:** o destino é a cidade, o país ou a viagem que a nota do Inbox cita; procure, na pasta declarada, a nota cujo título bate. Uma só bate: é ela.
 2. **Destino ambíguo** (duas notas podem bater) ou **o conteúdo não diz onde é:** vira a dúvida descrita em "Quando entra" — não adivinhe.
@@ -62,6 +62,8 @@ Para cada nota fichada (ou "já estava"):
 "Desfaz a última triagem" desfaz o fichamento junto: o item sai da lista ou a seção some da nota, a nota criada do zero some (ou volta a existir só com o que tinha antes), a nota do Inbox volta, e uma edição que o usuário fez depois em outro trecho do destino fica.
 <!-- /acesso -->
 
+<!-- so-plugin -->
 ## Sem histórico
 
-Gravar fora do Inbox é alterar (ou criar) uma nota fora dele. <!-- acesso: sem_historico_frase -->Sem o histórico funcionando (`historico_ok: false` no preâmbulo da triagem), mostre<!-- /acesso --> o item e o destino antes de gravar e espere o sim, como manda o modo sem histórico do gerente.
+Gravar fora do Inbox é alterar (ou criar) uma nota fora dele. Sem o histórico funcionando (`historico_ok: false` no preâmbulo da triagem), mostre o item e o destino antes de gravar e espere o sim, como manda o modo sem histórico do gerente.
+<!-- /so-plugin -->
