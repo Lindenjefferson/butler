@@ -7,33 +7,38 @@ Marcação (nos `SKILL.md` e nas `references/` do plugin; comentários HTML, que
 - `<!-- acesso: <capacidade> -->` ... `<!-- /acesso -->`: o trecho é o que o plugin faz (script, hook, histórico);
   na portátil vira o texto da capacidade no adaptador do ambiente.
 - `<!-- so-plugin -->` ... `<!-- /so-plugin -->`: o trecho só vale no plugin; na portátil some.
-- Bloco que ocupa linhas inteiras é trocado como parágrafo; bloco dentro de uma linha, inline. Blocos não se aninham.
+- Bloco que ocupa linhas inteiras é trocado como parágrafo, com o recuo da linha de abertura (dentro de um item de
+  lista, a troca continua o item); bloco dentro de uma linha, inline, sem deixar espaço duplo nem espaço no fim da
+  linha quando some. Blocos não se aninham. Lista numerada que perdeu um item no meio é renumerada.
 
 Adaptador (`portatil/adaptadores/<ambiente>.md`): uma seção `## <capacidade>` por item de `CAPACIDADES`, todas presentes,
 sem repetir nem inventar. O texto da seção (sem as linhas em branco das pontas) é a troca; seção vazia vale "".
-A capacidade com sufixo `_frase` é a forma que cabe no meio de uma frase (ex.: `preambulo_frase`, numa lista de passos);
-com sufixo `_passo`, uma frase no imperativo que abre um passo numerado (ex.: `gravar_passo`). O que cada uma diz:
+A capacidade sem sufixo é um parágrafo de frases inteiras, que começa com maiúscula; com sufixo `_frase`, a forma que
+cabe no meio de uma frase (ex.: `preambulo_frase`, numa lista de passos); com sufixo `_passo`, uma frase no imperativo
+que abre um passo numerado (ex.: `gravar_passo`). O que cada uma diz:
 
 | Capacidade | O que o texto diz no ambiente |
 |---|---|
 | `preambulo`, `preambulo_frase` | como começar um pedido: alcançar o vault e ler o `CLAUDE.md` e a nota de regras antes de gravar |
-| `regras_frase` | abre um parêntese que diz onde está a nota de regras lida ("na nota de regras (a que ...,") |
-| `ler` | como ler uma nota e guardar o que prova, na hora de gravar, que ela não mudou |
-| `gravar`, `gravar_frase`, `gravar_passo` | como editar um trecho sem sobrescrever uma versão mais nova, e os erros da escrita |
+| `regras_frase` | onde está a nota de regras lida ("na nota de regras que ..."), sem abrir parêntese |
+| `ler` | ler a nota inteira e guardar o que prova, na hora de gravar, que ela não mudou ("Leia a nota inteira ...") |
+| `gravar`, `gravar_frase`, `gravar_passo` | como editar um trecho sem sobrescrever uma versão mais nova, e os erros da escrita; `gravar_frase` é um item de uma lista de passos ("edição gravada ...") |
 | `reescrever_frase` | como gravar a nota inteira numa reforma, pelo caminho que guarda a versão anterior |
 | `criar` | como criar uma nota sem repetir um nome que a pasta já tem |
 | `mover`, `mover_frase` | como mover mantendo o arquivo e os `[[links]]` |
 | `renomear` | como renomear e corrigir cada link para o nome antigo |
 | `apagar`, `apagar_frase` | apagar é mandar para a lixeira, um item por vez; quando uma pasta pode ir |
 | `ponto` | o que fazer quando uma nota fica pronta (no plugin, gravar um ponto no histórico) |
-| `duvida`, `duvida_frase` | onde guardar uma dúvida até o fim da resposta |
-| `fim` | como fechar o pedido: o resumo e a pergunta que vira pendência |
+| `duvida_frase` | onde guardar uma dúvida até o fim da resposta |
+| `duvida_pergunta_frase` | abre a frase que anota uma dúvida e termina antes da pergunta entre aspas que o texto traz |
+| `fim`, `fim_frase` | como fechar o pedido: o resumo e a pergunta que vira pendência |
 | `conferir`, `conferir_frase` | como saber se a nota é protegida ou de formato rígido antes de alterar |
 | `conferir_depois_frase` | como conferir depois de gravar, até o "com achado estranho" que a frase continua |
 | `conferir_dados`, `conferir_dados_frase` | como conferir que uma reescrita não perdeu nem mudou dado |
 | `diferencas_frase` | o que a conferência de dados achou de diferente |
 | `desfazer` | como desfazer, nota por nota, e o que não dá para desfazer |
-| `desfazer_frase` | a linha "como desfazer" do resumo, que aponta para a seção de desfazer |
+| `desfazer_frase` | a linha "como desfazer" do resumo, que aponta para a seção de desfazer sem citar o número dela |
+| `desfazer_triagem` | como desfazer o que um roteiro da triagem gravou, num ponteiro para a seção de desfazer do gerente |
 | `aprender` | como uma regra nova chega ao `CLAUDE.md` e à nota de regras |
 | `liberar_sensivel` | como tratar um alarme falso de dado sensível |
 | `sensivel` | o que fazer com dado sensível, sem nunca repetir o valor |
@@ -58,8 +63,10 @@ descrição do plugin tem e a portátil não deve ter. Um item `["<trecho>", "<t
 Saída: `portatil/<ambiente>/butler-<skill>/SKILL.md` e `references/<r>.md`. A referência de outra skill portada, citada
 pelo caminho do plugin, é copiada junto. Nada do que só existe no plugin (`sobras`) pode sobrar no arquivo gerado.
 `--neutra REF` confere que a marcação não mudou o texto que o plugin lê: compara cada arquivo levado, sem marcação,
-com o mesmo arquivo em `REF` do git (sai com 1 se algum diferir). `--zip PASTA` grava também `PASTA/<ambiente>/
-butler-<skill>.zip`; recusa uma PASTA dentro do repositório. `BUTLER_PORTATIL_REPO` troca a raiz do repositório (testes).
+com o mesmo arquivo em `REF` do git (sai com 1 se algum diferir; com 2, dizendo o motivo, sem git ou sem a `REF`).
+A saída de cada ambiente é montada numa pasta temporária e só troca a anterior se tudo deu certo.
+`--zip PASTA` grava também `PASTA/<ambiente>/butler-<skill>.zip`; recusa uma PASTA dentro do repositório.
+`BUTLER_PORTATIL_REPO` troca a raiz do repositório (testes).
 """
 import json
 import os
@@ -67,15 +74,17 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import zipfile
 
 CAPACIDADES = ("preambulo", "preambulo_frase", "regras_frase", "ler", "gravar", "gravar_frase", "gravar_passo",
                "reescrever_frase", "criar", "mover", "mover_frase", "renomear", "apagar", "apagar_frase", "ponto",
-               "duvida", "duvida_frase", "fim", "conferir", "conferir_frase", "conferir_depois_frase", "conferir_dados",
-               "conferir_dados_frase", "diferencas_frase", "desfazer", "desfazer_frase", "aprender",
-               "liberar_sensivel", "sensivel", "pesquisar", "modo_direto", "sem_historico_frase", "fora_do_inbox",
-               "lote_frase", "plano_do_grupo_frase", "fichar_nome_frase", "mudanca_de_fora_frase", "bastidores",
-               "so_no_pc", "pessoa_padrao_frase", "depois_do_fim_frase")
+               "duvida_frase", "duvida_pergunta_frase", "fim", "fim_frase", "conferir", "conferir_frase",
+               "conferir_depois_frase", "conferir_dados", "conferir_dados_frase", "diferencas_frase", "desfazer",
+               "desfazer_frase", "desfazer_triagem", "aprender", "liberar_sensivel", "sensivel", "pesquisar",
+               "modo_direto", "sem_historico_frase", "fora_do_inbox", "lote_frase", "plano_do_grupo_frase",
+               "fichar_nome_frase", "mudanca_de_fora_frase", "bastidores", "so_no_pc", "pessoa_padrao_frase",
+               "depois_do_fim_frase")
 AMBIENTES = ("muse", "claude-ai")
 _USO = "uso: python portatil/gerar.py [--ambiente muse|claude-ai] [--zip PASTA] [--neutra REF]"
 
@@ -141,21 +150,25 @@ def trocar_blocos(texto, adaptador):
                 raise ValueError(f"linha {numero}: bloco sem fechar")
             troca = "" if abre.group(2) is None else _troca(abre.group(2), adaptador, numero)
             if troca:
-                saida.extend(troca.split("\n"))
+                recuo = linha[:len(linha) - len(linha.lstrip())]
+                saida.extend(recuo + parte if parte.strip() else parte for parte in troca.split("\n"))
             else:
                 if saida and not saida[-1].strip():
                     pular_vazia = True
             i = j + 1
             continue
 
-        def inline(m):
+        nova, fim = "", 0
+        for m in _RE_INLINE.finditer(linha):
             if _RE_TOKEN.search(m.group(2) or m.group(3) or ""):
                 raise ValueError(f"linha {numero}: bloco dentro de bloco")
-            if m.group(1) is None:
-                return ""
-            return _troca(m.group(1), adaptador, numero).rstrip("\n")
-
-        nova = _RE_INLINE.sub(inline, linha)
+            troca = "" if m.group(1) is None else _troca(m.group(1), adaptador, numero).rstrip("\n")
+            nova += linha[fim:m.start()]
+            fim = m.end()
+            if not troca and nova.endswith(" ") and (fim == len(linha) or linha[fim] in " ,.;:)"):
+                nova = nova.rstrip(" ")
+            nova += troca
+        nova += linha[fim:]
         resto = _RE_TOKEN.search(nova)
         if resto:
             if "/" in resto.group(0):
@@ -164,6 +177,22 @@ def trocar_blocos(texto, adaptador):
         saida.append(nova)
         i += 1
     return "\n".join(saida)
+
+
+def renumerar(texto):
+    linhas, abertas = texto.split("\n"), {}
+    for i, linha in enumerate(linhas):
+        if not linha.strip():
+            continue
+        recuo = len(linha) - len(linha.lstrip(" "))
+        item = re.match(r"^( *)(\d+)\. ", linha)
+        for nivel in [n for n in abertas if n > recuo or (n == recuo and not item)]:
+            del abertas[nivel]
+        if item:
+            numero = abertas[recuo] + 1 if recuo in abertas else int(item.group(2))
+            linhas[i] = f"{item.group(1)}{numero}. {linha[item.end():]}"
+            abertas[recuo] = numero
+    return "\n".join(linhas)
 
 
 def trocar_caminhos(texto, skill, portadas):
@@ -258,7 +287,7 @@ def _aspas(texto):
 
 
 def _processar(texto, skill, portadas, adaptador):
-    texto = trocar_blocos(texto, adaptador)
+    texto = renumerar(trocar_blocos(texto, adaptador))
     texto, copiar = trocar_caminhos(texto, skill, portadas)
     return trocar_nomes(texto), copiar
 
@@ -272,6 +301,8 @@ def gerar(ambiente, saida, repo):
         pasta = f"butler-{skill}"
         origem = os.path.join(_fonte(repo, skill), "SKILL.md")
         campos, corpo = _frontmatter(_ler(origem), origem)
+        if campos.get("description", "")[:1] in ("'", '"'):
+            raise ValueError(f"{origem}: descrição entre aspas; use uma linha sem aspas")
         descricao = descricao_portatil(campos.get("description", ""), dados.get("tirar_da_descricao", []))
         if not descricao or descricao[0] in ">|":
             raise ValueError(f"{origem}: descrição vazia ou em bloco (> ou |); use uma linha só")
@@ -308,6 +339,14 @@ def gerar(ambiente, saida, repo):
 
 
 def _neutra(ref, repo):
+    """Os arquivos levados que diferem de `ref`; ValueError se não há git ou a ref não existe."""
+    try:
+        processo = subprocess.run(["git", "-C", repo, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
+                                  capture_output=True)
+    except OSError as erro:
+        raise ValueError(f"git indisponível ({erro})")
+    if processo.returncode != 0:
+        raise ValueError(f"ref inexistente no git: {ref}")
     config = json.loads(_ler(os.path.join(repo, "portatil", "skills.json")))
     diferem = []
     for skill, dados in config.items():
@@ -362,7 +401,11 @@ def main(argv):
         return 2
     repo = _raiz()
     if neutra:
-        diferem = _neutra(neutra, repo)
+        try:
+            diferem = _neutra(neutra, repo)
+        except ValueError as erro:
+            print(f"--neutra: {erro}")
+            return 2
         for relativo in diferem:
             print(f"difere de {neutra}: {relativo}")
         if not diferem:
@@ -373,12 +416,16 @@ def main(argv):
         return 2
     for ambiente in ambientes:
         saida = os.path.join(repo, "portatil", ambiente)
-        shutil.rmtree(saida, ignore_errors=True)
+        temporaria = tempfile.mkdtemp(prefix=f".{ambiente}-", dir=os.path.join(repo, "portatil"))
         try:
-            gravados = gerar(ambiente, saida, repo)
+            gravados = gerar(ambiente, temporaria, repo)
+            shutil.rmtree(saida, ignore_errors=True)
+            os.replace(temporaria, saida)
         except ValueError as erro:
             print(f"{ambiente}: {erro}")
             return 1
+        finally:
+            shutil.rmtree(temporaria, ignore_errors=True)
         print(f"{ambiente}: {len(gravados)} arquivos em {saida}")
         if zip_pasta:
             _zipar(saida, os.path.join(zip_pasta, ambiente))

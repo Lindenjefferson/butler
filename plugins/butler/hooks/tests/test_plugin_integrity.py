@@ -123,17 +123,24 @@ def test_fichar_e_fundir_sao_referencias_da_triagem():
             assert not re.search(r"butler:(fichar|fundir)", _ler(caminho)), caminho
 
 
+def achado_de_vault(texto):
+    """O primeiro trecho de um vault específico no texto ("<tipo>: <trecho>"), ou None. Usado também por portatil/."""
+    for padrao, tipo in PROIBIDOS:
+        achado = padrao.search(texto)
+        if achado:
+            return f"{tipo}: {achado.group(0)}"
+    for palavra in set(re.findall(r"[^\W\d_]+", texto.lower())):
+        if hashlib.sha256(palavra.encode("utf-8")).hexdigest()[:16] in NOMES_DE_UM_VAULT:
+            return f"nome de um vault: {palavra}"
+    return None
+
+
 def test_nada_de_um_vault_especifico_no_que_se_instala():
     for caminho in _arquivos(PLUGIN, pular_testes=True):
         if os.path.basename(os.path.dirname(caminho)) == ".claude-plugin":
             continue  # o manifesto traz o autor, de propósito
-        texto = _ler(caminho)
-        for padrao, tipo in PROIBIDOS:
-            achado = padrao.search(texto)
-            assert not achado, f"{os.path.relpath(caminho, PLUGIN)}: {tipo}: {achado.group(0)}"
-        for palavra in set(re.findall(r"[^\W\d_]+", texto.lower())):
-            if hashlib.sha256(palavra.encode("utf-8")).hexdigest()[:16] in NOMES_DE_UM_VAULT:
-                raise AssertionError(f"{os.path.relpath(caminho, PLUGIN)}: nome de um vault: {palavra}")
+        achado = achado_de_vault(_ler(caminho))
+        assert not achado, f"{os.path.relpath(caminho, PLUGIN)}: {achado}"
 
 
 def test_sem_caractere_invisivel():

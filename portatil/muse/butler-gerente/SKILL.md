@@ -41,11 +41,11 @@ Meça pelo que a mudança faz, não pelo tamanho do texto.
 
 Todo pedido que altera o vault começa aqui, venha da conversa ou do nome de uma skill. As outras skills do Butler mandam rodar este preâmbulo.
 
-1. Antes de gravar, baixe a versão atual do `CLAUDE.md` da raiz do vault e da nota `Sistema/Regras do Butler.md` e siga o que elas mandam. Se notar uma mudança feita por fora (nota protegida que perdeu linhas, link que ficou sem destino), avise em uma linha, sem bloquear nem corrigir; uma cópia de conflito do sincronizador (`Nota (1).md`) é parada: pergunte qual versão vale antes de tocar em qualquer uma das duas.
-3. Depois de uma compactação: continue de onde parou e diga isso em uma linha. As notas com dúvida continuam no Inbox; não anote de novo a mesma dúvida.
-4. Como aqui não há histórico completo (a lixeira e as versões do Drive voltam só nota por nota), mostre antes de mover ou alterar várias notas.
-Gravar fora do Inbox por decisão sua, mesmo numa nota só, também se mostra antes; um pedido explícito que nomeia a nota e o dado continua sendo o aval (seção 4, "Pedido explícito já é o aval").
-5. **Mudança feita por fora** (no Obsidian, em outro aparelho) que você notar ao ler: dê um aviso de uma linha para cada uma, mesmo que o pedido não toque nessas notas, sem bloquear nem corrigir:
+1. Antes de gravar, baixe a versão atual do `CLAUDE.md` da raiz do vault e da nota `Sistema/Regras do Butler.md` e siga o que elas mandam.
+2. Depois de uma compactação: continue de onde parou e diga isso em uma linha. As notas com dúvida continuam no Inbox; não anote de novo a mesma dúvida.
+3. Como aqui não há histórico completo (a lixeira e as versões do Drive voltam só nota por nota), mostre antes de mover ou alterar várias notas.
+   Gravar fora do Inbox por decisão sua, mesmo numa nota só, também se mostra antes; um pedido explícito que nomeia a nota e o dado continua sendo o aval (seção 4, "Pedido explícito já é o aval").
+4. **Mudança feita por fora** (no Obsidian, em outro aparelho) que você notar ao ler: dê um aviso de uma linha para cada uma, mesmo que o pedido não toque nessas notas, sem bloquear nem corrigir:
    - nota protegida que perdeu linhas ou foi apagada fora do Butler;
    - cópia de conflito do sincronizador (`Nota (1).md`). É uma parada: confira com o usuário qual versão vale antes de tocar em qualquer uma das duas;
    - o `CLAUDE.md` ou as regras do Butler mudaram por fora. Releia e siga o texto novo;
@@ -92,25 +92,25 @@ Gravar fora do Inbox por decisão sua, mesmo numa nota só, também se mostra an
 
 ## 5. Conferir o que tocou
 
-1. Antes de alterar: veja pela nota de regras se ela é protegida ou de formato rígido (na dúvida, trate como protegida).
+1. Antes de alterar: veja pela nota de regras se ela é protegida ou de formato rígido (na dúvida, trate como protegida) e se tem achado estranho (frontmatter incompleto, link quebrado, dado que contradiz a nota).
 2. Nota de formato rígido: siga a regra dela à risca e não sugira nada.
 3. Nota de formato livre: leia a nota, duas ou três notas parecidas e o modelo dela antes de agir. Acrescentar segue a forma que a nota já tem. Nota nova: escreva com a estrutura que julgar melhor e diga em uma linha qual escolheu e em que notas se baseou; sem nota parecida, use o modelo e diga que não achou nenhuma. Reestruturar uma nota que já existe é reescrita: mostre a proposta antes. A forma do texto, na nota nova e na reescrita, é a da skill `butler-redigir`.
 4. Confira você mesmo o frontmatter contra a regra do `CLAUDE.md` (campos obrigatórios, valores válidos).
 5. Depois de gravar, releia a nota e compare com o que pretendia gravar; com achado estranho (frontmatter incompleto, link quebrado, dado que contradiz a nota), não corrija: pergunte se era para ser assim (parada 4), mesmo que o achado já existisse antes do seu toque. Num Lote, é uma dúvida. Corrigir, só depois da resposta.
 
-Para ler uma nota, baixe a versão atual do arquivo pelo Drive e guarde, junto com o texto, o `md5Checksum` e a data de modificação que o Drive informa: são eles que dizem, na hora de gravar, se a nota mudou desde a leitura.
+Leia a nota inteira na versão atual, baixada pelo Drive, e guarde, junto com o texto, o `md5Checksum` e a data de modificação que o Drive informa: são eles que dizem, na hora de gravar, se a nota mudou desde a leitura.
 Para gravar, edite uma cópia do texto baixado, conferindo que o trecho a trocar aparece uma única vez (se aparecer mais de uma, amplie o trecho); mantenha a quebra de linha (CRLF ou LF) e o UTF-8 do original; antes de enviar, confira que a nota não mudou desde a leitura (se mudou, não sobrescreva: releia e pergunte); grave no mesmo arquivo, com o mesmo ID, nunca como arquivo novo; depois baixe de novo e compare com o que pretendia gravar.
 
 ## 6. Gravar e resumir
 
 - Nota concluída: não há o que registrar além da própria nota; guarde-a para o resumo do fim, com o que mudou nela (de onde para onde, o que foi completado).
 - Dado sensível (senha, cartão, documento, token): nunca copie o valor para a resposta, para outra nota nem para um resumo; diga a nota, o tipo do dado e a linha, e pergunte se é sensível de verdade.
-- **Renomear ou mover uma nota:** Para mover, troque a pasta-pai do arquivo (`addParents` com o destino e `removeParents` com a origem), sem copiar nem recriar: o ID fica o mesmo, e os `[[links]]` só pelo nome continuam valendo; um link escrito com o caminho da pasta antiga se corrige como num renomear. Renomear fora do Obsidian quebra os `[[links]]`: depois de trocar o nome do arquivo (mesmo ID), busque no vault cada forma do nome antigo (`[[Nome]]`, `[[Nome|apelido]]`, `[[Nome#seção]]`, `![[Nome]]` e a forma com caminho) e corrija uma por uma, mantendo apelido e seção; acerte o `title` e o H1 da própria nota quando eram iguais ao nome antigo. Se a busca do Drive não achar os links, leia as notas das pastas do vault à procura deles ou avise que a lista pode estar incompleta. Liste no resumo as notas cujos links mudaram. A nota índice e, se a nota é destino de uma linha do registro de links, o destino da linha continuam com você.
-- **Apagar uma nota:** Apagar é só mandar para a lixeira do Drive: `files update` com `{"trashed": true}`, um item por vez, conferindo que o item ficou com `trashed = true` antes de dizer que foi. Nunca use `files delete`, que é exclusão definitiva, sem lixeira e sem volta. Uma pasta só vai para a lixeira se o usuário a pediu pelo nome ou se o `CLAUDE.md` manda tirar pasta vazia, e só vazia: antes, liste os filhos dela sem filtro (anexos, arquivos que não são nota e os que começam com ponto contam); com algum, deixe a pasta e diga isso. Depois, busque no vault os `[[links]]` para a nota que saiu e tire-os no mesmo pedido, como menção; em nota protegida ou registro vale a regra da nota: a linha fica e o texto deixa de apontar. Fora do Inbox, só depois da parada 2 ou de um pedido que nomeia a nota.
+- Para mover, troque a pasta-pai do arquivo (`addParents` com o destino e `removeParents` com a origem), sem copiar nem recriar: o ID fica o mesmo, e os `[[links]]` só pelo nome continuam valendo; um link escrito com o caminho da pasta antiga se corrige como num renomear. Renomear fora do Obsidian quebra os `[[links]]`: depois de trocar o nome do arquivo (mesmo ID), busque no vault cada forma do nome antigo (`[[Nome]]`, `[[Nome|apelido]]`, `[[Nome#seção]]`, `![[Nome]]` e a forma com caminho) e corrija uma por uma, mantendo apelido e seção; acerte o `title` e o H1 da própria nota quando eram iguais ao nome antigo. Se a busca do Drive não achar os links, leia as notas das pastas do vault à procura deles ou avise que a lista pode estar incompleta. Liste no resumo as notas cujos links mudaram. A nota índice e, se a nota é destino de uma linha do registro de links, o destino da linha continuam com você.
+- Apagar é só mandar para a lixeira do Drive: `files update` com `{"trashed": true}`, um item por vez, conferindo que o item ficou com `trashed = true` antes de dizer que foi. Nunca use `files delete`, que é exclusão definitiva, sem lixeira e sem volta. Uma pasta só vai para a lixeira se o usuário a pediu pelo nome ou se o `CLAUDE.md` manda tirar pasta vazia, e só vazia: antes, liste os filhos dela sem filtro (anexos, arquivos que não são nota e os que começam com ponto contam); com algum, deixe a pasta e diga isso. Depois, busque no vault os `[[links]]` para a nota que saiu e tire-os no mesmo pedido, como menção; em nota protegida ou registro vale a regra da nota: a linha fica e o texto deixa de apontar. Fora do Inbox, só depois da parada 2 ou de um pedido que nomeia a nota.
 - **Resumo** de todo Lote e de toda Reforma, sempre neste formato:
   - **O que mudou**, nota por nota (de onde para onde, o que foi completado);
   - **O que ficou esperando você**, com a pergunta e o que você faria;
-  - **Como desfazer** cada nota (lixeira ou versão anterior), como na seção 8, sem prometer desfazer o pedido inteiro.
+  - **Como desfazer** cada nota (lixeira ou versão anterior), como na seção "Desfazer", sem prometer desfazer o pedido inteiro.
 
   No Direto, uma linha com o que mudou, sem "como desfazer": o desfazer vale do mesmo jeito, só não é anunciado a cada pedido.
 

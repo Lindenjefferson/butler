@@ -3,14 +3,14 @@
 O vault é uma pasta no Google Drive, e o Muse lê e grava os arquivos `.md` pela API do Drive. Não há script, trava
 nem histórico git. Cada seção abaixo é o texto que entra na skill portátil no lugar do que o plugin faz; o texto de
 cada uma fica numa linha só, para servir como parágrafo ou como item de lista. As seções que não dependem do
-ambiente (`ponto`, `duvida`, `fim`, `conferir`, `sensivel`, `pesquisar`, `conferir_dados`, as formas `_frase`
-delas, `modo_direto`, `sem_historico_frase`, `lote_frase`, `mudanca_de_fora_frase`, `conferir_depois_frase`,
-`so_no_pc`, `fora_do_inbox`, `pessoa_padrao_frase`, `depois_do_fim_frase`, `desfazer_frase`, `liberar_sensivel`,
-`plano_do_grupo_frase` e `fichar_nome_frase`) são iguais às do adaptador `claude-ai`.
+ambiente (`ponto`, `fim`, `conferir`, `sensivel`, `pesquisar`, `conferir_dados`, as formas `_frase` delas,
+`duvida_frase`, `duvida_pergunta_frase`, `modo_direto`, `sem_historico_frase`, `lote_frase`, `mudanca_de_fora_frase`,
+`conferir_depois_frase`, `so_no_pc`, `fora_do_inbox`, `pessoa_padrao_frase`, `depois_do_fim_frase`, `desfazer_frase`,
+`desfazer_triagem`, `liberar_sensivel`, `plano_do_grupo_frase` e `fichar_nome_frase`) são iguais às do adaptador `claude-ai`.
 
 ## preambulo
 
-Antes de gravar, baixe a versão atual do `CLAUDE.md` da raiz do vault e da nota `Sistema/Regras do Butler.md` e siga o que elas mandam. Se notar uma mudança feita por fora (nota protegida que perdeu linhas, link que ficou sem destino), avise em uma linha, sem bloquear nem corrigir; uma cópia de conflito do sincronizador (`Nota (1).md`) é parada: pergunte qual versão vale antes de tocar em qualquer uma das duas.
+Antes de gravar, baixe a versão atual do `CLAUDE.md` da raiz do vault e da nota `Sistema/Regras do Butler.md` e siga o que elas mandam.
 
 ## preambulo_frase
 
@@ -18,11 +18,11 @@ releitura do `CLAUDE.md` e da nota de regras (versão atual, baixada do Drive)
 
 ## regras_frase
 
-na nota de regras (a versão baixada no preâmbulo,
+na nota de regras baixada no preâmbulo
 
 ## ler
 
-Para ler uma nota, baixe a versão atual do arquivo pelo Drive e guarde, junto com o texto, o `md5Checksum` e a data de modificação que o Drive informa: são eles que dizem, na hora de gravar, se a nota mudou desde a leitura.
+Leia a nota inteira na versão atual, baixada pelo Drive, e guarde, junto com o texto, o `md5Checksum` e a data de modificação que o Drive informa: são eles que dizem, na hora de gravar, se a nota mudou desde a leitura.
 
 ## gravar
 
@@ -30,7 +30,7 @@ Para gravar, edite uma cópia do texto baixado, conferindo que o trecho a trocar
 
 ## gravar_frase
 
-edição segura (no mesmo arquivo, mantendo a quebra de linha e o UTF-8, sem sobrescrever se a nota mudou desde a leitura: aí releia e pergunte)
+edição gravada no mesmo arquivo, mantendo a quebra de linha e o UTF-8 e sem sobrescrever se a nota mudou desde a leitura (aí releia e pergunte)
 
 ## gravar_passo
 
@@ -64,17 +64,21 @@ vai para a lixeira do Drive, um item por vez, por `files update` com `{"trashed"
 
 Nota concluída: não há o que registrar além da própria nota; guarde-a para o resumo do fim, com o que mudou nela (de onde para onde, o que foi completado).
 
-## duvida
-
-Dúvida no meio do trabalho: guarde a nota, a pergunta e o que você faria, e siga com as outras; as dúvidas vão juntas numa lista no fim da resposta, porque não há onde guardá-las entre conversas.
-
 ## duvida_frase
 
 na lista de perguntas do fim da resposta
 
+## duvida_pergunta_frase
+
+Anote na lista de perguntas do fim da resposta, junto com a proposta, a pergunta
+
 ## fim
 
 Feche com o resumo no formato do gerente: no Direto, uma linha com o que mudou; num Lote ou numa Reforma, o que mudou nota por nota, o que ficou esperando o usuário e como desfazer cada nota (lixeira ou versão anterior), sem prometer desfazer o pedido inteiro. Pergunta que ficou sem resposta porque a conversa seguiu para outro assunto vira uma linha da nota de pendências, pela skill `butler-pendencias`.
+
+## fim_frase
+
+feche com o resumo no formato do gerente
 
 ## conferir
 
@@ -82,7 +86,7 @@ Antes de alterar, veja pela nota de regras se a nota é protegida ou de formato 
 
 ## conferir_frase
 
-veja pela nota de regras se ela é protegida ou de formato rígido (na dúvida, trate como protegida)
+veja pela nota de regras se ela é protegida ou de formato rígido (na dúvida, trate como protegida) e se tem achado estranho (frontmatter incompleto, link quebrado, dado que contradiz a nota)
 
 ## desfazer
 
@@ -158,7 +162,11 @@ Depois do resumo
 
 ## desfazer_frase
 
-**Como desfazer** cada nota (lixeira ou versão anterior), como na seção 8, sem prometer desfazer o pedido inteiro.
+**Como desfazer** cada nota (lixeira ou versão anterior), como na seção "Desfazer", sem prometer desfazer o pedido inteiro.
+
+## desfazer_triagem
+
+Desfazer é nota por nota, como na seção "Desfazer" da skill `butler-gerente`: a nota do Inbox volta da lixeira; a nota de destino volta a uma versão anterior, mostrada antes ao lado da atual (o que o usuário mudou nela depois também volta: diga isso antes), e a que foi criada do zero vai para a lixeira.
 
 ## liberar_sensivel
 

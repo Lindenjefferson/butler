@@ -24,14 +24,14 @@ Em qualquer um dos dois, **lista ou pasta que não existe:** não é caso para d
 Um filme, uma receita (ou outra classificação do mesmo tipo) vira **uma linha**, no fim da lista ou da seção dela que já tem os itens daquele tipo.
 
 1. **Item repetido:** leia a lista antes de escrever. Se o mesmo item já está nela (o mesmo filme, mesmo com outro link; a mesma receita; ou o equivalente): não grave de novo. A nota do Inbox é apagada do mesmo jeito, e o registro de links (se houver) recebe destino "já estava em `<lista>`".
-2. **Conferir antes de tocar:** veja pela nota de regras se ela é protegida ou de formato rígido (na dúvida, trate como protegida), como todo toque do gerente (seção 5 dele). Achado estranho: não grave aquele item, deixe a nota do Inbox como está, siga com as outras e pergunte no fim.
+2. **Conferir antes de tocar:** veja pela nota de regras se ela é protegida ou de formato rígido (na dúvida, trate como protegida) e se tem achado estranho (frontmatter incompleto, link quebrado, dado que contradiz a nota), como todo toque do gerente (seção 5 dele). Achado estranho: não grave aquele item, deixe a nota do Inbox como está, siga com as outras e pergunte no fim.
 3. **Reler a lista logo antes de escrever.** Se ela mudou desde que você a leu (o usuário pode estar com ela aberta no Obsidian), não sobrescreva: releia, confira o item repetido de novo e escreva sobre o texto novo. Nunca grave por cima de uma versão antiga.
 4. **Escrever o item**, só acrescentando:
    - Siga a forma que a lista já tem (linha, tabela, seção por tipo). Lista vazia ou nova: uma linha `- **<nome>**: <uma frase>. [<site ou autor>](<url_canonica>)`. A URL fica sempre na linha: é por ela que um fichamento futuro reconhece o item repetido.
    - A frase diz só o que a nota do Inbox já tinha: no filme, o ano e por que foi indicado; na receita, os ingredientes principais e o tempo; em outra classificação, o que fizer sentido para aquela lista. Não pesquise de novo nem invente dados além do que a nota já trouxe.
    - Sem data no texto, se o `CLAUDE.md` pedir assim: a data vai no `updated` da lista. Atualize o `updated`.
    - Nota protegida: acrescentar um item segue direto. Formato rígido: siga a regra da nota à risca.
-5. **Apagar a nota do Inbox.** O conteúdo dela já está, condensado, na linha que acabou de ser gravada. Não é uma parada de "perda de informação": é o fim esperado deste modo.
+5. **Apagar a nota do Inbox.** O conteúdo dela já está, condensado, na linha que acabou de ser gravada. Não é uma parada de "perda de informação": é o fim esperado deste roteiro de destino declarado.
 
 ## Nota por assunto
 
@@ -39,7 +39,7 @@ Uma viagem (ou outra classificação com `<destino>` no caminho) vira uma **seç
 
 1. **Achar a nota do destino:** o destino é a cidade, o país ou a viagem que a nota do Inbox cita; procure, na pasta declarada, a nota cujo título bate. Uma só bate: é ela.
 2. **Destino ambíguo** (duas notas podem bater) ou **o conteúdo não diz onde é:** vira a dúvida descrita em "Quando entra" — não adivinhe.
-3. **A nota do destino já existe:** veja pela nota de regras se ela é protegida ou de formato rígido (na dúvida, trate como protegida), releia por último (mesma regra de não sobrescrever versão antiga) e acrescente uma seção nova, no fim ou perto de uma seção parecida, com o conteúdo inteiro da nota do Inbox (não resuma), na forma da skill `butler-redigir`: a trilha de garimpo sai, os dados e os links ficam. Acrescente a URL de origem ao `source` da nota de destino (vira lista), se ainda não estiver lá.
+3. **A nota do destino já existe:** veja pela nota de regras se ela é protegida ou de formato rígido (na dúvida, trate como protegida) e se tem achado estranho (frontmatter incompleto, link quebrado, dado que contradiz a nota), releia por último (mesma regra de não sobrescrever versão antiga) e acrescente uma seção nova, no fim ou perto de uma seção parecida, com o conteúdo inteiro da nota do Inbox (não resuma), na forma da skill `butler-redigir`: a trilha de garimpo sai, os dados e os links ficam. Acrescente a URL de origem ao `source` da nota de destino (vira lista), se ainda não estiver lá.
 4. **A nota do destino ainda não existe:** crie-a nesse caminho, pelas regras de nota do `CLAUDE.md` (frontmatter, "Veja também", registro na nota índice), com o conteúdo da nota do Inbox como base — é a mesma operação de mover uma nota comum do Inbox para um destino já claro, que a triagem já faz sem parar.
 5. **Apagar a nota do Inbox.** O conteúdo inteiro dela já está na seção nova (ou ela virou a nota nova, movida) — não é perda de informação.
 
@@ -51,4 +51,4 @@ Para cada nota fichada (ou "já estava"):
 - a nota do Inbox vai para a lixeira com `mandar_para_lixeira`, um item por vez, com a `versao` lida;
 - no resumo final da triagem, junta os fichados numa linha só: "Fichados: 2 filmes em `<lista>`, 1 seção em `<nota de viagem>`; 1 já estava".
 
-Desfazer é nota por nota. Uma edição volta com `versoes_da_nota` e `restaurar_versao`, e antes de voltar mostre a versão atual e a que vai voltar; uma edição de trecho só volta dentro do prazo de versões do Drive, cerca de 30 dias ou 100 versões. Nota movida ou renomeada volta com `mover` ou `renomear` de novo, com os `[[links]]` corrigidos como num renomear, nota por nota e mostrado antes. O que foi para a lixeira nesta conversa volta com `restaurar_da_lixeira`, com o que `mandar_para_lixeira` devolveu; de outra conversa, a nota apagada volta pela lixeira do Google Drive, e quem a restaura é o usuário: diga o nome e a pasta de onde ela saiu. "Desfaz a última triagem" é desfazer cada nota daquela triagem: se você não sabe quais notas um pedido passado tocou (foi em outra conversa), diga isso e ofereça procurá-las (na nota de novidades, pela data de modificação) antes de mexer; achadas, liste-as e mostre o que volta. Não existe desfazer de um pedido inteiro: diga quais notas voltam e como.
+Desfazer é nota por nota, como na seção "Desfazer" da skill `butler-gerente`: a nota do Inbox volta da lixeira; a nota de destino volta a uma versão anterior, mostrada antes ao lado da atual (o que o usuário mudou nela depois também volta: diga isso antes), e a que foi criada do zero vai para a lixeira.

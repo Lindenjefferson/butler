@@ -35,7 +35,7 @@ Um filme, uma receita (ou outra classificação do mesmo tipo) vira **uma linha*
    - A frase diz só o que a nota do Inbox já tinha: no filme, o ano e por que foi indicado; na receita, os ingredientes principais e o tempo; em outra classificação, o que fizer sentido para aquela lista. Não pesquise de novo nem invente dados além do que a nota já trouxe.
    - Sem data no texto, se o `CLAUDE.md` pedir assim: a data vai no `updated` da lista. Atualize o `updated`.
    - Nota protegida: acrescentar um item segue direto. Formato rígido: siga a regra da nota à risca.
-5. **Apagar a nota do Inbox.** O conteúdo dela já está, condensado, na linha que acabou de ser gravada. Não é uma parada de "perda de informação": é o fim esperado deste modo.
+5. **Apagar a nota do Inbox.** O conteúdo dela já está, condensado, na linha que acabou de ser gravada. Não é uma parada de "perda de informação": é o fim esperado deste <!-- acesso: fichar_nome_frase -->modo<!-- /acesso -->.
 
 ## Nota por assunto
 
@@ -58,7 +58,7 @@ Para cada nota fichada (ou "já estava"):
 <!-- /so-plugin -->
 - no resumo final da triagem, junta os fichados numa linha só: "Fichados: 2 filmes em `<lista>`, 1 seção em `<nota de viagem>`; 1 já estava".
 
-<!-- acesso: desfazer -->
+<!-- acesso: desfazer_triagem -->
 "Desfaz a última triagem" desfaz o fichamento junto: o item sai da lista ou a seção some da nota, a nota criada do zero some (ou volta a existir só com o que tinha antes), a nota do Inbox volta, e uma edição que o usuário fez depois em outro trecho do destino fica.
 <!-- /acesso -->
 

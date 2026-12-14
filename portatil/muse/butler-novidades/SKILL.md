@@ -24,7 +24,7 @@ Seção `## Itens`, com um subtítulo por nota de destino (`### [[Nota de destin
 ## Entrar
 
 - **Pela triagem,** logo depois de mover uma nota. A escrita entra no mesmo pedido.
-- **Por pedido explícito do usuário,** para o que já está numa nota do vault: releitura do `CLAUDE.md` e da nota de regras (versão atual, baixada do Drive), uma linha sob o subtítulo da nota (`### [[Nota]]`, ou `### [[Nota#Seção]]` quando ele nomear um trecho), com um resumo de 1 frase tirado da nota, edição segura (no mesmo arquivo, mantendo a quebra de linha e o UTF-8, sem sobrescrever se a nota mudou desde a leitura: aí releia e pergunte). É acréscimo: segue direto.
+- **Por pedido explícito do usuário,** para o que já está numa nota do vault: releitura do `CLAUDE.md` e da nota de regras (versão atual, baixada do Drive), uma linha sob o subtítulo da nota (`### [[Nota]]`, ou `### [[Nota#Seção]]` quando ele nomear um trecho), com um resumo de 1 frase tirado da nota, edição gravada no mesmo arquivo, mantendo a quebra de linha e o UTF-8 e sem sobrescrever se a nota mudou desde a leitura (aí releia e pergunte). É acréscimo: segue direto.
 - O que não é uma nota do vault (uma coisa a fazer, uma ideia solta) não entra aqui: ofereça, em uma linha, guardar como pendência (`butler-pendencias`).
 - Outra skill nunca acrescenta por conta própria.
 
@@ -36,4 +36,4 @@ Seção `## Itens`, com um subtítulo por nota de destino (`### [[Nota de destin
 
 - O usuário diz que já viu um item, um assunto (a seção inteira) "já vi tudo" ou "pode limpar tudo": a(s) linha(s) saem sem deixar marca.
 - **Nunca tire um item por achar que o usuário já deve ter visto:** pergunte ou espere o aviso dele.
-- Tirar a(s) linha(s): releitura do `CLAUDE.md` e da nota de regras (versão atual, baixada do Drive), edição segura (no mesmo arquivo, mantendo a quebra de linha e o UTF-8, sem sobrescrever se a nota mudou desde a leitura: aí releia e pergunte).
+- Tirar a(s) linha(s): releitura do `CLAUDE.md` e da nota de regras (versão atual, baixada do Drive), edição gravada no mesmo arquivo, mantendo a quebra de linha e o UTF-8 e sem sobrescrever se a nota mudou desde a leitura (aí releia e pergunte).

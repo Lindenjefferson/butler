@@ -1,4 +1,6 @@
 """Gerador das skills portáteis: adaptador, blocos marcados, caminhos, nomes, descrição, sobras e a pasta gerada."""
+import contextlib
+import io
 import json
 import os
 import re
@@ -71,9 +73,31 @@ def test_bloco_vazio_some_sem_buraco():
 
 
 def test_bloco_inline_troca_sem_quebrar_linha():
-    texto = "Anote com <!-- acesso: duvida -->`B duvida`<!-- /acesso --> na hora.\n"
-    assert gerar.trocar_blocos(texto, adaptador(duvida="uma linha na resposta")) == \
+    texto = "Anote com <!-- acesso: duvida_frase -->`B duvida`<!-- /acesso --> na hora.\n"
+    assert gerar.trocar_blocos(texto, adaptador(duvida_frase="uma linha na resposta")) == \
         "Anote com uma linha na resposta na hora.\n"
+
+
+def test_bloco_inline_vazio_nao_deixa_espaco_sobrando():
+    casos = {"a <!-- so-plugin -->x<!-- /so-plugin --> b\n": "a b\n",
+             "fim. <!-- so-plugin -->x<!-- /so-plugin -->\n": "fim.\n",
+             "a<!-- so-plugin --> x<!-- /so-plugin -->.\n": "a.\n",
+             "a <!-- so-plugin -->x<!-- /so-plugin -->, b\n": "a, b\n",
+             "a <!-- acesso: ponto -->x<!-- /acesso --> b\n": "a b\n"}
+    for texto, esperado in casos.items():
+        assert gerar.trocar_blocos(texto, adaptador(ponto="")) == esperado, (texto, gerar.trocar_blocos(texto, adaptador(ponto="")))
+
+
+def test_bloco_de_paragrafo_recuado_mantem_o_recuo():
+    texto = "1. a\n   <!-- acesso: ponto -->\n   <!-- /acesso -->\n2. b\n"
+    assert gerar.trocar_blocos(texto, adaptador(ponto="Anote a nota.")) == "1. a\n   Anote a nota.\n2. b\n"
+
+
+def test_renumerar_lista_que_perdeu_item():
+    texto = "1. a\n3. c\n   - sub\n\n   mais de c\n4. d\n\nTexto\n\n1. x\n2. y\n"
+    assert gerar.renumerar(texto) == "1. a\n2. c\n   - sub\n\n   mais de c\n3. d\n\nTexto\n\n1. x\n2. y\n"
+    assert gerar.renumerar("- a\n   2. x\n   4. y\n- b\n") == "- a\n   2. x\n   3. y\n- b\n"
+    assert gerar.renumerar("1. a\n## T\n5. b\n") == "1. a\n## T\n5. b\n"
 
 
 def test_so_plugin_some():
@@ -114,6 +138,16 @@ def test_referencia_de_outra_skill_vira_nome_ou_copia():
 def test_skill_entre_crases_nao_fica_com_crase_dobrada():
     texto, _ = gerar.trocar_caminhos("leia `${CLAUDE_PLUGIN_ROOT}/skills/gerente/SKILL.md` se", "triagem", {"gerente"})
     assert texto == "leia a skill `butler-gerente` se", texto
+
+
+def test_caminho_sozinho_entre_crases():
+    portadas = {"gerente", "triagem"}
+    texto, _ = gerar.trocar_caminhos("`${CLAUDE_PLUGIN_ROOT}/skills/gerente/SKILL.md`", "triagem", portadas)
+    assert texto == "a skill `butler-gerente`", texto
+    texto, _ = gerar.trocar_caminhos("(`${CLAUDE_PLUGIN_ROOT}/skills/gerente/SKILL.md`).", "triagem", portadas)
+    assert texto == "(a skill `butler-gerente`).", texto
+    texto, _ = gerar.trocar_caminhos("`${CLAUDE_PLUGIN_ROOT}/skills/triagem/references/fichar.md`", "triagem", portadas)
+    assert texto == "`references/fichar.md`", texto
 
 
 def test_sem_marcacao():
@@ -166,12 +200,12 @@ def repo_sintetico(skill=SKILL_X, config=None, outras=None):
     arquivos = [(os.path.join(raiz, "portatil", "skills.json"),
                  json.dumps(config or {"x": {"referencias": ["r"], "tirar_da_descricao": [", também Y"]}})),
                 (os.path.join(raiz, "portatil", "adaptadores", "muse.md"),
-                 adaptador_texto(ponto="Anote a nota.", duvida="pergunte"))]
+                 adaptador_texto(ponto="Anote a nota.", duvida_frase="pergunte"))]
     for nome, texto in {"x": skill, **(outras or {})}.items():
         base = os.path.join(raiz, "plugins", "butler", "skills", nome)
         os.makedirs(os.path.join(base, "references"))
         arquivos += [(os.path.join(base, "SKILL.md"), texto),
-                     (os.path.join(base, "references", "r.md"), f"# R de {nome}\n\nref <!-- acesso: duvida -->"
+                     (os.path.join(base, "references", "r.md"), f"# R de {nome}\n\nref <!-- acesso: duvida_frase -->"
                       "`B duvida`<!-- /acesso -->\n")]
     for caminho, texto in arquivos:
         with open(caminho, "w", encoding="utf-8", newline="\n") as arquivo:
@@ -229,6 +263,15 @@ def test_descricao_entre_aspas_duplas():
         shutil.rmtree(raiz, ignore_errors=True)
 
 
+def test_descricao_entre_aspas_falha():
+    for valor in ('"Faz X, também Y. Use para X."', "'Faz X, também Y. Use para X.'"):
+        raiz = repo_sintetico(SKILL_X.replace("description: Faz X, também Y. Use para X.", f"description: {valor}"))
+        try:
+            falha(gerar.gerar, "muse", os.path.join(raiz, "saida"), raiz, trecho="aspas")
+        finally:
+            shutil.rmtree(raiz, ignore_errors=True)
+
+
 def test_descricao_vazia_ou_em_bloco_falha():
     for valor in ("", ">", "|", ">-"):
         raiz = repo_sintetico(SKILL_X.replace("description: Faz X, também Y. Use para X.", f"description: {valor}"),
@@ -255,6 +298,59 @@ def test_referencia_copiada_com_o_nome_de_uma_propria_falha():
         falha(gerar.gerar, "muse", os.path.join(raiz, "saida"), raiz, trecho="references/r.md")
     finally:
         shutil.rmtree(raiz, ignore_errors=True)
+
+
+@contextlib.contextmanager
+def repo_no_ambiente(raiz):
+    anterior = os.environ.get("BUTLER_PORTATIL_REPO")
+    os.environ["BUTLER_PORTATIL_REPO"] = raiz
+    try:
+        yield raiz
+    finally:
+        if anterior is None:
+            os.environ.pop("BUTLER_PORTATIL_REPO", None)
+        else:
+            os.environ["BUTLER_PORTATIL_REPO"] = anterior
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
+def main_com_saida(argv):
+    texto = io.StringIO()
+    with contextlib.redirect_stdout(texto):
+        codigo = gerar.main(argv)
+    return codigo, texto.getvalue()
+
+
+def test_gerar_com_falha_mantem_a_saida_anterior():
+    with repo_no_ambiente(repo_sintetico()) as raiz:
+        assert gerar.main(["--ambiente", "muse"]) == 0
+        gerado = os.path.join(raiz, "portatil", "muse", "butler-x", "SKILL.md")
+        with open(gerado, encoding="utf-8") as arquivo:
+            antes = arquivo.read()
+        skill = os.path.join(raiz, "plugins", "butler", "skills", "x", "SKILL.md")
+        with open(skill, "a", encoding="utf-8", newline="\n") as arquivo:
+            arquivo.write("\nB ponto solto, `B ponto`.\n")
+        assert main_com_saida(["--ambiente", "muse"])[0] == 1
+        with open(gerado, encoding="utf-8") as arquivo:
+            assert arquivo.read() == antes
+        assert sorted(os.listdir(os.path.join(raiz, "portatil"))) == ["adaptadores", "muse", "skills.json"]
+
+
+def test_neutra_sem_ref_ou_sem_git_diz_o_motivo():
+    with repo_no_ambiente(repo_sintetico()) as raiz:
+        subprocess.run(["git", "-C", raiz, "init", "-q"], check=True, capture_output=True)
+        codigo, saida = main_com_saida(["--neutra", "ref-que-nao-existe"])
+        assert codigo == 2 and "ref-que-nao-existe" in saida and "difere" not in saida, (codigo, saida)
+        original = gerar.subprocess.run
+
+        def sem_git(*args, **kwargs):
+            raise FileNotFoundError("git")
+        gerar.subprocess.run = sem_git
+        try:
+            codigo, saida = main_com_saida(["--neutra", "HEAD"])
+        finally:
+            gerar.subprocess.run = original
+        assert codigo == 2 and "git" in saida, (codigo, saida)
 
 
 def test_ambiente_desconhecido_sai_com_uso():

@@ -33,7 +33,7 @@ O que entra: o que o usuário mandar deixar para depois e as perguntas do Butler
 
 ## Fazendo
 
-"Tô fazendo X", "comecei X": a linha ganha `(fazendo)`. "Parei", "deixa pra depois": o marcador sai e a linha fica. Se o item ainda não está na nota, entra já com o marcador. Não é parada (nada se perde): `ler_regras` (sem as ferramentas do Vault MCP na conversa, não grave: ofereça o texto pronto), edição com `editar_trecho` e a `versao` lida (em `CONFLITO`, não insista: releia e pergunte), e uma linha de confirmação.
+"Tô fazendo X", "comecei X": a linha ganha `(fazendo)`. "Parei", "deixa pra depois": o marcador sai e a linha fica. Se o item ainda não está na nota, entra já com o marcador. Não é parada (nada se perde): `ler_regras` (sem as ferramentas do Vault MCP na conversa, não grave: ofereça o texto pronto), edição gravada com `editar_trecho` e a `versao` lida (em `CONFLITO`, não insista: releia e pergunte), e uma linha de confirmação.
 
 ## Consultar
 
@@ -44,4 +44,4 @@ O que entra: o que o usuário mandar deixar para depois e as perguntas do Butler
 - Quando o usuário disser que foi feito ou que desistiu, a linha sai sem deixar marca.
 - **Nunca tire um item por achar que foi resolvido:** pergunte.
 - A exceção é a pergunta do próprio Butler: quando o usuário responde, a linha dela sai.
-- Mudar ou tirar a linha: `ler_regras` (sem as ferramentas do Vault MCP na conversa, não grave: ofereça o texto pronto), edição com `editar_trecho` e a `versao` lida (em `CONFLITO`, não insista: releia e pergunte).
+- Mudar ou tirar a linha: `ler_regras` (sem as ferramentas do Vault MCP na conversa, não grave: ofereça o texto pronto), edição gravada com `editar_trecho` e a `versao` lida (em `CONFLITO`, não insista: releia e pergunte).

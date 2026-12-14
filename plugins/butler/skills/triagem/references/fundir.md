@@ -19,7 +19,7 @@ A triagem passa para cá toda nota do Inbox que tiver o campo de relacionada (o 
 
 1. Leia a nota apontada por `relacionada` e a nota do Inbox inteiras.
 2. Monte a proposta: qual seção a nota do Inbox viraria (o título dela, sem o "Conteúdo original"/"Aprofundamento" como títulos — adapte ao estilo da nota de destino, na forma da skill `butler:redigir`, sem a trilha de garimpo) e onde ela entraria (fim da nota, ou perto de uma seção parecida, se houver).
-3. <!-- acesso: duvida -->`B duvida --token <token> --pergunta "Unir '<nota do Inbox>' com '<nota relacionada>'?" --proposta "<resumo da seção que entraria>" --nota "<nota do Inbox>"`.<!-- /acesso -->
+3. <!-- acesso: duvida_pergunta_frase -->`B duvida --token <token> --pergunta<!-- /acesso --> "Unir '<nota do Inbox>' com '<nota relacionada>'?"<!-- so-plugin --> --proposta "<resumo da seção que entraria>" --nota "<nota do Inbox>"`<!-- /so-plugin -->.
 4. Se a nota do Inbox também precisar de uma subpasta nova para ficar separada (um projeto que passa a ter duas notas, por exemplo), isso entra na mesma dúvida, como a triagem já faz.
 
 ## Aplicar, depois do sim
@@ -40,6 +40,6 @@ A nota do Inbox segue como nota nova (tira o campo `relacionada`) e é triada pe
 
 ## Como desfazer
 
-<!-- acesso: desfazer -->
+<!-- acesso: desfazer_triagem -->
 "Desfaz a última triagem" (ou o rótulo do pedido de aplicar respostas) desfaz a fusão junto: a seção sai da nota relacionada, a nota do Inbox volta, e uma edição que o usuário fez depois em outro trecho da nota relacionada fica.
 <!-- /acesso -->

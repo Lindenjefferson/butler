@@ -1,6 +1,5 @@
 """Saída das skills portáteis: a versionada em `portatil/<ambiente>/` está em dia com a fonte, só cita skills portadas
 e nem ela nem os adaptadores trazem algo de um vault específico."""
-import hashlib
 import json
 import os
 import re
@@ -20,16 +19,12 @@ import gerar  # noqa: E402
 import test_plugin_integrity as integridade  # noqa: E402
 
 # O que não depende do ambiente: o mesmo texto nos dois adaptadores.
-CAPACIDADES_COMUNS = ("ponto", "duvida", "duvida_frase", "fim", "conferir", "conferir_frase", "sensivel", "pesquisar",
-                      "conferir_dados", "conferir_dados_frase", "modo_direto", "sem_historico_frase", "lote_frase",
-                      "mudanca_de_fora_frase", "conferir_depois_frase", "so_no_pc",
-                      "fora_do_inbox", "pessoa_padrao_frase", "depois_do_fim_frase", "desfazer_frase",
-                      "liberar_sensivel", "plano_do_grupo_frase", "fichar_nome_frase")
-
-
-# As skills portadas são as chaves de portatil/skills.json; uma portátil não cita nenhuma de fora dela.
-with open(os.path.join(PORTATIL, "skills.json"), encoding="utf-8") as _arq:
-    PORTADAS = set(json.load(_arq))
+CAPACIDADES_COMUNS = ("ponto", "duvida_frase", "duvida_pergunta_frase", "fim", "fim_frase", "conferir",
+                      "conferir_frase", "sensivel", "pesquisar", "conferir_dados", "conferir_dados_frase",
+                      "modo_direto", "sem_historico_frase", "lote_frase", "mudanca_de_fora_frase",
+                      "conferir_depois_frase", "so_no_pc", "fora_do_inbox", "pessoa_padrao_frase",
+                      "depois_do_fim_frase", "desfazer_frase", "desfazer_triagem", "liberar_sensivel",
+                      "plano_do_grupo_frase", "fichar_nome_frase")
 
 
 def _arquivos(raiz):
@@ -67,10 +62,12 @@ def test_saida_em_dia():
 
 
 def test_portatil_so_cita_skills_portadas():
+    # As skills portadas são as chaves de portatil/skills.json; uma portátil não cita nenhuma de fora dela.
+    portadas = set(json.loads(_texto(os.path.join(PORTATIL, "skills.json"))))
     for ambiente in gerar.AMBIENTES:
         for relativo, caminho in _arquivos(os.path.join(PORTATIL, ambiente)).items():
             for citada in re.findall(r"\bbutler-([\w-]+)", _texto(caminho)):
-                assert citada in PORTADAS, f"{ambiente}/{relativo}: cita butler-{citada}, que não é portada"
+                assert citada in portadas, f"{ambiente}/{relativo}: cita butler-{citada}, que não é portada"
 
 
 def test_adaptadores_sem_vault_especifico():
@@ -79,14 +76,16 @@ def test_adaptadores_sem_vault_especifico():
     for pasta in pastas:
         for relativo, caminho in _arquivos(pasta).items():
             vistos += 1
-            texto, onde = _texto(caminho), f"{os.path.basename(pasta)}/{relativo}"
-            for padrao, tipo in integridade.PROIBIDOS:
-                achado = padrao.search(texto)
-                assert not achado, f"{onde}: {tipo}: {achado.group(0)}"
-            for palavra in set(re.findall(r"[^\W\d_]+", texto.lower())):
-                assert hashlib.sha256(palavra.encode("utf-8")).hexdigest()[:16] \
-                    not in integridade.NOMES_DE_UM_VAULT, f"{onde}: nome de um vault: {palavra}"
+            achado = integridade.achado_de_vault(_texto(caminho))
+            assert not achado, f"{os.path.basename(pasta)}/{relativo}: {achado}"
     assert vistos, "nenhum arquivo em portatil/adaptadores nem na saída"
+
+
+def test_nenhuma_linha_gerada_termina_em_espaco():
+    for ambiente in gerar.AMBIENTES:
+        for relativo, caminho in _arquivos(os.path.join(PORTATIL, ambiente)).items():
+            for numero, linha in enumerate(_texto(caminho).split("\n"), 1):
+                assert linha == linha.rstrip(), f"{ambiente}/{relativo}, linha {numero}: termina em espaço"
 
 
 def test_capacidades_comuns_iguais_nos_adaptadores():

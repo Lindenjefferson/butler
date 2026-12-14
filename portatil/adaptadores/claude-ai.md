@@ -3,11 +3,11 @@
 Para qualquer conversa da conta do claude.ai (o Duet incluído), com o vault alcançado pelas ferramentas do Vault MCP;
 os nomes das ferramentas e dos erros são o contrato daquele projeto. Não há script, trava nem histórico git. Cada
 seção abaixo é o texto que entra na skill portátil no lugar do que o plugin faz; o texto de cada uma fica numa linha
-só, para servir como parágrafo ou como item de lista. As seções que não dependem do ambiente (`ponto`, `duvida`,
-`fim`, `conferir`, `sensivel`, `pesquisar`, `conferir_dados`, as formas `_frase` delas, `modo_direto`,
-`sem_historico_frase`, `lote_frase`, `mudanca_de_fora_frase`, `conferir_depois_frase`, `so_no_pc`, `fora_do_inbox`,
-`pessoa_padrao_frase`, `depois_do_fim_frase`, `desfazer_frase`, `liberar_sensivel`, `plano_do_grupo_frase` e
-`fichar_nome_frase`) são iguais às do adaptador `muse`.
+só, para servir como parágrafo ou como item de lista. As seções que não dependem do ambiente (`ponto`, `fim`,
+`conferir`, `sensivel`, `pesquisar`, `conferir_dados`, as formas `_frase` delas, `duvida_frase`,
+`duvida_pergunta_frase`, `modo_direto`, `sem_historico_frase`, `lote_frase`, `mudanca_de_fora_frase`,
+`conferir_depois_frase`, `so_no_pc`, `fora_do_inbox`, `pessoa_padrao_frase`, `depois_do_fim_frase`, `desfazer_frase`,
+`desfazer_triagem`, `liberar_sensivel`, `plano_do_grupo_frase` e `fichar_nome_frase`) são iguais às do adaptador `muse`.
 
 ## preambulo
 
@@ -19,11 +19,11 @@ Primeiro, confira se as ferramentas do Vault MCP (`ler_regras`, `ler_nota`, `edi
 
 ## regras_frase
 
-na nota de regras (a que `ler_regras` devolveu,
+na nota de regras que `ler_regras` devolveu
 
 ## ler
 
-Leia com `ler_nota` e guarde a `versao` que ela devolve: toda troca de conteúdo exige essa `versao`. Se a resposta for `CAMINHO_AMBIGUO`, há mais de uma nota com esse caminho: pergunte ao usuário qual delas.
+Leia a nota inteira com `ler_nota` e guarde a `versao` que ela devolve: toda troca de conteúdo exige essa `versao`. Se a resposta for `CAMINHO_AMBIGUO`, há mais de uma nota com esse caminho: pergunte ao usuário qual delas.
 
 ## gravar
 
@@ -31,7 +31,7 @@ Edite com `editar_trecho`, mandando a `versao` lida e um trecho exato que aparec
 
 ## gravar_frase
 
-edição com `editar_trecho` e a `versao` lida (em `CONFLITO`, não insista: releia e pergunte)
+edição gravada com `editar_trecho` e a `versao` lida (em `CONFLITO`, não insista: releia e pergunte)
 
 ## gravar_passo
 
@@ -65,17 +65,21 @@ vai para a lixeira com `mandar_para_lixeira`, um item por vez, com a `versao` li
 
 Nota concluída: não há o que registrar além da própria nota; guarde-a para o resumo do fim, com o que mudou nela (de onde para onde, o que foi completado).
 
-## duvida
-
-Dúvida no meio do trabalho: guarde a nota, a pergunta e o que você faria, e siga com as outras; as dúvidas vão juntas numa lista no fim da resposta, porque não há onde guardá-las entre conversas.
-
 ## duvida_frase
 
 na lista de perguntas do fim da resposta
 
+## duvida_pergunta_frase
+
+Anote na lista de perguntas do fim da resposta, junto com a proposta, a pergunta
+
 ## fim
 
 Feche com o resumo no formato do gerente: no Direto, uma linha com o que mudou; num Lote ou numa Reforma, o que mudou nota por nota, o que ficou esperando o usuário e como desfazer cada nota (lixeira ou versão anterior), sem prometer desfazer o pedido inteiro. Pergunta que ficou sem resposta porque a conversa seguiu para outro assunto vira uma linha da nota de pendências, pela skill `butler-pendencias`.
+
+## fim_frase
+
+feche com o resumo no formato do gerente
 
 ## conferir
 
@@ -83,7 +87,7 @@ Antes de alterar, veja pela nota de regras se a nota é protegida ou de formato 
 
 ## conferir_frase
 
-veja pela nota de regras se ela é protegida ou de formato rígido (na dúvida, trate como protegida)
+veja pela nota de regras se ela é protegida ou de formato rígido (na dúvida, trate como protegida) e se tem achado estranho (frontmatter incompleto, link quebrado, dado que contradiz a nota)
 
 ## desfazer
 
@@ -159,7 +163,11 @@ Depois do resumo
 
 ## desfazer_frase
 
-**Como desfazer** cada nota (lixeira ou versão anterior), como na seção 8, sem prometer desfazer o pedido inteiro.
+**Como desfazer** cada nota (lixeira ou versão anterior), como na seção "Desfazer", sem prometer desfazer o pedido inteiro.
+
+## desfazer_triagem
+
+Desfazer é nota por nota, como na seção "Desfazer" da skill `butler-gerente`: a nota do Inbox volta da lixeira; a nota de destino volta a uma versão anterior, mostrada antes ao lado da atual (o que o usuário mudou nela depois também volta: diga isso antes), e a que foi criada do zero vai para a lixeira.
 
 ## liberar_sensivel
 
