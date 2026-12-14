@@ -19,14 +19,16 @@ from apoio import rodar_testes  # noqa: E402
 import gerar  # noqa: E402
 import test_plugin_integrity as integridade  # noqa: E402
 
-# As skills que esta entrega porta (lista do plano). Uma portátil pode citar uma delas antes de ela estar no
-# skills.json, porque as entregas chegam uma a uma; nunca uma skill que fica só no plugin.
-PORTADAS_NESTA_ENTREGA = {"gerente", "triagem", "pendencias", "novidades", "redigir"}
 # O que não depende do ambiente: o mesmo texto nos dois adaptadores.
 CAPACIDADES_COMUNS = ("ponto", "duvida", "duvida_frase", "fim", "conferir", "conferir_frase", "sensivel", "pesquisar",
                       "conferir_dados", "conferir_dados_frase", "modo_direto", "sem_historico_frase", "lote_frase",
                       "mudanca_de_fora_frase", "conferir_depois_frase", "so_no_pc",
                       "fora_do_inbox", "pessoa_padrao_frase", "depois_do_fim_frase")
+
+
+# As skills portadas são as chaves de portatil/skills.json; uma portátil não cita nenhuma de fora dela.
+with open(os.path.join(PORTATIL, "skills.json"), encoding="utf-8") as _arq:
+    PORTADAS = set(json.load(_arq))
 
 
 def _arquivos(raiz):
@@ -64,12 +66,10 @@ def test_saida_em_dia():
 
 
 def test_portatil_so_cita_skills_portadas():
-    config = json.loads(_texto(os.path.join(PORTATIL, "skills.json")))
-    assert set(config) <= PORTADAS_NESTA_ENTREGA, sorted(set(config) - PORTADAS_NESTA_ENTREGA)
     for ambiente in gerar.AMBIENTES:
         for relativo, caminho in _arquivos(os.path.join(PORTATIL, ambiente)).items():
             for citada in re.findall(r"\bbutler-([\w-]+)", _texto(caminho)):
-                assert citada in PORTADAS_NESTA_ENTREGA, f"{ambiente}/{relativo}: cita butler-{citada}, que não é portada"
+                assert citada in PORTADAS, f"{ambiente}/{relativo}: cita butler-{citada}, que não é portada"
 
 
 def test_adaptadores_sem_vault_especifico():

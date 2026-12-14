@@ -2,6 +2,21 @@
 
 O que cada versão entregou e o que muda para quem atualiza. O arquivo vai junto com cada versão instalada: a skill `atualizar` lê o **Ao atualizar** de cada versão pulada, da mais antiga para a mais nova. Termine o pedido em andamento no vault antes de atualizar (a skill `atualizar` confere). As ideias que ainda não viraram versão estão no [roadmap](../../docs/roadmap.md). O que é major, minor e patch está no [`CLAUDE.md`](../../CLAUDE.md).
 
+## 0.14.0 — skills portáteis
+
+As skills `gerente`, `triagem`, `pendencias`, `novidades` e `redigir` ganham uma versão gerada para fora do Claude Code, em [`portatil/`](../../portatil/): os mesmos textos, com um adaptador por ambiente (o Muse, que escreve pelo Drive, e o claude.ai, que escreve pelo Vault MCP). O texto do plugin só ganhou comentários de marcação, que o Claude Code não mostra e que o teste tira para conferir que nada mais mudou. PR a definir.
+
+- **Gerador e marcação:** `python portatil/gerar.py` lê a marcação, aplica o adaptador e grava a saída em `portatil/<ambiente>/`; `--zip <pasta>` empacota uma skill por zip.
+- **Referências levadas:** `remover`, `arquivar` e `aprender` do `gerente`; `fichar` e `fundir` da `triagem`.
+- **Testes:** `portatil/tests/` confere que a saída versionada está em dia, que cada capacidade existe nos dois adaptadores e que nada de um vault específico entra.
+
+**Ao atualizar:** no plugin, nada muda. O que a portátil faz diferente do PC: ela sempre mostra antes de alterar várias notas e antes de gravar fora do Inbox por decisão própria (um pedido que nomeia a nota e o dado continua valendo como o seu sim); a triagem não tem modo direto; e o desfazer é nota por nota, inclusive mover e renomear de volta, pela lixeira e pelo histórico de versões do Drive, com o limite de cerca de 30 dias ou 100 versões. Roteiro para quem usa o Muse e o claude.ai:
+
+1. Leve para o vault as regras que hoje moram nas skills do Muse, no `CLAUDE.md` ou na nota de regras (pelo PC), ou na seção "Sem o Butler" da nota do vault sobre como usar com IA: as lições aprendidas que a cópia do Muse traz, a regra de apagar só pela lixeira (com o motivo e a regra mestra de, na dúvida, preservar e perguntar) e a seção de sincronização com os quadros.
+2. Gere os zips (`python portatil/gerar.py --zip <pasta temporária>`). No Muse, troque `butler-gerente` e `butler-triagem` pelos gerados e instale `butler-pendencias`, `butler-novidades` e `butler-redigir`; `butler-garimpo` e `butler-explorar` do Muse seguem feitos à mão.
+3. No claude.ai, envie os cinco zips de `claude-ai` na área de Skills, depois que o Vault MCP estiver no ar.
+4. Tire dos arquivos do projeto no claude.ai as cópias soltas de `butler-gerente` e `butler-triagem`.
+
 ## 0.13.1 — pergunta solta no estado
 
 - **`fim` e `situacao`:** uma pergunta guardada como texto solto (vinda de um resumo com `"perguntas": ["..."]`) é lida como `{"pergunta": "..."}`, ganha `desde` e sai da lista com `respondidas`, que também aceita texto solto. Antes ela ficava presa para sempre no `situacao`. O item que não é texto nem objeto é descartado.

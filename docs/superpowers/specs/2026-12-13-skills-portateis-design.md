@@ -8,7 +8,7 @@ Status: **caminho escolhido pelo dono** (gerar da mesma fonte, começando pelo `
 
 - O dono quer instalar skills do Butler onde não conseguiu instalar o plugin. Hoje há dois lugares assim:
   - **Muse:** tem `gerente`, `triagem`, `garimpo` e `explorar` reescritas à mão como skills personalizadas, escrevendo no vault pela API do Drive. Mantêm o fluxo e as paradas, trocam o lado local (trava, histórico, scripts) por lixeira e histórico de versões do Drive.
-  - **Duet:** tem só cópias de `gerente` e `triagem` nos arquivos do projeto; hoje só lê o vault. Vai escrever pelo Vault MCP (projeto `vault-mcp`, desenho de 13/12, ainda esperando aprovação do dono).
+  - **Duet:** tem só cópias de `gerente` e `triagem` nos arquivos do projeto; hoje só lê o vault. Vai escrever pelo Vault MCP (projeto `vault-mcp`, desenho em `Projetos/vault-mcp/docs/specs/vault-mcp.md`, ainda esperando aprovação do dono).
 - As cópias à mão já divergem do plugin e vão divergir mais a cada versão. Correções do plugin não chegam lá, e erros que o Muse aprendeu (usar `files delete` como lixeira, dizer que assistiu a um Reel quando só leu a legenda) não voltam para o plugin.
 - Quase tudo o que essas skills dizem (medir o pedido, paradas, formatos, destino, veredito) independe do ambiente. Só a camada de acesso muda: como ler, gravar, mover, apagar, desfazer e conferir.
 
@@ -39,7 +39,7 @@ Status: **caminho escolhido pelo dono** (gerar da mesma fonte, começando pelo `
 
 - Regras do repositório (`CLAUDE.md`): fonte única por componente, nada de um vault específico em `plugins/butler/` (o `test_plugin_integrity.py` confere), checagem antes de prompt, teste primeiro, UTF-8 e LF, português do Brasil.
 - Contexto no Muse: todas as descrições ficam sempre carregadas, e as skills lá têm hoje de 6 a 19 KB. A portátil deve sair menor que a do plugin, porque perde os trechos só do Claude Code (trava, retomada, saídas do script).
-- O Vault MCP é o contrato do Duet (seção 7 do desenho dele): `listar_pasta`, `buscar`, `ler_nota`, `ler_regras`, `editar_trecho`, `substituir_conteudo`, `criar_nota`, `criar_pasta`, `mover`, `renomear`, `mandar_para_lixeira`, `restaurar_da_lixeira`, `versoes_da_nota`, `restaurar_versao`; toda troca de conteúdo exige a `versao` lida e recusa com `CONFLITO`; `CLAUDE.md` (em qualquer pasta) e `Sistema/Regras do Butler.md` só de leitura; pastas de ponto invisíveis; erros `FORA_DO_VAULT`, `PROTEGIDA`, `CONFLITO`, `JA_EXISTE`, `NAO_ENCONTRADO`, `TRECHO_NAO_UNICO`, `TIPO_NAO_ACEITO`, `GRANDE_DEMAIS`, `RECONECTAR`, `CAMINHO_AMBIGUO`, `VALIDACAO`, `ERRO_INESPERADO`. Os nomes podem mudar até o dono aprovar aquele desenho: o adaptador `claude-ai` é o único arquivo que muda junto.
+- O Vault MCP é o contrato do Duet (seção 7 de `Projetos/vault-mcp/docs/specs/vault-mcp.md`): `listar_pasta`, `buscar`, `ler_nota`, `ler_regras`, `editar_trecho`, `substituir_conteudo`, `criar_nota`, `criar_pasta`, `mover`, `renomear`, `mandar_para_lixeira`, `restaurar_da_lixeira`, `versoes_da_nota`, `restaurar_versao`; toda troca de conteúdo exige a `versao` lida e recusa com `CONFLITO`; `CLAUDE.md` (em qualquer pasta) e `Sistema/Regras do Butler.md` só de leitura; pastas de ponto invisíveis; erros `FORA_DO_VAULT`, `PROTEGIDA`, `CONFLITO`, `JA_EXISTE`, `NAO_ENCONTRADO`, `TRECHO_NAO_UNICO`, `TIPO_NAO_ACEITO`, `GRANDE_DEMAIS`, `RECONECTAR`, `CAMINHO_AMBIGUO`, `VALIDACAO`, `ERRO_INESPERADO`. Os nomes podem mudar até o dono aprovar aquele desenho: o adaptador `claude-ai` é o único arquivo que muda junto.
 - Pelo Duet, `editar_trecho` conta só com o prazo normal de versões do Drive (cerca de 30 dias ou 100 versões); `substituir_conteudo` e `restaurar_versao` marcam a versão anterior para sempre.
 
 ## Caminhos avaliados
@@ -100,6 +100,15 @@ Um arquivo por ambiente, fora do que se instala, com uma seção por capacidade:
 
 Nenhum adaptador traz regra de um vault: pastas, campos e preferências continuam vindo do `CLAUDE.md` e da nota de regras.
 
+**O que a execução decidiu:**
+
+- **Sempre o modo sem histórico.** A portátil não tem histórico git, então segue o modo sem histórico do plugin: mostra antes de alterar várias notas e antes de gravar fora do Inbox por decisão própria. O pedido explícito que nomeia a nota e o dado continua sendo o aval.
+- **Triagem sem modo direto.** A portátil só tria com plano por grupo e o "ok" de cada um.
+- **`aprender` vai para as pendências nos dois ambientes**, porque a nota de regras só muda pelo PC.
+- **`desfazer` é por nota**, e inclui mover e renomear de volta (e acertar de novo os links, o `title` e o H1).
+- **Nomes das capacidades:** o sufixo `_frase` marca a capacidade que entra no meio de uma frase da skill; `_passo`, a que entra como um passo numerado. Os dois adaptadores trazem as duas formas.
+- **`desfazer.md` não vai:** o que ele ensina vive na capacidade `desfazer` de cada adaptador. As referências levadas são `remover`, `arquivar` e `aprender` (gerente) e `fichar` e `fundir` (triagem).
+
 ### 4. Gerador e saída
 
 - Um script do repositório (fora de `plugins/butler/`, porque não roda no vault) recebe o ambiente e escreve `portatil/<ambiente>/butler-<skill>/SKILL.md` com as `references/` que a skill usa. A descrição do frontmatter é a da fonte, menos os gatilhos que a portátil não atende (seção 5).
@@ -148,7 +157,7 @@ A triagem nota por nota, com veredito, é preferência do dono e vai para a seç
 
 1. Caminho A: gerar a portátil da mesma fonte.
 2. Começar pelo `gerente` e pela `triagem`.
-3. O conector do Duet é o Vault MCP próprio, na Vercel (desenho no projeto `vault-mcp`, ainda esperando aprovação).
+3. O conector do Duet é o Vault MCP próprio, na Vercel (desenho em `Projetos/vault-mcp/docs/specs/vault-mcp.md`, ainda esperando aprovação).
 
 ## Escolhas minhas, para o dono conferir
 

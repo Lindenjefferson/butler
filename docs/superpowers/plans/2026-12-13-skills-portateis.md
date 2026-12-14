@@ -119,7 +119,7 @@ Expected: falha por falta de `portatil/skills.json`.
     - `renomear`: renomear fora do Obsidian quebra os `[[links]]`: buscar e corrigir cada forma (`[[Nome]]`, `[[Nome|apelido]]`, `[[Nome#seção]]`, `![[Nome]]`, com caminho) e acertar `title` e H1 iguais ao nome antigo; listar no resumo.
     - `apagar`: só lixeira (`files update` com `{"trashed": true}`), um item por vez, conferir `trashed = true` antes de dizer que foi; nunca `files delete` (exclusão definitiva, sem volta); nunca uma pasta inteira sem pedido nominal.
     - `desfazer`: por nota — restaurar da lixeira (`trashed: false`) ou uma versão do histórico de versões do arquivo; mostrar as duas versões antes; não existe desfazer de um pedido inteiro.
-  - **`claude-ai`** (Vault MCP, nomes da seção 7 de `Projetos/vault-mcp/docs/2026-12-13-vault-mcp-design.md`):
+  - **`claude-ai`** (Vault MCP, nomes da seção 7 de `Projetos/vault-mcp/docs/specs/vault-mcp.md`):
     - `preambulo`: primeiro, conferir se `ler_regras` e as demais ferramentas do Vault MCP estão na conversa; sem elas, dizer em uma linha que daqui não alcança o vault e oferecer o texto pronto para o dono anotar depois; nunca gravar por outro conector. Com elas, `ler_regras` antes de gravar.
     - `ler`/`gravar`: `ler_nota` guarda a `versao`; `editar_trecho` é o normal, `substituir_conteudo` só em reforma; `CONFLITO`: não insistir, reler e perguntar; `TRECHO_NAO_UNICO`: ampliar o trecho; `RECONECTAR`: pedir ao dono para reconectar; `CAMINHO_AMBIGUO`: perguntar qual das notas.
     - `criar`: `criar_nota`; `JA_EXISTE` é parada (não trocar o nome sozinho).

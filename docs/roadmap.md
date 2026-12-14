@@ -13,6 +13,9 @@ Toda ideia passa pelo filtro do [`CLAUDE.md`](../CLAUDE.md) e termina numa desta
 
 - **Melhoria — nota índice gerada por uma Base do Obsidian** (revisão do uso real, N4; antes em espera, o sinal apareceu: o índice é o arquivo mais tocado do vault e ainda assim tinha link quebrado): o dono escolheu a Base do Obsidian. O `preparar` oferece um arquivo `.base` com todas as notas por pasta e `type`, e a nota índice vira uma página curta, escrita à mão, com o que o dono quer em destaque; a triagem, o `fichar`, o `arquivar` e o gerente perdem o passo "acrescente à nota índice", e o `fora_do_indice` do `revisar` deixa de valer para vault com Base. Risco: a Base só aparece dentro do Obsidian. A implementação vira um plano próprio. Esforço: M.
 
+- **Melhoria — melhorias do Muse na fonte das skills** (seção 6 do [desenho das skills portáteis](superpowers/specs/2026-12-13-skills-portateis-design.md); valem para o plugin e mudam o comportamento no PC, por isso vão num PR próprio): o `gerente` pergunta "corrigir agora ou só registrar?" quando o dono aponta um problema numa nota; o `garimpo` diz como viu cada vídeo (assistiu ou só leu a legenda e a página); as skills portadas ganham na descrição frases que não acionam. Esforço: M.
+- **Melhoria — `garimpo`, `explorar` e `consultar` portáteis** (desenho das skills portáteis, fora da primeira entrega): o Muse mantém hoje `butler-garimpo` e `butler-explorar` à mão. Entram na marcação num PR seguinte, junto das melhorias acima. Esforço: M.
+
 ## Em espera (voltam com um sinal)
 
 - **Salvos do Instagram** (a skill `garimpo` antes do plugin): ler a exportação dos salvos e garimpar o que ainda não está no registro de links. As decisões já tomadas estão em [`salvos-do-instagram.md`](superpowers/salvos-do-instagram.md), inclusive a leitura dos carrosséis. A skill `fila` já conduz o lote depois que a fila existe como nota; falta só a leitura da exportação em si. Volta na próxima exportação dos salvos. Esforço: M.
@@ -35,7 +38,7 @@ Toda ideia passa pelo filtro do [`CLAUDE.md`](../CLAUDE.md) e termina numa desta
 
 ## Recusado
 
-- **Prompt para o ChatGPT e o Claude mobile** (design da primeira versão): o fluxo do arquivo de atualização saiu da triagem sem nenhum uso; uma nota vinda de outra IA entra pelo Inbox como nota comum, com as paradas do gerente.
+- **Prompt para o ChatGPT e o Claude mobile** (design da primeira versão): o fluxo do arquivo de atualização saiu da triagem sem nenhum uso; uma nota vinda de outra IA entra pelo Inbox como nota comum, com as paradas do gerente. As [skills portáteis](../portatil/) são outra coisa: as mesmas skills, geradas, com um canal de escrita que confere a versão lida e só manda para a lixeira.
 - **Vários agentes por persona com um despachante** (o hq): o "medir o pedido" do gerente já faz o mesmo roteamento em níveis, sem o custo de vários agentes. O `butler:pesquisador` é outra coisa: nenhum despachante decide sozinho para quem vai o pedido. O dono pede ou aceita cada pesquisa, e o agente só lê.
 - **Unir ou promover notas sozinho depois de um prazo** (o consolidate e o crystallize do AGENTS): contraria "parar pelo risco"; unir é sempre a parada 2.
 - **Log de ações dentro do vault** (o `log.md` do AGENTS): deixaria marca de alteração no vault; o histórico fora dele já é esse registro, e o `pedidos` o lê.
