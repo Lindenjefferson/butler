@@ -189,7 +189,7 @@ Nada dos ambientes. Os nomes do Vault MCP podem mudar até o dono aprovar aquele
 ## Perguntas já respondidas pelos ambientes
 
 - ~~Formato do Muse~~ respondido: aceita pasta com `SKILL.md` (frontmatter `name` e `description`) e `references/*.md`, e resolve `references/x.md` contra a pasta do arquivo. Sem teto conhecido; a descrição de toda skill fica sempre no prompt e o corpo só é lido quando a skill é acionada.
-- Se o Duet tem skills de verdade ou só arquivos soltos no projeto (decide a saída achatada).
+- ~~Formato do Duet~~ respondido: skill de verdade, com `references/` (seção acima).
 - ~~O texto atual das skills do Muse~~ recebido e lido (seção acima).
 
 ## A cargo de quem constrói
