@@ -166,7 +166,7 @@ Depois do resumo
 
 ## desfazer_triagem
 
-Desfazer é nota por nota, como na seção "Desfazer" da skill `butler-gerente`: a nota do Inbox volta da lixeira; a nota de destino volta a uma versão anterior, mostrada antes ao lado da atual (o que o usuário mudou nela depois também volta: diga isso antes), e a que foi criada do zero vai para a lixeira.
+Desfazer é nota por nota, como na seção "Desfazer" da skill `butler-gerente`: a nota do Inbox volta da lixeira; a nota de destino volta a uma versão anterior, mostrada antes ao lado da atual (o que o usuário mudou nela depois também se perde: diga isso antes), e a que foi criada do zero vai para a lixeira.
 
 ## liberar_sensivel
 

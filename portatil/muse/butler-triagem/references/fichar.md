@@ -51,4 +51,4 @@ Para cada nota fichada (ou "já estava"):
 - a nota do Inbox vai para a lixeira do Drive, um item por vez, por `files update` com `{"trashed": true}`, nunca por `files delete`;
 - no resumo final da triagem, junta os fichados numa linha só: "Fichados: 2 filmes em `<lista>`, 1 seção em `<nota de viagem>`; 1 já estava".
 
-Desfazer é nota por nota, como na seção "Desfazer" da skill `butler-gerente`: a nota do Inbox volta da lixeira; a nota de destino volta a uma versão anterior, mostrada antes ao lado da atual (o que o usuário mudou nela depois também volta: diga isso antes), e a que foi criada do zero vai para a lixeira.
+Desfazer é nota por nota, como na seção "Desfazer" da skill `butler-gerente`: a nota do Inbox volta da lixeira; a nota de destino volta a uma versão anterior, mostrada antes ao lado da atual (o que o usuário mudou nela depois também se perde: diga isso antes), e a que foi criada do zero vai para a lixeira.
