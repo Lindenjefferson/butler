@@ -23,7 +23,8 @@ import test_plugin_integrity as integridade  # noqa: E402
 # skills.json, porque as entregas chegam uma a uma; nunca uma skill que fica só no plugin.
 PORTADAS_NESTA_ENTREGA = {"gerente", "triagem", "pendencias", "novidades", "redigir"}
 # O que não depende do ambiente: o mesmo texto nos dois adaptadores.
-CAPACIDADES_COMUNS = ("ponto", "duvida", "fim", "conferir", "sensivel", "pesquisar", "conferir_dados")
+CAPACIDADES_COMUNS = ("ponto", "duvida", "duvida_frase", "fim", "conferir", "conferir_frase", "sensivel", "pesquisar",
+                      "conferir_dados", "conferir_dados_frase")
 
 
 def _arquivos(raiz):

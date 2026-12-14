@@ -32,9 +32,10 @@ import subprocess
 import sys
 import zipfile
 
-CAPACIDADES = ("preambulo", "preambulo_frase", "ler", "gravar", "gravar_frase", "gravar_passo", "criar", "mover",
-               "renomear", "apagar", "ponto", "duvida", "fim", "conferir", "desfazer", "aprender", "sensivel",
-               "pesquisar", "conferir_dados", "diferencas_frase")
+CAPACIDADES = ("preambulo", "preambulo_frase", "regras_frase", "ler", "gravar", "gravar_frase", "gravar_passo", "criar",
+               "mover", "mover_frase", "renomear", "apagar", "apagar_frase", "ponto", "duvida", "duvida_frase", "fim",
+               "conferir", "conferir_frase", "desfazer", "aprender", "sensivel", "pesquisar", "conferir_dados",
+               "conferir_dados_frase", "diferencas_frase")
 AMBIENTES = ("muse", "claude-ai")
 
 _TOKEN = r"<!--\s*(?:acesso:\s*[\w-]+|/acesso|so-plugin|/so-plugin)\s*-->"
@@ -134,8 +135,8 @@ def trocar_caminhos(texto, skill, portadas):
         return f"references/{ref}.md"
 
     texto = re.sub(r"\$\{CLAUDE_PLUGIN_ROOT\}/skills/([\w-]+)/references/([\w.-]+?)\.md", referencia, texto)
-    texto = re.sub(r"\$\{CLAUDE_PLUGIN_ROOT\}/skills/([\w-]+)/SKILL\.md", lambda m: f"a skill `butler-{m.group(1)}`",
-                   texto)
+    texto = re.sub(r"(`?)\$\{CLAUDE_PLUGIN_ROOT\}/skills/([\w-]+)/SKILL\.md\1",
+                   lambda m: f"a skill `butler-{m.group(2)}`", texto)
     return texto, copiar
 
 

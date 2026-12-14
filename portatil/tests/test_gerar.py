@@ -104,6 +104,11 @@ def test_referencia_de_outra_skill_vira_nome_ou_copia():
     assert copiar == {("triagem", "fichar")}
 
 
+def test_skill_entre_crases_nao_fica_com_crase_dobrada():
+    texto, _ = gerar.trocar_caminhos("leia `${CLAUDE_PLUGIN_ROOT}/skills/gerente/SKILL.md` se", "triagem", {"gerente"})
+    assert texto == "leia a skill `butler-gerente` se", texto
+
+
 def test_sem_marcacao():
     texto = "a\n<!-- acesso: ponto -->\nB ponto\n<!-- /acesso -->\nb <!-- so-plugin -->x<!-- /so-plugin --> c\n"
     assert gerar.sem_marcacao(texto) == "a\nB ponto\nb x c\n"

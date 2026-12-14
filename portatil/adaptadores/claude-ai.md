@@ -3,7 +3,8 @@
 Para qualquer conversa da conta do claude.ai (o Duet incluído), com o vault alcançado pelas ferramentas do Vault MCP;
 os nomes das ferramentas e dos erros são o contrato daquele projeto. Não há script, trava nem histórico git. Cada
 seção abaixo é o texto que entra na skill portátil no lugar do que o plugin faz; o texto de cada uma fica numa linha
-só, para servir como parágrafo ou como item de lista. As seções de `ponto` a `conferir_dados` são iguais às do
+só, para servir como parágrafo ou como item de lista. As seções que não dependem do ambiente (`ponto`, `duvida`,
+`fim`, `conferir`, `sensivel`, `pesquisar`, `conferir_dados` e as formas `_frase` delas) são iguais às do
 adaptador `muse`.
 
 ## preambulo
@@ -13,6 +14,10 @@ Primeiro, confira se as ferramentas do Vault MCP (`ler_regras`, `ler_nota`, `edi
 ## preambulo_frase
 
 `ler_regras` (sem as ferramentas do Vault MCP na conversa, não grave: ofereça o texto pronto)
+
+## regras_frase
+
+na nota de regras (a que `ler_regras` devolveu,
 
 ## ler
 
@@ -38,6 +43,10 @@ Crie com `criar_nota`. `JA_EXISTE` é parada: a pasta já tem uma nota com esse 
 
 Mova com `mover`: o ID fica o mesmo, e os `[[links]]` só pelo nome continuam valendo; um link escrito com o caminho da pasta antiga se acha com `buscar` e se corrige com `editar_trecho`.
 
+## mover_frase
+
+com `mover` (os `[[links]]` só pelo nome continuam valendo; um link escrito com o caminho da pasta antiga se acha com `buscar` e se corrige com `editar_trecho`)
+
 ## renomear
 
 Renomeie com `renomear`, que não reescreve nada sozinho: ele devolve, por nota, o ID, a `versao` e o trecho exato de cada link com o nome antigo (`[[Nome]]`, `[[Nome|apelido]]`, `[[Nome#seção]]`, `![[Nome]]` e a forma com caminho), e também o `title` e o H1 da própria nota. Corrija um por um com `editar_trecho`, mantendo apelido e seção; o `title` e o H1, só quando eram iguais ao nome antigo. Liste no resumo as notas cujos links mudaram.
@@ -45,6 +54,10 @@ Renomeie com `renomear`, que não reescreve nada sozinho: ele devolve, por nota,
 ## apagar
 
 Apagar é `mandar_para_lixeira`, com a `versao` lida, um item por vez; a resposta traz o caminho original, que vai para o resumo. Não há exclusão definitiva. Nunca mande uma pasta para a lixeira sem o usuário ter pedido aquela pasta pelo nome (e ela só vai vazia: `PASTA_NAO_VAZIA`).
+
+## apagar_frase
+
+vai para a lixeira com `mandar_para_lixeira`, um item por vez, com a `versao` lida
 
 ## ponto
 
@@ -54,6 +67,10 @@ Nota concluída: não há o que registrar além da própria nota; guarde-a para 
 
 Dúvida no meio do trabalho: guarde a nota, a pergunta e o que você faria, e siga com as outras; as dúvidas vão juntas numa lista no fim da resposta, porque não há onde guardá-las entre conversas.
 
+## duvida_frase
+
+na lista de perguntas do fim da resposta
+
 ## fim
 
 Feche com o resumo no formato do gerente: no Direto, uma linha com o que mudou; num Lote ou numa Reforma, o que mudou nota por nota, o que ficou esperando o usuário e como desfazer cada nota (lixeira ou versão anterior), sem prometer desfazer o pedido inteiro. Pergunta que ficou sem resposta porque a conversa seguiu para outro assunto vira uma linha da nota de pendências, pela skill `butler-pendencias`.
@@ -61,6 +78,10 @@ Feche com o resumo no formato do gerente: no Direto, uma linha com o que mudou; 
 ## conferir
 
 Antes de alterar, veja pela nota de regras se a nota é protegida ou de formato rígido; na dúvida, trate como protegida e mostre antes. Depois de gravar, releia a nota e compare com o que pretendia gravar; um achado estranho não se corrige sozinho: pergunte.
+
+## conferir_frase
+
+veja pela nota de regras se ela é protegida ou de formato rígido (na dúvida, trate como protegida)
 
 ## desfazer
 
@@ -81,6 +102,10 @@ Pesquisa na web vai para um subagente só de leitura, se o ambiente tiver um; se
 ## conferir_dados
 
 Antes de trocar o texto de uma nota pelo proposto, compare à mão os números, as datas, os links e os nomes da nota com os da proposta: nenhum pode sumir nem mudar sem o usuário ver.
+
+## conferir_dados_frase
+
+conferida à mão: nenhum número, data, link ou nome da nota pode sumir nem mudar sem o usuário ver
 
 ## diferencas_frase
 

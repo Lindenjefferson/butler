@@ -2,8 +2,9 @@
 
 O vault é uma pasta no Google Drive, e o Muse lê e grava os arquivos `.md` pela API do Drive. Não há script, trava
 nem histórico git. Cada seção abaixo é o texto que entra na skill portátil no lugar do que o plugin faz; o texto de
-cada uma fica numa linha só, para servir como parágrafo ou como item de lista. As seções de `ponto` a
-`conferir_dados` são iguais às do adaptador `claude-ai`.
+cada uma fica numa linha só, para servir como parágrafo ou como item de lista. As seções que não dependem do
+ambiente (`ponto`, `duvida`, `fim`, `conferir`, `sensivel`, `pesquisar`, `conferir_dados` e as formas `_frase`
+delas) são iguais às do adaptador `claude-ai`.
 
 ## preambulo
 
@@ -12,6 +13,10 @@ Antes de gravar, baixe a versão atual do `CLAUDE.md` da raiz do vault e da nota
 ## preambulo_frase
 
 releitura do `CLAUDE.md` e da nota de regras (versão atual, baixada do Drive)
+
+## regras_frase
+
+na nota de regras (a versão baixada no preâmbulo,
 
 ## ler
 
@@ -37,6 +42,10 @@ Para criar uma nota, confira antes se a pasta já tem um arquivo com o mesmo nom
 
 Para mover, troque a pasta-pai do arquivo (`addParents` com o destino e `removeParents` com a origem), sem copiar nem recriar: o ID fica o mesmo, e os `[[links]]` só pelo nome continuam valendo; um link escrito com o caminho da pasta antiga se corrige como num renomear.
 
+## mover_frase
+
+trocando a pasta-pai do arquivo (`addParents` e `removeParents`), sem copiar nem recriar (os `[[links]]` só pelo nome continuam valendo; um link escrito com o caminho da pasta antiga se busca no vault e se corrige um por um)
+
 ## renomear
 
 Renomear fora do Obsidian quebra os `[[links]]`: depois de trocar o nome do arquivo (mesmo ID), busque no vault cada forma do nome antigo (`[[Nome]]`, `[[Nome|apelido]]`, `[[Nome#seção]]`, `![[Nome]]` e a forma com caminho) e corrija uma por uma, mantendo apelido e seção; acerte o `title` e o H1 da própria nota quando eram iguais ao nome antigo. Liste no resumo as notas cujos links mudaram.
@@ -44,6 +53,10 @@ Renomear fora do Obsidian quebra os `[[links]]`: depois de trocar o nome do arqu
 ## apagar
 
 Apagar é só mandar para a lixeira do Drive: `files update` com `{"trashed": true}`, um item por vez, conferindo que o item ficou com `trashed = true` antes de dizer que foi. Nunca use `files delete`, que é exclusão definitiva, sem lixeira e sem volta. Nunca mande uma pasta inteira para a lixeira sem o usuário ter pedido aquela pasta pelo nome.
+
+## apagar_frase
+
+vai para a lixeira do Drive, um item por vez, por `files update` com `{"trashed": true}`, nunca por `files delete`
 
 ## ponto
 
@@ -53,6 +66,10 @@ Nota concluída: não há o que registrar além da própria nota; guarde-a para 
 
 Dúvida no meio do trabalho: guarde a nota, a pergunta e o que você faria, e siga com as outras; as dúvidas vão juntas numa lista no fim da resposta, porque não há onde guardá-las entre conversas.
 
+## duvida_frase
+
+na lista de perguntas do fim da resposta
+
 ## fim
 
 Feche com o resumo no formato do gerente: no Direto, uma linha com o que mudou; num Lote ou numa Reforma, o que mudou nota por nota, o que ficou esperando o usuário e como desfazer cada nota (lixeira ou versão anterior), sem prometer desfazer o pedido inteiro. Pergunta que ficou sem resposta porque a conversa seguiu para outro assunto vira uma linha da nota de pendências, pela skill `butler-pendencias`.
@@ -60,6 +77,10 @@ Feche com o resumo no formato do gerente: no Direto, uma linha com o que mudou; 
 ## conferir
 
 Antes de alterar, veja pela nota de regras se a nota é protegida ou de formato rígido; na dúvida, trate como protegida e mostre antes. Depois de gravar, releia a nota e compare com o que pretendia gravar; um achado estranho não se corrige sozinho: pergunte.
+
+## conferir_frase
+
+veja pela nota de regras se ela é protegida ou de formato rígido (na dúvida, trate como protegida)
 
 ## desfazer
 
@@ -80,6 +101,10 @@ Pesquisa na web vai para um subagente só de leitura, se o ambiente tiver um; se
 ## conferir_dados
 
 Antes de trocar o texto de uma nota pelo proposto, compare à mão os números, as datas, os links e os nomes da nota com os da proposta: nenhum pode sumir nem mudar sem o usuário ver.
+
+## conferir_dados_frase
+
+conferida à mão: nenhum número, data, link ou nome da nota pode sumir nem mudar sem o usuário ver
 
 ## diferencas_frase
 

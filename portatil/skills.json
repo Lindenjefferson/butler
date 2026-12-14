@@ -1,5 +1,6 @@
 {
   "pendencias": {"referencias": [], "tirar_da_descricao": []},
   "novidades": {"referencias": [], "tirar_da_descricao": [", \"joga no novidades o que triamos hoje\""]},
-  "redigir": {"referencias": [], "tirar_da_descricao": ["garimpo, ", ", ideia, projeto"]}
+  "redigir": {"referencias": [], "tirar_da_descricao": ["garimpo, ", ", ideia, projeto"]},
+  "triagem": {"referencias": ["fichar", "fundir"], "tirar_da_descricao": [", ou chamar `/butler:triagem`"]}
 }
