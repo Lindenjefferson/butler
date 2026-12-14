@@ -240,6 +240,11 @@ def gerar(ambiente, saida, repo):
             fila += sorted(mais)
             arquivos[f"{pasta}/references/{ref}.md"] = texto
     for relativo, texto in arquivos.items():
+        pasta = relativo.split("/")[0]
+        for ref in re.findall(r"references/([\w.-]+?\.md)", texto):
+            if f"{pasta}/references/{ref}" not in arquivos:
+                raise ValueError(f"{relativo}: referência solta, não levada: references/{ref}")
+    for relativo, texto in arquivos.items():
         achados = sobras(texto)
         if achados:
             raise ValueError(f"{relativo}: sobrou do plugin: {'; '.join(achados)}")

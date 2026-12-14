@@ -2,6 +2,7 @@
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import zipfile
@@ -178,6 +179,48 @@ def test_gerar_recusa_sobra():
     try:
         falha(gerar.gerar, "amb", os.path.join(raiz, "saida"), raiz, trecho="butler-x/SKILL.md")
     finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
+def test_gerar_recusa_referencia_solta():
+    raiz = repo_sintetico(SKILL_X + "\nVeja ${CLAUDE_PLUGIN_ROOT}/skills/x/references/outra.md.\n")
+    try:
+        falha(gerar.gerar, "amb", os.path.join(raiz, "saida"), raiz, trecho="references/outra.md")
+        falha(gerar.gerar, "amb", os.path.join(raiz, "saida"), raiz, trecho="butler-x/SKILL.md")
+    finally:
+        shutil.rmtree(raiz, ignore_errors=True)
+
+
+def test_neutra():
+    raiz = repo_sintetico()
+    anterior = os.environ.get("BUTLER_PORTATIL_REPO")
+    os.environ["BUTLER_PORTATIL_REPO"] = raiz
+    skill = os.path.join(raiz, "plugins", "butler", "skills", "x", "SKILL.md")
+    try:
+        def git(*args):
+            subprocess.run(["git", "-C", raiz, "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True,
+                           capture_output=True)
+        base = "---\nname: x\ndescription: d\n---\n\n# X\n\nAntes.\n\nPonto.\n"
+        with open(skill, "w", encoding="utf-8", newline="\n") as arquivo:
+            arquivo.write(base)
+        with open(os.path.join(raiz, "plugins", "butler", "skills", "x", "references", "r.md"), "w",
+                  encoding="utf-8", newline="\n") as arquivo:
+            arquivo.write("# R\n")
+        git("init", "-q")
+        git("add", "-A")
+        git("commit", "-q", "-m", "base")
+        marcado = base.replace("Ponto.\n", "<!-- acesso: ponto -->\nPonto.\n<!-- /acesso -->\n")
+        with open(skill, "w", encoding="utf-8", newline="\n") as arquivo:
+            arquivo.write(marcado)
+        assert gerar.main(["--neutra", "HEAD"]) == 0
+        with open(skill, "w", encoding="utf-8", newline="\n") as arquivo:
+            arquivo.write(marcado.replace("Antes", "Depois"))
+        assert gerar.main(["--neutra", "HEAD"]) == 1
+    finally:
+        if anterior is None:
+            os.environ.pop("BUTLER_PORTATIL_REPO", None)
+        else:
+            os.environ["BUTLER_PORTATIL_REPO"] = anterior
         shutil.rmtree(raiz, ignore_errors=True)
 
 
