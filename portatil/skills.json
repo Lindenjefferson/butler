@@ -1,0 +1,7 @@
+{
+  "gerente": {"referencias": ["remover", "arquivar", "aprender"], "tirar_da_descricao": [" (o aviso do início da sessão diz \"Este é um vault do Butler\")", ", \"revisa se tá tudo ok\", \"mostra a árvore do vault\" e \"tem nota fora do lugar?\"", ["\", \"volta a nota X", "\" e \"volta a nota X"], " Também atende pelo nome com uma rotina, como `/butler:gerente arquiva <nota>`."]},
+  "pendencias": {"referencias": [], "tirar_da_descricao": []},
+  "novidades": {"referencias": [], "tirar_da_descricao": [", \"joga no novidades o que triamos hoje\""]},
+  "redigir": {"referencias": [], "tirar_da_descricao": ["garimpo, ", ", ideia, projeto"]},
+  "triagem": {"referencias": ["fichar", "fundir"], "tirar_da_descricao": [", ou chamar `/butler:triagem`"]}
+}

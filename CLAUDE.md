@@ -42,7 +42,8 @@ Cada componente tem **uma** fonte de verdade, o próprio arquivo. Os outros docu
 | O que não virou nota (trava ocupada, abandonada por prazo, `fim` recusado por `sem_ponto`, negação da guarda, erro de uso do script) | docstring de [`lib/diario.py`](plugins/butler/skills/gerente/lib/diario.py) |
 | Mudanças de fora, desfazer, renomear | docstring de [`lib/operacoes.py`](plugins/butler/skills/gerente/lib/operacoes.py) |
 | Hooks de sessão | docstring de [`hooks/sessao.py`](plugins/butler/hooks/sessao.py), registrados em [`hooks/hooks.json`](plugins/butler/hooks/hooks.json) |
-| Testes | `plugins/butler/skills/*/tests/`, `plugins/butler/hooks/tests/` |
+| Skills portáteis (gerador, marcação, adaptadores, saída) | docstring de [`portatil/gerar.py`](portatil/gerar.py); adaptadores em [`portatil/adaptadores/`](portatil/adaptadores/); saída em `portatil/<ambiente>/` |
+| Testes | `plugins/butler/skills/*/tests/`, `plugins/butler/hooks/tests/`, `portatil/tests/` |
 | Ideias (não triadas, backlog, em espera, recusadas) | [`docs/roadmap.md`](docs/roadmap.md) |
 | Um pedido passo a passo | [`docs/como-e-um-pedido.md`](docs/como-e-um-pedido.md) |
 | Design e plano da primeira versão | [`docs/superpowers/`](docs/superpowers/) |
@@ -66,7 +67,7 @@ Cada componente tem **uma** fonte de verdade, o próprio arquivo. Os outros docu
 ## Testar e validar
 
 ```bash
-for t in plugins/butler/hooks/tests/test_*.py plugins/butler/skills/*/tests/test_*.py; do sh plugins/butler/hooks/python.sh "$t"; done
+for t in plugins/butler/hooks/tests/test_*.py plugins/butler/skills/*/tests/test_*.py portatil/tests/test_*.py; do sh plugins/butler/hooks/python.sh "$t"; done
 claude plugin validate plugins/butler
 claude plugin validate .
 ```

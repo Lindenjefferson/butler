@@ -7,5 +7,5 @@ Mover um projeto ou uma ideia para o arquivo ("arquiva o projeto X", "arquiva a 
    - a nota, e a subpasta dela quando houver, de onde para onde, mantendo a subpasta (`Projetos/X.md` vai para `Arquivo/Projetos/X.md`);
    - a troca da seção da nota na nota índice (sai das listas principais, entra na seção de arquivo);
    - numa ideia, o estágio passa a `arquivada`.
-3. Com o sim, mova com `B renomear` (para os links seguirem a nota; ele grava o movimento), ajuste o índice e o estágio, e grave essas duas mudanças com `B ponto`. A pasta de onde a nota saiu fica vazia: tire-a se o `CLAUDE.md` mandar, como no passo 8 da triagem.
+3. Com o sim, mova <!-- acesso: mover_frase -->com `B renomear` (para os links seguirem a nota; ele grava o movimento)<!-- /acesso -->, ajuste o índice e o estágio<!-- so-plugin -->, e grave essas duas mudanças com `B ponto`<!-- /so-plugin -->. A pasta de onde a nota saiu fica vazia: tire-a se o `CLAUDE.md` mandar, como no passo 8 da triagem.
 4. O repositório do projeto nunca é tocado.
