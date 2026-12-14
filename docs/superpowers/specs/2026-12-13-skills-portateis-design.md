@@ -16,7 +16,7 @@ Status: **caminho escolhido pelo dono** (gerar da mesma fonte, começando pelo `
 
 1. Uma fonte só por skill: o `SKILL.md` do plugin continua sendo a fonte de verdade, com os trechos que dependem do ambiente marcados.
 2. Um gerador que monta, para cada ambiente, uma pasta de skills prontas para instalar, trocando cada trecho marcado pelo texto do adaptador daquele ambiente.
-3. Um adaptador curto por ambiente (Muse, Duet), com a mesma lista de capacidades.
+3. Um adaptador curto por ambiente (`muse` e `claude-ai`, este usado pelo Duet), com a mesma lista de capacidades.
 4. Um teste que falha quando a saída gerada não bate com a fonte, ou quando um trecho marcado pede uma capacidade que um adaptador não tem.
 
 ## Fora do escopo
@@ -39,7 +39,7 @@ Status: **caminho escolhido pelo dono** (gerar da mesma fonte, começando pelo `
 
 - Regras do repositório (`CLAUDE.md`): fonte única por componente, nada de um vault específico em `plugins/butler/` (o `test_plugin_integrity.py` confere), checagem antes de prompt, teste primeiro, UTF-8 e LF, português do Brasil.
 - Contexto no Muse: todas as descrições ficam sempre carregadas, e as skills lá têm hoje de 6 a 19 KB. A portátil deve sair menor que a do plugin, porque perde os trechos só do Claude Code (trava, retomada, saídas do script).
-- O Vault MCP é o contrato do Duet (seção 7 do desenho dele): `listar_pasta`, `buscar`, `ler_nota`, `ler_regras`, `editar_trecho`, `substituir_conteudo`, `criar_nota`, `criar_pasta`, `mover`, `renomear`, `mandar_para_lixeira`, `restaurar_da_lixeira`, `versoes_da_nota`, `restaurar_versao`; toda troca de conteúdo exige a `versao` lida e recusa com `CONFLITO`; `CLAUDE.md` (em qualquer pasta) e `Sistema/Regras do Butler.md` só de leitura; pastas de ponto invisíveis; erros `FORA_DO_VAULT`, `PROTEGIDA`, `CONFLITO`, `JA_EXISTE`, `NAO_ENCONTRADO`, `TRECHO_NAO_UNICO`, `TIPO_NAO_ACEITO`, `GRANDE_DEMAIS`, `RECONECTAR`, `CAMINHO_AMBIGUO`, `VALIDACAO`, `ERRO_INESPERADO`. Os nomes podem mudar até o dono aprovar aquele desenho: o adaptador do Duet é o único arquivo que muda junto.
+- O Vault MCP é o contrato do Duet (seção 7 do desenho dele): `listar_pasta`, `buscar`, `ler_nota`, `ler_regras`, `editar_trecho`, `substituir_conteudo`, `criar_nota`, `criar_pasta`, `mover`, `renomear`, `mandar_para_lixeira`, `restaurar_da_lixeira`, `versoes_da_nota`, `restaurar_versao`; toda troca de conteúdo exige a `versao` lida e recusa com `CONFLITO`; `CLAUDE.md` (em qualquer pasta) e `Sistema/Regras do Butler.md` só de leitura; pastas de ponto invisíveis; erros `FORA_DO_VAULT`, `PROTEGIDA`, `CONFLITO`, `JA_EXISTE`, `NAO_ENCONTRADO`, `TRECHO_NAO_UNICO`, `TIPO_NAO_ACEITO`, `GRANDE_DEMAIS`, `RECONECTAR`, `CAMINHO_AMBIGUO`, `VALIDACAO`, `ERRO_INESPERADO`. Os nomes podem mudar até o dono aprovar aquele desenho: o adaptador `claude-ai` é o único arquivo que muda junto.
 - Pelo Duet, `editar_trecho` conta só com o prazo normal de versões do Drive (cerca de 30 dias ou 100 versões); `substituir_conteudo` e `restaurar_versao` marcam a versão anterior para sempre.
 
 ## Caminhos avaliados
@@ -96,7 +96,7 @@ O construtor pode juntar, dividir ou acrescentar capacidades ao marcar o texto; 
 Um arquivo por ambiente, fora do que se instala, com uma seção por capacidade:
 
 - **`muse`**: API do Drive, como o Muse já faz hoje (baixar, editar com conferência, preservar CRLF, gravar no mesmo ID, baixar de novo e comparar; mover por `addParents`/`removeParents`; apagar só com `trashed: true`; desfazer pela lixeira e pelo histórico de versões).
-- **`duet`**: as ferramentas do Vault MCP, pelos nomes do contrato. `desfazer` diz que uma edição de trecho só volta dentro do prazo de versões do Drive; `aprender` manda para pendências porque a nota de regras é só leitura ali.
+- **`claude-ai`** (o Duet e qualquer conversa da conta): as ferramentas do Vault MCP, pelos nomes do contrato. `desfazer` diz que uma edição de trecho só volta dentro do prazo de versões do Drive; `aprender` manda para pendências porque a nota de regras é só leitura ali.
 
 Nenhum adaptador traz regra de um vault: pastas, campos e preferências continuam vindo do `CLAUDE.md` e da nota de regras.
 
@@ -112,7 +112,7 @@ Nenhum adaptador traz regra de um vault: pastas, campos e preferências continua
 
 ### 5. Primeira entrega
 
-- `gerente` (com as `references/` de desfazer, remover, arquivar e aprender) e `triagem` (com `fichar` e `fundir`), para `muse` e `duet`.
+- `gerente` (com as `references/` de desfazer, remover, arquivar e aprender) e `triagem` (com `fichar` e `fundir`), para `muse` e `claude-ai`.
 - **Junto, as skills de que essas duas dependem:** `pendencias`, `novidades` e `redigir`. A triagem grava em Novidades pela regra da `novidades`, o `fim` manda pergunta sem resposta para a nota de pendências pela regra da `pendencias`, e o fichar, o fundir e a nota nova seguem a forma da `redigir`. Portar as três (são texto quase todo, de 38 a 111 linhas) é o que evita escrever o formato dessas notas de novo num adaptador. O `conferir_dados.py` da `redigir` vira a capacidade `conferir_dados`: comparar à mão os números, datas, links e nomes da nota antiga com os da proposta.
 - **Pesquisa** (o agente `butler:pesquisador`) vira a capacidade `pesquisar`: um subagente só de leitura, se o ambiente tiver; sem ele, a pesquisa vai na própria conversa, com fonte e grau de confiança por afirmação.
 - **`aprender`** entra pela capacidade da tabela: a regra proposta vira linha na nota de pendências, para ser gravada no PC.
@@ -175,7 +175,18 @@ O texto atual das quatro skills do Muse (exportado para `Projetos/butler-muse-ex
 3. **A mecânica do Drive não está no texto.** As skills do Muse não dizem como baixar, gravar no mesmo ID, preservar CRLF ou mover; o Muse faz isso por conta própria (o que o hub resumiu veio de outro arquivo dele, "Butler no Muse"). O adaptador `muse` passa a escrever essa mecânica, a partir daquele resumo e dos comandos que a cópia cita (`drive files update` com `trashed`).
 4. **Erro de link no `butler-explorar` do Muse:** "mova no Drive (os links seguem)". Os links seguem num movimento entre pastas, mas não ao renomear. A capacidade `renomear` deixa isso explícito.
 
-## Esperando fatos do Duet (pedido ao hub)
+## O que o Duet respondeu
+
+- **Aceita skill de verdade, com `references/`.** A saída do Duet sai em pasta, como a do Muse; nada achatado.
+- **A skill é da conta do claude.ai, não só do Duet.** O dono envia um `.zip` da pasta na área de Skills das configurações do claude.ai, e ela vale para todas as conversas da conta. Por isso o adaptador se chama `claude-ai` (não `duet`) e a capacidade `preambulo` dele começa conferindo se as ferramentas do Vault MCP estão na conversa. Sem elas, a skill diz em uma linha que não alcança o vault ali e oferece o texto pronto para o dono colar ou anotar depois; nunca tenta outro caminho para escrever (o conector oficial do Drive geraria cópias).
+- **Entrega para instalar:** além das pastas versionadas, o gerador faz, sob pedido, um `.zip` por skill numa pasta temporária, fora do repositório, pronto para enviar ao claude.ai ou ao Muse.
+- **Roteiro do dono no Ao atualizar:** tirar as cópias soltas de `butler-gerente` e `butler-triagem` dos arquivos do projeto do Duet (só são lidas quando ele as abre e ficam defasadas) e trocar as skills do Muse pelas geradas, depois de levar para o vault as regras do item 1 acima.
+
+## Esperando
+
+Nada dos ambientes. Os nomes do Vault MCP podem mudar até o dono aprovar aquele desenho; só o adaptador `claude-ai` muda junto.
+
+## Perguntas já respondidas pelos ambientes
 
 - ~~Formato do Muse~~ respondido: aceita pasta com `SKILL.md` (frontmatter `name` e `description`) e `references/*.md`, e resolve `references/x.md` contra a pasta do arquivo. Sem teto conhecido; a descrição de toda skill fica sempre no prompt e o corpo só é lido quando a skill é acionada.
 - Se o Duet tem skills de verdade ou só arquivos soltos no projeto (decide a saída achatada).
