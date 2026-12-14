@@ -102,7 +102,7 @@ Nenhum adaptador traz regra de um vault: pastas, campos e preferências continua
 
 ### 4. Gerador e saída
 
-- Um script do repositório (fora de `plugins/butler/`, porque não roda no vault) recebe o ambiente e escreve `portatil/<ambiente>/butler-<skill>/SKILL.md` com as `references/` que a skill usa. A descrição do frontmatter é a da fonte.
+- Um script do repositório (fora de `plugins/butler/`, porque não roda no vault) recebe o ambiente e escreve `portatil/<ambiente>/butler-<skill>/SKILL.md` com as `references/` que a skill usa. A descrição do frontmatter é a da fonte, menos os gatilhos que a portátil não atende (seção 5).
 - A saída fica versionada no repositório, para o dono pegar a pasta sem rodar nada.
 - Um teste (que roda como os outros, sem pytest, e imprime `ALL PASS`) gera de novo num diretório temporário e falha se:
   - a saída versionada difere do que a fonte gera agora;
@@ -119,7 +119,7 @@ Nenhum adaptador traz regra de um vault: pastas, campos e preferências continua
 - **`revisar` e `registrar`** ficam fora (dependem do script). A portátil diz, em uma linha, que esses pedidos se fazem no PC.
 - Depois, numa entrega própria cada: `consultar`, `garimpo` (com a capacidade de assistir a vídeo, que no Muse é o conector do Instagram ou o navegador) e `explorar`.
 - **Descrição do frontmatter:** sai da fonte, mas também pode ter trechos marcados. Os gatilhos que a portátil não atende ("revisa se tá tudo ok", "mostra a árvore do vault", `/butler:gerente`, o aviso do início da sessão) saem dela, porque no Muse as descrições ficam sempre carregadas. O teste confere a descrição gerada como confere o corpo.
-- **Formato da saída por ambiente:** pasta `butler-<skill>/` com `SKILL.md` e `references/`, se o ambiente aceitar. Se só aceitar arquivos soltos (a conferir no Duet), o gerador embute as referências no próprio arquivo, e a saída daquele ambiente é achatada.
+- **Formato da saída:** pasta `butler-<skill>/` com `SKILL.md` e `references/` nos dois ambientes (os dois aceitam; ver as seções sobre o Muse e o Duet abaixo).
 - **Cópias feitas à mão que ficam no Muse** (`garimpo`, `explorar`) até chegar a vez delas: a numeração das seções do `gerente` não muda nesta entrega, para elas continuarem apontando para o lugar certo. O **Ao atualizar** avisa que elas seguem feitas à mão.
 
 ### Ordem das entregas
