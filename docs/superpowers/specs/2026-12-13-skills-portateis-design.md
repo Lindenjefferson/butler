@@ -161,11 +161,25 @@ A triagem nota por nota, com veredito, é preferência do dono e vai para a seç
 - A descrição do frontmatter também marcada, para a portátil não prometer o que não faz.
 - Prefixo `butler-` no nome das skills portáteis (`butler-gerente`), como o Muse já usa.
 
-## Esperando fatos do Muse e do Duet (pedidos ao hub)
+## O que o export das skills do Muse mostrou
+
+O texto atual das quatro skills do Muse (exportado para `Projetos/butler-muse-export/`) foi lido como dado. Quatro achados mudam a entrega:
+
+1. **Regras do vault misturadas nas skills.** O `butler-gerente` do Muse traz regras que são do vault, não do plugin, e que a versão gerada não vai ter:
+   - as "lições aprendidas" de 08/12 (nota nova entra em `Início.md`, toda nota termina com `## Veja também`, linhas do registro de links nunca saem);
+   - a seção de sincronização com os quadros, com nomes de pessoas;
+   - a regra de apagar, com a data e o caso de 06/12.
+
+   Antes de trocar as skills do Muse pelas geradas, essas regras vão para o vault, onde a regra do repositório diz que moram: o que vale para toda IA no `CLAUDE.md` ou na nota de regras (pelo PC, com o sim do dono), o que vale só sem o Butler em `Sistema/Como Usar com IA.md`, seção "Sem o Butler", que já tem boa parte. A regra de apagar só pela lixeira, e conferir depois, entra também na capacidade `apagar` dos dois adaptadores, porque não depende do vault. A seção dos quadros sai quando o HomeBoards substituir os quadros do Muse. Isso entra no **Ao atualizar**, com a lista do que muda de lugar.
+2. **Promessas sem base.** A cópia do Muse manda dizer "diga *desfaz <rótulo do pedido>*" e afirma que o desfazer "volta só o que aquele pedido mudou". Sem o histórico, nada disso existe. Isso confirma o antiobjetivo: o "como desfazer" da portátil é o da capacidade `desfazer`, nota por nota.
+3. **A mecânica do Drive não está no texto.** As skills do Muse não dizem como baixar, gravar no mesmo ID, preservar CRLF ou mover; o Muse faz isso por conta própria (o que o hub resumiu veio de outro arquivo dele, "Butler no Muse"). O adaptador `muse` passa a escrever essa mecânica, a partir daquele resumo e dos comandos que a cópia cita (`drive files update` com `trashed`).
+4. **Erro de link no `butler-explorar` do Muse:** "mova no Drive (os links seguem)". Os links seguem num movimento entre pastas, mas não ao renomear. A capacidade `renomear` deixa isso explícito.
+
+## Esperando fatos do Duet (pedido ao hub)
 
 - ~~Formato do Muse~~ respondido: aceita pasta com `SKILL.md` (frontmatter `name` e `description`) e `references/*.md`, e resolve `references/x.md` contra a pasta do arquivo. Sem teto conhecido; a descrição de toda skill fica sempre no prompt e o corpo só é lido quando a skill é acionada.
 - Se o Duet tem skills de verdade ou só arquivos soltos no projeto (decide a saída achatada).
-- O texto atual das quatro skills do Muse, exportado para o PC: o adaptador `muse` sai delas, não de memória.
+- ~~O texto atual das skills do Muse~~ recebido e lido (seção acima).
 
 ## A cargo de quem constrói
 
