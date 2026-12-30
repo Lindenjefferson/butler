@@ -7,7 +7,7 @@ import sys
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(AQUI)), "skills", "gerente", "tests"))
 
-from apoio import Ambiente, nota, rodar_testes  # noqa: E402
+from apoio import REGRAS, Ambiente, nota, rodar_testes  # noqa: E402
 
 SESSAO = os.path.join(os.path.dirname(AQUI), "sessao.py")
 
@@ -159,6 +159,71 @@ def test_escrita_que_segue_nao_entra_no_diario():
         amb.inicio("anota", sessao="sessao-teste")
         guarda(amb, "Write", {"file_path": amb.caminho("Inbox/Nova.md"), "content": nota("Nova")})
         assert [e["evento"] for e in amb.rodar("diario")["eventos"]] == ["inicio"]
+    finally:
+        amb.fechar()
+
+
+OUTRO_DONO = "## Notas de outro dono\n\n- `Listas/*.md` — cópia do site\n- propriedade: `quadro` — cópia marcada\n\n"
+
+
+def _com_outro_dono(secao=OUTRO_DONO):
+    amb = Ambiente()
+    amb.escrever("Sistema/Regras do Butler.md", REGRAS.replace("## Caminhos", secao + "## Caminhos"))
+    amb.escrever("Listas/L.md", nota("L"))
+    amb.escrever("Outra/Copia.md", nota("Copia", extra="quadro: x\n"))
+    amb.escrever("Notas/A.md", nota("A"))
+    amb.preparar()
+    amb.inicio("triagem", sessao="sessao-teste")
+    return amb
+
+
+def _editar(amb, relativo):
+    return guarda(amb, "Edit", {"file_path": amb.caminho(relativo), "old_string": "a", "new_string": "b"})
+
+
+def test_nota_de_outro_dono_e_negada_mesmo_com_pedido():
+    amb = _com_outro_dono()
+    try:
+        saida = _editar(amb, "Listas/L.md")
+        assert saida["permissionDecision"] == "deny" and "cópia do site" in saida["permissionDecisionReason"], saida
+        negada = [e for e in amb.rodar("diario")["eventos"] if e["evento"] == "guarda_negou"][0]
+        assert negada["motivo"] == "outro_dono" and negada["arquivo"] == "Listas/L.md", negada
+    finally:
+        amb.fechar()
+
+
+def test_nota_com_a_propriedade_de_outro_dono_e_negada():
+    amb = _com_outro_dono()
+    try:
+        assert "cópia marcada" in _editar(amb, "Outra/Copia.md")["permissionDecisionReason"]
+        sem = guarda(amb, "Write", {"file_path": amb.caminho("Outra/Copia.md"), "content": nota("Copia")})
+        assert sem["permissionDecision"] == "deny", "um Write sem a propriedade não passa por cima da cópia"
+    finally:
+        amb.fechar()
+
+
+def test_write_novo_com_a_propriedade_e_negado():
+    amb = _com_outro_dono()
+    try:
+        saida = guarda(amb, "Write", {"file_path": amb.caminho("Outra/Nova.md"),
+                                      "content": nota("Nova", extra="quadro: x\n")})
+        assert saida["permissionDecision"] == "deny"
+    finally:
+        amb.fechar()
+
+
+def test_vault_sem_a_secao_segue_como_antes():
+    amb = _com_outro_dono("")
+    try:
+        assert _editar(amb, "Listas/L.md") is None and _editar(amb, "Outra/Copia.md") is None
+    finally:
+        amb.fechar()
+
+
+def test_nota_comum_com_pedido_continua_passando():
+    amb = _com_outro_dono()
+    try:
+        assert _editar(amb, "Notas/A.md") is None
     finally:
         amb.fechar()
 
