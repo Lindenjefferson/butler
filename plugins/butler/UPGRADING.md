@@ -17,7 +17,7 @@ O Butler convive com um programa que gera notas no vault e que recebe itens por 
 
 ## 0.14.0 — skills portáteis
 
-As skills `gerente`, `triagem`, `pendencias`, `novidades` e `redigir` ganham uma versão gerada para fora do Claude Code, na pasta `portatil/` do repositório: os mesmos textos, com um adaptador por ambiente (o Muse, que escreve pelo Drive, e o claude.ai, que escreve pelo Vault MCP). O texto do plugin só ganhou comentários de marcação, neutros: o teste os tira e confere que nada mais mudou. PR #23.
+As skills `gerente`, `triagem`, `pendencias`, `novidades` e `redigir` ganham uma versão gerada para fora do Claude Code, na pasta `portatil/` do repositório: os mesmos textos, com um adaptador por ambiente (o Muse, que escreve pelo Drive, e o claude.ai, que escreve pelo Vault MCP). O texto do plugin só ganhou comentários de marcação, neutros: o teste os tira e confere que nada mais mudou. Entrou direto na `main`, sem PR.
 
 - **Gerador e marcação:** `python portatil/gerar.py` lê a marcação, aplica o adaptador e grava a saída em `portatil/<ambiente>/`; `--zip <pasta>` empacota uma skill por zip.
 - **Referências levadas:** `remover`, `arquivar` e `aprender` do `gerente`; `fichar` e `fundir` da `triagem`.
