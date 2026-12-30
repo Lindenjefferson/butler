@@ -6,7 +6,7 @@ Como as peças do plugin Butler se encaixam, em três diagramas, cada um respond
 
 ![Visão geral do Butler](diagramas/visao-geral.svg)
 
-O pedido entra pelo `gerente` (ou por uma rotina: `triagem`, `garimpo`, `fila`, `explorar`, `preparar`, `atualizar`, `programas`, `projeto`, `redigir`, `ideia`, `pendencias`, `novidades`), que chama o `butler.py` para a trava, os pontos e a conferência. A escrita nas notas passa pela guarda dos hooks, que só a deixa passar com o pedido desta sessão. O histórico git e a pasta de estado ficam fora do vault. A skill `consultar` e o agente `pesquisador` só leem e nunca passam pela trava (o agente nem tem ferramenta de escrita).
+O pedido entra pelo `gerente` (ou por uma rotina: `triagem`, `garimpo`, `fila`, `explorar`, `preparar`, `atualizar`, `programas`, `projeto`, `redigir`, `ideia`, `pendencias`, `novidades`), que chama o `butler.py` para a trava, os pontos e a conferência. A escrita nas notas passa pela guarda dos hooks, que só a deixa passar com o pedido desta sessão e nunca numa nota de outro dono. Quando a nota de regras declara um destino `mcp`, a `triagem` e a `ideia` também falam com o MCP desse site. O histórico git e a pasta de estado ficam fora do vault. A skill `consultar` e o agente `pesquisador` só leem e nunca passam pela trava (o agente nem tem ferramenta de escrita).
 
 ## Um pedido, do começo ao fim
 

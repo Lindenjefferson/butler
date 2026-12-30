@@ -27,7 +27,7 @@ Leia o `CLAUDE.md` do vault e a nota de regras (`B situacao`). Alvo dentro do In
 A pasta de trabalho, fora do vault, é a `pasta` do `P listar` (`<pasta de estado>/explorar`); crie-a se faltar. `A montar (--pasta P | --notas N ... | --tema T) --excluir-campo <campo> --excluir-valor <valor> > "<pasta de trabalho>/alvo.json"`.
 
 - Saída 1: alvo vazio, diga em uma linha e pare. Saída 2: mostre o erro.
-- Pasta ou notas: uma linha com quantas notas, quantos grupos (agentes) e o que ficou em `fora` por motivo, e siga. As de motivo `ideia` ganham a linha "use a `butler:ideia` nelas"; as de `inbox`, a `butler:triagem`.
+- Pasta ou notas: uma linha com quantas notas, quantos grupos (agentes) e o que ficou em `fora` por motivo, e siga. As de motivo `ideia` ganham a linha "use a `butler:ideia` nelas"; as de `inbox`, a `butler:triagem`; as de `outro_dono` são geradas por outro programa e se mudam na origem.
 - Tema: mostre sempre `tema_candidatos` e espere o ok. A busca pode pegar nota de sistema (o índice, o `CLAUDE.md`), que o usuário tira. Com a lista acertada, monte de novo com `--notas`.
 
 ## 3. Reassistir as fontes que são listas (§2b)

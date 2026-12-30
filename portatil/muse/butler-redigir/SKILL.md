@@ -48,6 +48,7 @@ A nota do Inbox guarda a trilha da pesquisa, e ali ela fica: a triagem lê. Ao s
 - **Raciocínio** em que uma frase depende da anterior (o porquê de uma decisão) fica como parágrafo curto.
 - **Citação** e texto que o usuário ditou ficam palavra por palavra.
 - **Nota protegida ou de formato rígido** (inventário, histórico, perfil, nota de regras) segue a regra dela e não é reformatada.
+- **Nota de outro dono** (gerada por outro programa, pela nota de regras) não é reescrita nem ganha proposta: o texto dela muda na origem.
 
 ## Exemplos
 

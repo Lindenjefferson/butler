@@ -2,6 +2,19 @@
 
 O que cada versão entregou e o que muda para quem atualiza. O arquivo vai junto com cada versão instalada: a skill `atualizar` lê o **Ao atualizar** de cada versão pulada, da mais antiga para a mais nova. Termine o pedido em andamento no vault antes de atualizar (a skill `atualizar` confere). As ideias que ainda não viraram versão estão no [roadmap](../../docs/roadmap.md). O que é major, minor e patch está no [`CLAUDE.md`](../../CLAUDE.md).
 
+## 0.15.0 — notas de outro dono e destinos pelo MCP
+
+O Butler convive com um programa que gera notas no vault e que recebe itens por um MCP. Tudo entra por seções novas e opcionais da nota de regras. PR a definir.
+
+- **`## Notas de outro dono`:** as notas que outro programa gera, por caminho ou por uma propriedade do frontmatter. A guarda nega a escrita nelas, com ou sem pedido; o `desfazer` as pula; o `renomear` não as move nem reescreve link dentro delas (`links_em_notas_de_outro_dono`); a conferência, a revisão e o `explorar` as pulam.
+- **`fim` e aviso do início:** a nota de outro dono que mudou no meio de um pedido é gravada num ponto à parte e não conta como arquivo sem ponto nem como mudança de fora.
+- **Destino `mcp <servidor> › <quadro> › <seção>`** em `## Listas para fichar`: a triagem manda os itens para o quadro, com o dono tirado da pessoa da nota (`## Pessoa no MCP`), e só apaga a nota do Inbox quando todos foram aceitos. O garimpo pergunta ao servidor se o link já está lá.
+- **`## Estágio pelo MCP`:** o estágio de uma ideia passa a morar no quadro; a `ideia` e o arquivar mudam lá, não no frontmatter.
+- **Skills do Muse:** `gerente`, `triagem` e `novidades` gerados com as mesmas regras.
+- **Contrato da trava:** o que um programa de fora precisa respeitar para escrever no vault está na docstring de `lib/trava.py`.
+
+**Ao atualizar:** nada muda até a nota de regras declarar uma das seções novas ou um destino `mcp`; o molde do `preparar` mostra a forma. Com destino `mcp`, declare também `## Pessoa no MCP`, senão o item vai sem dono e vale o padrão do servidor, e conecte o servidor nesta máquina (`claude mcp add`) com permissão de escrita. Quem usa o Muse gera os zips de novo (`python portatil/gerar.py --zip <pasta temporária>`) e troca `butler-gerente`, `butler-triagem` e `butler-novidades`.
+
 ## 0.14.0 — skills portáteis
 
 As skills `gerente`, `triagem`, `pendencias`, `novidades` e `redigir` ganham uma versão gerada para fora do Claude Code, na pasta `portatil/` do repositório: os mesmos textos, com um adaptador por ambiente (o Muse, que escreve pelo Drive, e o claude.ai, que escreve pelo Vault MCP). O texto do plugin só ganhou comentários de marcação, neutros: o teste os tira e confere que nada mais mudou. PR a definir.

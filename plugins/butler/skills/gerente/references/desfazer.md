@@ -12,9 +12,11 @@ Vale só com o histórico funcionando. Sem ele, diga que não há ponto de retor
 ## Desfazer um pedido
 
 1. Preâmbulo do gerente (`inicio`) com o rótulo "desfaz <rótulo do pedido>" (o `rotulo` que o `pedidos` mostra, não o id).
-2. `B desfazer --token <token> --pedido <id>` devolve o plano, sem mexer em nada: cada arquivo, a ação (`restaurar`, `recriar`, `apagar` ou `nada`) e se há `conflito`.
+2. `B desfazer --token <token> --pedido <id>` devolve o plano, sem mexer em nada: cada arquivo, a ação (`restaurar`, `recriar`, `apagar`, `nada` ou `pular`) e se há `conflito`.
 3. Um pedido só bate com o que o usuário nomeou ("desfaz a última triagem") e o plano não traz `conflito` nem `nome_ocupado`: siga para o passo 4 e diga no resumo, em linguagem de gente, o que voltou ("a nota X voltou para o Inbox, a nota Y que a triagem criou saiu, a linha Z saiu do índice"). Dúvida entre dois pedidos: mostre os dois e pergunte. Com conflito, aplique o que não tem conflito e trate cada arquivo pulado pela seção "Conflito".
 4. `B desfazer --token <token> --pedido <id> --aplicar`. A restauração vira um ponto novo; o histórico não perde nada.
+
+`pular` é nota de outro dono, gerada por outro programa: fica como está, mesmo com `--aceitar`. Diga no resumo quais foram (`pulados_de_outro_dono`) e que a versão delas se acerta na origem. O que o pedido mandou para um quadro pelo MCP (itens, estágio) também não volta: diga isso e aponte o histórico de lá.
 
 O desfazer tira só o que o pedido mudou. Uma mudança posterior em outro trecho da mesma nota (outra triagem que mexeu no índice, por exemplo) fica.
 
@@ -35,6 +37,8 @@ Conflito é um trecho que o pedido mudou e que mudou de novo depois, por outro p
 1. `B desfazer --token <token> --nota "<nota>" --ate "<AAAA-MM-DD HH:MM>"` (um dia sem hora, como "ontem", é o fim daquele dia: `23:59`) devolve o ponto escolhido e os `mudancas_posteriores`, os pedidos e mudanças de fora que mexeram na nota depois dele.
 2. Sem `mudancas_posteriores`, siga. Com elas, mostre as duas versões e o que se perderia de cada mudança posterior, e espere o sim.
 3. `--aplicar --aceitar "<nota>"`.
+
+Nota de outro dono é recusada: diga de quem ela é e que o histórico dela fica na origem.
 
 Antes do primeiro ponto do histórico não há para onde voltar: diga isso e lembre do histórico de versões do sincronizador.
 

@@ -9,4 +9,5 @@ Apagar um item e todas as menções a ele, "como se não tivéssemos falado": um
 5. **Onde a regra de uma nota proíbe tirar linha** (um registro de links, a seção de não instalados de um inventário de programas): a linha fica, e você avisa. Num registro, atualize o texto do destino para não apontar para o que saiu. Pedido que nomeia as linhas ("apaga também as linhas do registro desses links") é o aval para tirá-las: tire, e diga no resumo quais saíram e que esses links voltam a contar como nunca garimpados.
 6. Se a nota apagada era o único destino de um link de um registro, o texto do destino passa a dizer que ela saiu.
 7. Nota concluída: não há o que registrar além da própria nota; guarde-a para o resumo do fim, com o que mudou nela (de onde para onde, o que foi completado).
-8. Menção fora do vault (na memória do Claude, num repositório): avise que existe e não apague sozinho.
+8. Menção dentro de nota de outro dono: não a tire; avise que ela só sai na origem.
+9. Menção fora do vault (na memória do Claude, num repositório): avise que existe e não apague sozinho.
