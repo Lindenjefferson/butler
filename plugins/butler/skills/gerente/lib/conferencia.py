@@ -26,6 +26,10 @@ cala, em `## Exceções aprendidas` nas regras):
   listas da revisão, nos avisos das mudanças de fora e na preparação;
 - `nome_nfd`: o nome está em Unicode decomposto e convive mal com o mesmo nome composto.
 
+Nota de outro dono (ver regras.py) não é conferida, porque o Butler não a corrige: `conferir` devolve `achados` vazio e,
+em `de_outro_dono`, quem a gera. Os links quebrados e a revisão também a pulam, menos na árvore, nas cópias de conflito
+e nos nomes em NFD; ela continua valendo como destino de link.
+
 O `CLAUDE.md` da raiz não é nota: passa só pela detecção de dado sensível. O arquivo também diz se a nota é protegida ou de formato rígido, para a skill aplicar a regra dela. A conferência
 ignora o BOM no começo do arquivo.
 
@@ -56,7 +60,7 @@ import difflib
 import re
 
 from . import notas, sensivel
-from .regras import calado, sem_acento
+from .regras import calado, de_outro_dono, sem_acento
 
 PROIBIDOS = re.compile(r'[:*?"<>|/\\]')
 TRILHA = re.compile(r"vale investigar\?|confiança geral|confiança\W{0,4}(alta|média|baixa)\b|só a fonte original diz"
@@ -126,6 +130,9 @@ def conferir(vault, relativo, regras, nomes=None, bases=None, fontes_do_vault=No
     resultado = {"arquivo": relativo, "protegida": bool(regras and regras.protegida(relativo)),
                  "rigida": bool(regras and regras.rigida(relativo)), "achados": []}
     achados = resultado["achados"]
+    dono = de_outro_dono(vault, relativo, regras)
+    if dono:
+        return dict(resultado, de_outro_dono=dono)
     if notas.copia_conflito(relativo):
         achados.append(_achado("copia_conflito", "o nome tem cara de cópia de conflito do sincronizador"))
     if notas.nome_nfd(relativo):
@@ -197,6 +204,8 @@ def links_quebrados(vault, regras, lista=None):
             texto, _ = notas.ler_texto(vault, caminho)
         except OSError:
             continue
+        if regras and regras.dono(caminho, texto):
+            continue
         saida += [{"arquivo": caminho, "alvo": alvo}
                   for alvo in sorted({a for a in notas.wikilinks(texto) if not notas.link_existe(a, nomes)})]
     return saida
@@ -260,7 +269,8 @@ def claude_md(vault, regras, lista, arvore):
 
 def revisar(vault, regras):
     lista = notas.arquivos(vault)
-    nomes, bases, por_fonte = notas.indice(lista), nomes_de_notas(lista), fontes(vault, lista)
+    proprias = [c for c in lista if not de_outro_dono(vault, c, regras)]
+    nomes, bases, por_fonte = notas.indice(lista), nomes_de_notas(lista), fontes(vault, proprias)
     inbox = regras.caminho("inbox") if regras else "Inbox"
     relatorio = {"notas": [], "arvore": notas.arvore(vault),
                  "pastas_vazias": notas.pastas_vazias(vault, manter=[inbox]),
@@ -268,11 +278,11 @@ def revisar(vault, regras):
                                      if notas.copia_conflito(c) and not calado(regras, c, "copia_conflito")],
                  "nomes_nfd": [c for c in lista if notas.nome_nfd(c) and not calado(regras, c, "nome_nfd")],
                  "fora_do_indice": None,
-                 "links_quebrados_recorrentes": [], "possiveis_duplicatas": _duplicatas(lista, por_fonte),
+                 "links_quebrados_recorrentes": [], "possiveis_duplicatas": _duplicatas(proprias, por_fonte),
                  "links_markdown": notas.usa_links_markdown(vault)}
     relatorio["claude_md"] = claude_md(vault, regras, lista, relatorio["arvore"])
     citantes = {}
-    for caminho in lista:
+    for caminho in proprias:
         # shortcut: a revisão não acusa updated_parado; passar o HEAD de cada nota se o dono pedir
         resultado = conferir(vault, caminho, regras, nomes, bases, por_fonte)
         if resultado["achados"]:
@@ -290,7 +300,7 @@ def revisar(vault, regras):
         citados = notas.indice([alvo for alvo in notas.wikilinks(texto)])
         pular = {indice.lower(), "claude.md"}
         relatorio["fora_do_indice"] = [
-            c for c in lista if c.lower().endswith(".md") and c.lower() not in pular
+            c for c in proprias if c.lower().endswith(".md") and c.lower() not in pular
             and not (inbox and c.lower().startswith(inbox.lower() + "/"))
             and not (notas.link_existe(c[:-3], citados) or notas.link_existe(c.rsplit("/", 1)[-1][:-3], citados))]
     return relatorio

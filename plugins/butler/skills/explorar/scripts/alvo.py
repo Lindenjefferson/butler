@@ -5,7 +5,7 @@ Subcomando `montar`: recebe o alvo (`--pasta`, `--notas` ou `--tema`),
 separa em `fora` as notas que não entram e agrupa as demais em grupos de até `--tamanho` (padrão 10).
 
 Fora, com o `motivo`: `nao_existe` (nota da lista que não existe), `nfd` (nome com acento decomposto),
-`inbox` (pasta de entrada, das regras do vault), `protegida` e `rigida` (da nota de regras do Butler) e `ideia`
+`inbox` (pasta de entrada, das regras do vault), `outro_dono` (gerada por outro programa, da nota de regras), `protegida` e `rigida` (da nota de regras do Butler) e `ideia`
 (frontmatter com `--excluir-campo` igual a `--excluir-valor`).
 
 Grupos: por pasta, em ordem alfabética. Pasta com mais de `--tamanho` notas divide-se em ceil(n/tamanho) grupos
@@ -155,6 +155,8 @@ def motivo_fora(vault, nota, regras, inbox, excluir):
         return "nfd"
     if regras_lib.casa(nota, [inbox]):
         return "inbox"
+    if regras_lib.de_outro_dono(vault, nota, regras):
+        return "outro_dono"
     if regras and regras.protegida(nota):
         return "protegida"
     if regras and regras.rigida(nota):
