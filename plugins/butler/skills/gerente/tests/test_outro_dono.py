@@ -1,4 +1,6 @@
 """Notas de outro dono e destinos pelo MCP: o que a nota de regras declara e o que os subcomandos respeitam."""
+import os
+
 from apoio import REGRAS, Ambiente, nota, rodar_testes
 
 from lib import regras as regras_mod
@@ -94,6 +96,80 @@ def test_situacao_traz_as_notas_de_outro_dono():
         regras = amb.rodar("situacao")["regras"]
         assert regras["outro_dono"] == [{"glob": "Listas/*.md", "explicacao": "cópia do site; mude pelo MCP"}]
         assert regras["outro_dono_propriedades"] == [{"propriedade": "quadro", "explicacao": "cópia do site"}]
+    finally:
+        amb.fechar()
+
+
+def _com_pedido():
+    """Vault preparado, com uma cópia em Listas/ e um pedido aberto. Devolve (amb, token)."""
+    amb = _ambiente()
+    amb.escrever("Listas/L.md", nota("L", "- [[A]]"))
+    amb.escrever("Marcadas/M.md", nota("M", "- [[A]] e [[Notas/A]]", extra="quadro: x\n"))
+    amb.escrever("Notas/A.md", nota("A"))
+    amb.escrever("Notas/B.md", nota("B", "- [[A]] e [[Notas/A]]"))
+    amb.preparar()
+    return amb, amb.inicio("pedido", sessao="s")["token"]
+
+
+def test_voltar_nota_de_outro_dono_e_recusado():
+    amb, token = _com_pedido()
+    try:
+        for alvo in ("Listas/L.md", "Marcadas/M.md"):
+            resposta = amb.rodar("desfazer", "--token", token, "--nota", alvo, "--ate", "2099-01-01", esperado=2)
+            assert "de outro dono" in resposta["erro"], resposta
+        amb.apagar("Marcadas/M.md")
+        resposta = amb.rodar("desfazer", "--token", token, "--nota", "Marcadas/M.md", "--ate", "2099-01-01",
+                             esperado=2)
+        assert "de outro dono" in resposta["erro"], "a propriedade da nota apagada vem do histórico"
+    finally:
+        amb.fechar()
+
+
+def test_renomear_nota_de_outro_dono_e_recusado():
+    amb, token = _com_pedido()
+    try:
+        for de, para in (("Listas/L.md", "Notas/L.md"), ("Notas/A.md", "Listas/A.md"), ("Marcadas/M.md", "Notas/M.md"),
+                         ("Listas", "Outras"), ("Marcadas", "Outras")):
+            resposta = amb.rodar("renomear", "--token", token, de, para, esperado=2)
+            assert "de outro dono" in resposta["erro"], (de, resposta)
+            assert amb.existe(de) and not amb.existe(para), (de, para)
+        os.remove(amb.caminho("Listas/L.md"))
+        os.rmdir(amb.caminho("Listas"))
+        resposta = amb.rodar("renomear", "--token", token, "Notas", "Listas", esperado=2)
+        assert "de outro dono" in resposta["erro"] and amb.existe("Notas/A.md"), resposta
+    finally:
+        amb.fechar()
+
+
+def test_renomear_nao_reescreve_link_dentro_de_nota_de_outro_dono():
+    amb, token = _com_pedido()
+    try:
+        antes = amb.ler("Listas/L.md"), amb.ler("Marcadas/M.md")
+        resposta = amb.rodar("renomear", "--token", token, "Notas/A.md", "Notas/C.md")
+        assert "[[C]]" in amb.ler("Notas/B.md") and resposta["links_atualizados"] == ["Notas/B.md"]
+        assert (amb.ler("Listas/L.md"), amb.ler("Marcadas/M.md")) == antes
+        assert sorted(resposta["links_em_notas_de_outro_dono"]) == ["Listas/L.md", "Marcadas/M.md"]
+    finally:
+        amb.fechar()
+
+
+def test_renomear_pasta_nao_reescreve_link_dentro_de_nota_de_outro_dono():
+    amb, token = _com_pedido()
+    try:
+        antes = amb.ler("Marcadas/M.md")
+        resposta = amb.rodar("renomear", "--token", token, "Notas", "Textos")
+        assert "[[Textos/A]]" in amb.ler("Textos/B.md") and amb.ler("Marcadas/M.md") == antes
+        assert resposta["links_em_notas_de_outro_dono"] == ["Marcadas/M.md"]
+    finally:
+        amb.fechar()
+
+
+def test_apagar_nota_de_outro_dono_avisa():
+    amb, token = _com_pedido()
+    try:
+        resposta = amb.rodar("apagar", "--token", token, "--rotulo", "órfãs", "--fora-do-inbox", "Listas/L.md",
+                             "Marcadas/M.md", "Notas/B.md")
+        assert resposta["ok"] and resposta["de_outro_dono"] == ["Listas/L.md", "Marcadas/M.md"], resposta
     finally:
         amb.fechar()
 

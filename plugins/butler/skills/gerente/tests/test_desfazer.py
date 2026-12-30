@@ -2,7 +2,7 @@
 import datetime
 import time
 
-from apoio import Ambiente, nota, rodar_testes
+from apoio import REGRAS, Ambiente, nota, rodar_testes
 
 
 def _triagem(amb):
@@ -207,6 +207,35 @@ def test_renomear_pasta_leva_as_notas_e_os_links_com_caminho():
         token = amb.inicio("desfaz")["token"]
         amb.rodar("desfazer", "--token", token, "--pedido", inicio["pedido"], "--aplicar")
         assert amb.existe("Casa/Cozinha/Fogão.md") and not amb.existe("Lar/Cita.md")
+    finally:
+        amb.fechar()
+
+
+def test_desfazer_pula_nota_de_outro_dono():
+    amb = Ambiente()
+    try:
+        amb.escrever("Sistema/Regras do Butler.md", REGRAS + "\n## Notas de outro dono\n\n- `Listas/*.md` — cópia do site\n"
+                     "- propriedade: `quadro` — cópia do site\n")
+        amb.escrever("Notas/A.md", nota("A", "antes"))
+        amb.escrever("Listas/L.md", nota("L", "antes"))
+        amb.escrever("Marcadas/M.md", nota("M", extra="quadro: x\n"))
+        amb.preparar()
+        inicio = amb.inicio("pedido")
+        amb.escrever("Notas/A.md", nota("A", "depois"))
+        amb.escrever("Listas/L.md", nota("L", "depois"))
+        amb.rodar("ponto", "--token", inicio["token"], "--rotulo", "muda", "Notas/A.md", "Listas/L.md")
+        amb.rodar("apagar", "--token", inicio["token"], "--rotulo", "tira", "--fora-do-inbox", "Marcadas/M.md")
+        amb.rodar("fim", "--token", inicio["token"])
+        token = amb.inicio("desfaz")["token"]
+        plano = amb.rodar("desfazer", "--token", token, "--pedido", inicio["pedido"])["plano"]
+        copia = [i for i in plano["itens"] if i["arquivo"] == "Listas/L.md"][0]
+        assert copia["acao"] == "pular" and copia["de_outro_dono"] == "cópia do site", copia
+        feito = amb.rodar("desfazer", "--token", token, "--pedido", inicio["pedido"], "--aplicar", "--aceitar",
+                          "Listas/L.md", "Marcadas/M.md")
+        assert "antes" in amb.ler("Notas/A.md") and "depois" in amb.ler("Listas/L.md")
+        assert not amb.existe("Marcadas/M.md")
+        assert sorted(feito["pulados_de_outro_dono"]) == ["Listas/L.md", "Marcadas/M.md"], feito
+        assert feito["aplicados"] == ["Notas/A.md"]
     finally:
         amb.fechar()
 

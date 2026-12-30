@@ -26,6 +26,11 @@ lista os pedidos que a mudaram depois: quem chama mostra as duas versões e pede
 que havia ficam; o nome novo que o YAML leria errado, como `Nota #1`, ganha aspas duplas). Um título diferente do nome
 fica como está. Uma pasta (`renomear_pasta`) vai inteira, num `os.rename` só, e os links com caminho para o que
 estava dentro dela passam a apontar para o lugar novo; o link só com o nome continua valendo.
+
+**Notas de outro dono** (`## Notas de outro dono` da nota de regras, ver lib/regras.py) são geradas por outro programa:
+o desfazer de um pedido as deixa como estão, mesmo com `--aceitar` (a versão boa é a da origem); voltar uma delas a uma
+data e mover uma delas, ou uma nota para o lugar delas, é recusado; e o renomear não reescreve o link que está dentro
+de uma: ele volta numa lista, para a pessoa acertar na origem. Apagar segue valendo, para a nota que ficou órfã.
 """
 import os
 import re
@@ -34,7 +39,7 @@ import tempfile
 import unicodedata
 
 from . import conferencia, notas, sensivel
-from .regras import SEMPRE_PROTEGIDAS, calado
+from .regras import SEMPRE_PROTEGIDAS, calado, de_outro_dono
 
 
 def registrar_fora(hist, regras, rotulo, pedido, ignorar=None):
@@ -142,7 +147,7 @@ def _mesclar(atual, depois, antes):
     return saida.stdout, saida.returncode
 
 
-def plano_pedido(hist, pedido):
+def plano_pedido(hist, pedido, regras=None):
     lista = commits_do_pedido(hist, pedido)
     if not lista:
         return None
@@ -195,6 +200,12 @@ def plano_pedido(hist, pedido):
             item["acao"] = "nada" if not conflitos and mesclado == atual else "restaurar"
             item["conflito"] = conflitos != 0
             item["resultado"] = antes if conflitos else mesclado
+        if item["acao"] != "nada":
+            # Apagada do disco, a propriedade que diz de quem ela é só está no histórico.
+            dono = de_outro_dono(hist.vault, caminho, regras,
+                                 antes.decode("utf-8", "replace") if atual is None and antes is not None else None)
+            if dono:
+                item = {"arquivo": caminho, "acao": "pular", "conflito": False, "de_outro_dono": dono}
         itens.append(item)
     # Renomeação só de maiúsculas: o nome antigo está "ocupado" pelo novo, que o próprio desfazer apaga. Sem
     # conflito no apagar, o recriar também fica sem conflito (o `aplicar` apaga antes de recriar).
@@ -258,7 +269,7 @@ def aplicar(hist, plano, aceitar=(), manter=()):
     sair (ou mudar de nome) antes. Devolve (aplicados, pulados, ocupados)."""
     aplicados, pulados, ocupados = [], [], []
     for item in sorted(plano["itens"], key=lambda i: i["acao"] != "apagar"):
-        if item["acao"] == "nada":
+        if item["acao"] in ("nada", "pular"):
             continue
         outro = _nome_ocupado(hist.vault, item["arquivo"]) if item["acao"] != "apagar" else None
         if outro:
@@ -324,10 +335,11 @@ def tirar_vazias_do_inbox(vault, pasta, inbox):
     return saiu
 
 
-def renomear_pasta(vault, de, para):
+def renomear_pasta(vault, de, para, regras=None):
     """Move a pasta inteira e reescreve os wikilinks com caminho (`[[de/Nota]]` vira `[[para/Nota]]`). Link só com
     o nome continua valendo, porque os nomes não mudam. Recusa quando `para` já existe ou fica dentro de `de`.
-    Devolve (movidos, tocadas, ilegiveis): `movidos` é a lista de (caminho antigo, caminho novo) de cada arquivo."""
+    Devolve (movidos, tocadas, ilegiveis, de_fora): `movidos` é a lista de (caminho antigo, caminho novo) de cada
+    arquivo; `de_fora`, as notas de outro dono com um desses links, que ficam como estão."""
     de, para = de.strip("/"), para.strip("/")
     origem, destino = notas.absoluto(vault, de), notas.absoluto(vault, para)
     if not os.path.isdir(origem):
@@ -350,7 +362,7 @@ def renomear_pasta(vault, de, para):
             return inteiro
         return f"{'![[' if inteiro.startswith('!') else '[['}{para}{limpo[len(de):]}{resto}]]"
 
-    novos, ilegiveis = {}, []
+    novos, ilegiveis, de_fora = {}, [], []
     for caminho in lista:
         if not caminho.lower().endswith(".md"):
             continue
@@ -363,14 +375,16 @@ def renomear_pasta(vault, de, para):
             continue
         codigo = notas.em_codigo(texto)
         novo = re.sub(r"!?\[\[([^\]\n]+?)\]\]", lambda casado: trocar(casado, codigo), texto)
-        if novo != texto:
+        if novo != texto and de_outro_dono(vault, caminho, regras):
+            de_fora.append(caminho)
+        elif novo != texto:
             novos[novo_de.get(caminho, caminho)] = novo
     os.makedirs(os.path.dirname(destino), exist_ok=True)
     os.rename(origem, destino)  # um passo só: a pasta inteira
     for caminho, novo in novos.items():
         with open(notas.absoluto(vault, caminho), "wb") as arquivo:
             arquivo.write(novo.encode("utf-8"))
-    return movidos, list(novos), ilegiveis
+    return movidos, list(novos), ilegiveis, de_fora
 
 
 _PEDE_ASPAS = re.compile(r"""^[\[{&*!|>'"%@`-]| #|: """)  # o YAML leria outra coisa sem aspas
@@ -394,11 +408,11 @@ def _trocar_titulo(texto, antigo, novo):
     return texto[:h1.start()] + "# " + novo + texto[h1.end():] if h1 else texto
 
 
-def renomear(vault, de, para):
-    """Move `de` para `para` e reescreve os wikilinks fora de código. Devolve três listas de notas: as que tiveram
+def renomear(vault, de, para, regras=None):
+    """Move `de` para `para` e reescreve os wikilinks fora de código. Devolve quatro listas de notas: as que tiveram
     link trocado; as que não são UTF-8, que não são lidas nem tocadas; e as que têm um link só com o nome antigo
-    quando outra nota tem esse mesmo nome (o link pode ser de qualquer uma das duas, então fica como está); e, por
-último, se trocou o `title` ou o H1 da própria nota.
+    quando outra nota tem esse mesmo nome (o link pode ser de qualquer uma das duas, então fica como está); as de outro
+    dono com um link que seria trocado, que ficam como estão; e, por último, se trocou o `title` ou o H1 da própria nota.
 
     Todas as notas são lidas e os textos novos calculados antes de mover: um arquivo que não dá para ler (preso pelo
     sincronizador) interrompe a operação sem nada ter mudado."""
@@ -425,7 +439,7 @@ def renomear(vault, de, para):
         prefixo = "![[" if inteiro.startswith("!") else "[["
         return f"{prefixo}{novo_alvo}{resto}]]"
 
-    novos, ilegiveis, ambiguas, texto_de = {}, [], [], None
+    novos, ilegiveis, ambiguas, de_fora, texto_de = {}, [], [], [], None
     for caminho in lista:
         if not caminho.lower().endswith(".md"):
             continue
@@ -438,7 +452,9 @@ def renomear(vault, de, para):
             continue
         codigo = notas.em_codigo(texto)
         novo = re.sub(r"!?\[\[([^\]\n]+?)\]\]", lambda casado: trocar(casado, codigo), texto)
-        if novo != texto:
+        if novo != texto and de_outro_dono(vault, caminho, regras):
+            de_fora.append(caminho)
+        elif novo != texto:
             novos[para if caminho == de else caminho] = novo
         if caminho == de:
             texto_de = texto
@@ -455,4 +471,4 @@ def renomear(vault, de, para):
     for caminho, novo in novos.items():
         with open(notas.absoluto(vault, caminho), "wb") as arquivo:
             arquivo.write(novo.encode("utf-8"))
-    return com_link, ilegiveis, ambiguas, titulo
+    return com_link, ilegiveis, ambiguas, de_fora, titulo

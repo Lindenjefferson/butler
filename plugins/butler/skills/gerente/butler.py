@@ -69,7 +69,8 @@ Subcomandos:
       Sem `--aplicar`, mostra o plano: cada arquivo, a ação e se há conflito (`--conteudo` junta a versão que o
       desfazer deixaria). `--ate` com dia ou minuto inclui o dia ou o minuto inteiro. Com `--aplicar`, restaura o que não tem
       conflito e o aceito, num ponto novo do tipo `desfaz`, com o mesmo filtro do `ponto`. Um nome que outra grafia
-      ocupa vai para `nome_ocupado`, que aceitar não resolve.
+      ocupa vai para `nome_ocupado`, que aceitar não resolve. Nota de outro dono (ver lib/operacoes.py) fica como está
+      e volta em `pulados_de_outro_dono`; com `--nota`, é recusada (saída 2).
   renomear --token T DE PARA
       Move a nota, reescreve os wikilinks que apontam para ela e grava tudo num ponto, com o filtro do `ponto`.
       `DE` pasta: move a pasta inteira de uma vez (`movidos`, cada um com `de` e `para`), reescreve os links com
@@ -78,13 +79,15 @@ Subcomandos:
       `links_markdown: true` quer dizer que o vault usa links em Markdown, que ele não reescreve.
       `links_nao_conferidos` lista as notas que não são UTF-8: ficam como estão, com os links por conferir à mão.
       `links_ambiguos` lista as notas com link só pelo nome antigo quando outra nota tem esse nome: não são trocados.
+      Recusa (saída 2) mover nota de outro dono, ou para o lugar delas; `links_em_notas_de_outro_dono` lista as que têm
+      link para a nota movida e ficaram como estão.
   apagar --token T --rotulo R [--fora-do-inbox] ARQUIVO...
       Apaga os arquivos e grava a saída deles num ponto: é por aqui que uma nota é apagada, nunca por um `rm`.
       Recusa tudo (saída 2, nada apagado) se algum não for um arquivo do vault, ficar fora do Inbox sem
       `--fora-do-inbox`, ou tiver uma versão que o histórico não guarda (sem ponto, ou fora dele por dado sensível
       ou binário): o desfazer não o devolveria. Subpasta do Inbox que ficou vazia sai junto (`pastas_removidas`); as
       outras ficam. `apontam` lista os links que ficaram
-      apontando para o que saiu ({"arquivo", "alvo"}).
+      apontando para o que saiu ({"arquivo", "alvo"}); `de_outro_dono`, os apagados que outro programa gera.
   conferir ARQUIVO...
       A mesma conferência do `ponto`, sem gravar: para olhar uma nota antes de tocar (ver lib/conferencia.py).
   sensivel ARQUIVO...
@@ -737,16 +740,28 @@ def cmd_mostrar(args):
     return saida({"ok": True, "pedido": args.pedido, "diff": diff})
 
 
+def _dono(ctx, caminho):
+    """De quem é a nota que o Butler não escreve, ou None. Apagada do disco, vale a versão do último ponto."""
+    texto = None
+    if ctx.git_ok and not os.path.isfile(notas.absoluto(ctx.vault, caminho)):
+        texto = (ctx.hist.conteudo("HEAD", caminho) or b"").decode("utf-8", "replace")
+    return regras_mod.de_outro_dono(ctx.vault, caminho, ctx.regras, texto)
+
+
 def cmd_desfazer(args):
     ctx = Contexto(args.vault)
     atual = _token(ctx, args)
     _exigir_historico(ctx)
     if args.pedido:
-        plano = operacoes.plano_pedido(ctx.hist, args.pedido)
+        plano = operacoes.plano_pedido(ctx.hist, args.pedido, ctx.regras)
         if plano is None:
             return saida({"ok": False, "erro": "nenhum ponto com esse pedido"}, USO)
         rotulo = f"desfaz: {plano['rotulo']}"
     elif args.nota and args.ate:
+        dono = _dono(ctx, ctx.relativo(args.nota))
+        if dono:
+            return saida({"ok": False, "erro": f"{ctx.relativo(args.nota)} é de outro dono: {dono}; o histórico dela "
+                                               "fica na origem"}, USO)
         plano = operacoes.plano_nota(ctx.hist, ctx.relativo(args.nota), args.ate)
         if plano.get("sem_ponto"):
             return saida({"ok": False, "erro": "não há ponto de retorno dessa nota antes dessa data",
@@ -767,6 +782,7 @@ def cmd_desfazer(args):
             sha, _, nao = ctx.hist.gravar(gravar, "desfaz", rotulo, atual["pedido"], rotulo_pedido=atual["rotulo"])
             recusados += nao
     return saida({"ok": True, "aplicado": True, "ponto": sha, "aplicados": aplicados, "pulados_por_conflito": pulados,
+                  "pulados_de_outro_dono": [i["arquivo"] for i in plano["itens"] if i["acao"] == "pular"],
                   "nome_ocupado": ocupados, "recusados": recusados, "plano": operacoes.publico(plano), "estado_gravado": ctx.gravar_estado()})
 
 
@@ -776,13 +792,19 @@ def cmd_renomear(args):
     de, para = ctx.relativo(args.de).strip("/"), ctx.relativo(args.para).strip("/")
     pasta = os.path.isdir(notas.absoluto(ctx.vault, de))
     extra = {}
+    movidas = [(c, para + c[len(de):]) for c in notas.arquivos(ctx.vault)
+               if c.lower().startswith(de.lower() + "/")] if pasta else [(de, para)]
+    for caminho in (c for par in movidas for c in par):
+        dono = regras_mod.de_outro_dono(ctx.vault, caminho, ctx.regras)
+        if dono:
+            return saida({"ok": False, "erro": f"{caminho} é de outro dono: {dono}; mova pela origem"}, USO)
     try:
         if pasta:
-            pares, tocadas, ilegiveis = operacoes.renomear_pasta(ctx.vault, de, para)
+            pares, tocadas, ilegiveis, de_fora = operacoes.renomear_pasta(ctx.vault, de, para, ctx.regras)
             extra["movidos"] = [{"de": velho, "para": novo} for velho, novo in pares]
             rotulo = f"renomeia a pasta {de} para {para}"
         else:
-            tocadas, ilegiveis, ambiguas, titulo = operacoes.renomear(ctx.vault, de, para)
+            tocadas, ilegiveis, ambiguas, de_fora, titulo = operacoes.renomear(ctx.vault, de, para, ctx.regras)
             pares, rotulo = [(de, para)], f"renomeia {de} para {para}"
             extra.update(links_ambiguos=ambiguas, titulo_atualizado=titulo,
                          pastas_removidas=operacoes.tirar_vazias_do_inbox(ctx.vault, _pasta_de(de), _inbox(ctx)))
@@ -798,7 +820,7 @@ def cmd_renomear(args):
             sha, _, nao = ctx.hist.gravar(gravar, "nota", rotulo, atual["pedido"], rotulo_pedido=atual["rotulo"])
             recusados += nao
     return saida(dict({"ok": True, "de": de, "para": para, "links_atualizados": tocadas,
-                       "links_nao_conferidos": ilegiveis, "ponto": sha, "recusados": recusados,
+                       "links_nao_conferidos": ilegiveis, "links_em_notas_de_outro_dono": de_fora, "ponto": sha, "recusados": recusados,
                        "historico_ok": ctx.ok, "links_markdown": notas.usa_links_markdown(ctx.vault)}, **extra))
 
 
@@ -819,7 +841,7 @@ def cmd_apagar(args):
         else:
             continue
         return saida({"ok": False, "erro": f"{caminho}: {motivo}", "apagados": []}, USO)
-    removidas = []
+    removidas, de_fora = [], [c for c in caminhos if _dono(ctx, c)]
     for caminho in caminhos:
         os.remove(notas.absoluto(ctx.vault, caminho))
         removidas += operacoes.tirar_vazias_do_inbox(ctx.vault, _pasta_de(caminho), _inbox(ctx))
@@ -828,7 +850,7 @@ def cmd_apagar(args):
         sha, _, nao = ctx.hist.gravar(caminhos, "nota", args.rotulo, atual["pedido"], rotulo_pedido=atual["rotulo"])
     return saida({"ok": True, "apagados": caminhos, "ponto": sha, "recusados": nao, "historico_ok": ctx.ok,
                   "apontam": conferencia.quebrados_por(ctx.vault, ctx.regras, removidos=caminhos),
-                  "pastas_removidas": removidas,
+                  "pastas_removidas": removidas, "de_outro_dono": de_fora,
                   "estado_gravado": ctx.gravar_estado()})
 
 
