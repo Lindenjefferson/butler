@@ -10,10 +10,10 @@ O Butler convive com um programa que gera notas no vault e que recebe itens por 
 - **`fim` e aviso do início:** a nota de outro dono que mudou no meio de um pedido é gravada num ponto à parte e não conta como arquivo sem ponto nem como mudança de fora.
 - **Destino `mcp <servidor> › <quadro> › <seção>`** em `## Listas para fichar`: a triagem manda os itens para o quadro, com o dono tirado da pessoa da nota (`## Pessoa no MCP`), e só apaga a nota do Inbox quando todos foram aceitos. O garimpo pergunta ao servidor se o link já está lá.
 - **`## Estágio pelo MCP`:** o estágio de uma ideia passa a morar no quadro; a `ideia` e o arquivar mudam lá, não no frontmatter.
-- **Skills do Muse:** `gerente`, `triagem` e `novidades` gerados com as mesmas regras.
+- **Skills do Muse:** `gerente`, `triagem`, `novidades` e `redigir` gerados com as mesmas regras.
 - **Contrato da trava:** o que um programa de fora precisa respeitar para escrever no vault está na docstring de `lib/trava.py`.
 
-**Ao atualizar:** nada muda até a nota de regras declarar uma das seções novas ou um destino `mcp`; o molde do `preparar` mostra a forma. Com destino `mcp`, declare também `## Pessoa no MCP`, senão o item vai sem dono e vale o padrão do servidor, e conecte o servidor nesta máquina (`claude mcp add`) com permissão de escrita. Quem usa o Muse gera os zips de novo (`python portatil/gerar.py --zip <pasta temporária>`) e troca `butler-gerente`, `butler-triagem` e `butler-novidades`.
+**Ao atualizar:** nada muda até a nota de regras declarar uma das seções novas ou um destino `mcp`; o molde do `preparar` mostra a forma. Com destino `mcp`, declare também `## Pessoa no MCP`, senão o item vai sem dono e vale o padrão do servidor, e conecte o servidor nesta máquina (`claude mcp add`) com permissão de escrita. Quem usa o Muse gera os zips de novo (`python portatil/gerar.py --zip <pasta temporária>`) e troca `butler-gerente`, `butler-triagem`, `butler-novidades` e `butler-redigir`.
 
 ## 0.14.0 — skills portáteis
 

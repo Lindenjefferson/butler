@@ -3,7 +3,7 @@ import datetime
 import json
 import os
 
-from apoio import BOM, Ambiente, nota, rodar_testes
+from apoio import BOM, REGRAS, Ambiente, nota, rodar_testes
 
 ITENS = nota("Pendências", "## Itens\n\n- [ ] [eu] testar o X (desde 2026-01-01)")
 PENDENCIAS = "Sistema/Pendências.md"
@@ -155,6 +155,22 @@ def test_sem_secao_itens_ou_sem_a_nota_a_pergunta_fica():
         amb.rodar("fim", "--token", token)
         fim = _outro_pedido(amb)
         assert fim["viraram_pendencia"] == [] and len(amb.estado()["perguntas"]) == 1
+    finally:
+        amb.fechar()
+
+
+def test_nota_de_pendencias_de_outro_dono_nao_recebe_a_pergunta():
+    amb = Ambiente()
+    try:
+        amb.escrever(PENDENCIAS, ITENS)
+        amb.escrever("Sistema/Regras do Butler.md",
+                     REGRAS + f"\n## Notas de outro dono\n\n- `{PENDENCIAS}` — cópia do site\n")
+        amb.preparar()
+        _pergunta(amb)
+        _envelhecer(amb, 8)
+        fim = _outro_pedido(amb)
+        assert fim["viraram_pendencia"] == [] and len(amb.estado()["perguntas"]) == 1, fim
+        assert amb.ler(PENDENCIAS) == ITENS
     finally:
         amb.fechar()
 

@@ -240,5 +240,30 @@ def test_desfazer_pula_nota_de_outro_dono():
         amb.fechar()
 
 
+def test_desfazer_renomeacao_nao_perde_nota_quando_o_nome_antigo_e_de_outro_dono():
+    regra = REGRAS + "\n## Notas de outro dono\n\n- propriedade: `quadro` — cópia do site\n"
+    for arquivada in (False, True):
+        amb = Ambiente()
+        try:
+            amb.escrever("Sistema/Regras do Butler.md", regra)
+            amb.escrever("Notas/A.md", nota("A", "texto da pessoa"))
+            amb.preparar()
+            inicio = amb.inicio("renomeia")
+            amb.rodar("renomear", "--token", inicio["token"], "Notas/A.md", "Textos/A.md")
+            amb.rodar("fim", "--token", inicio["token"])
+            if arquivada:  # a regra passa a cobrir o nome antigo, que ninguém ocupou
+                amb.escrever("Sistema/Regras do Butler.md", regra + "- `Notas/*.md` — cópia do site\n")
+            else:
+                amb.escrever("Notas/A.md", nota("A", "cópia", extra="quadro: x\n"))
+            token = amb.inicio("desfaz")["token"]
+            feito = amb.rodar("desfazer", "--token", token, "--pedido", inicio["pedido"], "--aplicar")
+            assert "texto da pessoa" in amb.ler("Textos/A.md"), feito
+            assert feito["pulados_por_conflito"] == ["Textos/A.md"], feito
+            item = [i for i in feito["plano"]["itens"] if i["arquivo"] == "Textos/A.md"][0]
+            assert item["sem_volta_de"] == ["Notas/A.md"], item
+        finally:
+            amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())

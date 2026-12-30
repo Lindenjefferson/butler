@@ -22,7 +22,7 @@ O desfazer tira só o que o pedido mudou. Uma mudança posterior em outro trecho
 
 ## Conflito
 
-Conflito é um trecho que o pedido mudou e que mudou de novo depois, por outro pedido ou por fora; uma nota que o pedido criou e que alguém editou depois; ou uma nota apagada cujo nome já está ocupado. O `--aplicar` pula esses arquivos (`pulados_por_conflito`). Para cada um:
+Conflito é um trecho que o pedido mudou e que mudou de novo depois, por outro pedido ou por fora; uma nota que o pedido criou e que alguém editou depois; uma nota apagada cujo nome já está ocupado; ou uma nota que sairia do nome novo sem poder voltar ao antigo, que agora é de outro dono (`sem_volta_de`): aí diga que aceitar apaga o texto do vault. O `--aplicar` pula esses arquivos (`pulados_por_conflito`). Para cada um:
 
 1. Mostre as duas versões: a de agora (o arquivo) e a que o desfazer deixaria (`B desfazer --token <token> --pedido <id> --conteudo "<arquivo>"`, no campo `conteudo` do plano; `null` quando o desfazer apagaria o arquivo; num item `nada`, o próprio arquivo de agora).
 2. Pergunte. Nunca sobrescreva a mudança posterior sem o sim.

@@ -548,10 +548,10 @@ def _linha_pendencia(pergunta):
 
 def _pendurar(ctx, atual, vencidas, sem_ponto):
     """Grava as perguntas vencidas no fim de `## Itens` da nota de pendências, num ponto do tipo `pergunta`, e
-    devolve as que entraram. Nada muda (devolve []) sem histórico, sem a nota, sem a seção, com a nota mudada sem
+    devolve as que entraram. Nada muda (devolve []) sem histórico, sem a nota, sem a seção, com a nota de outro dono ou mudada sem
     ponto (a edição do dono não entra no ponto do Butler) ou quando o filtro do `ponto` recusa a nota."""
     caminho = ctx.regras.caminho("pendencias") if vencidas and ctx.ok else None
-    if not caminho or caminho in {item["arquivo"] for item in sem_ponto}:
+    if not caminho or caminho in {item["arquivo"] for item in sem_ponto} or _dono(ctx, caminho):
         return []
     absoluto = notas.absoluto(ctx.vault, caminho)
     try:
@@ -758,7 +758,8 @@ def cmd_mostrar(args):
 def _dono(ctx, caminho):
     """De quem é a nota que o Butler não escreve, ou None. Apagada do disco, vale a versão do último ponto."""
     texto = None
-    if ctx.git_ok and not os.path.isfile(notas.absoluto(ctx.vault, caminho)):
+    if (ctx.git_ok and ctx.regras and ctx.regras.outro_dono_propriedades
+            and not os.path.isfile(notas.absoluto(ctx.vault, caminho))):
         texto = (ctx.hist.conteudo("HEAD", caminho) or b"").decode("utf-8", "replace")
     return regras_mod.de_outro_dono(ctx.vault, caminho, ctx.regras, texto)
 

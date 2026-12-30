@@ -55,7 +55,7 @@ Os itens vão pelas ferramentas do MCP `<servidor>`<!-- so-plugin --> (`mcp__<se
 
 No plano do grupo, com o quadro já lido, o **Destino** diz `<quadro> › <seção>`, os itens que vão e de quem são.
 
-1. **Dado sensível:** nota com esse achado na conferência não vai para o servidor. Vira dúvida.
+1. **Dado sensível:** nota com senha, cartão, documento ou token<!-- so-plugin --> (o achado `dado_sensivel` do `B conferir`)<!-- /so-plugin --> não vai para o servidor: fica no Inbox e vira dúvida.
 2. **De quem é:** a pessoa que o usuário disse no pedido ("esse é do casal"); senão, o campo de pessoa da nota; senão, <!-- acesso: pessoa_padrao_frase -->`regras.pessoa_padrao`<!-- /acesso -->. O valor vira o `de_quem` pelo par dele em `## Pessoa no MCP`.
    - Valor sem par: não chame o MCP nem adivinhe. Dúvida: "de quem é <nota>? `<valor>` não tem par em `## Pessoa no MCP`".
    - Nenhum valor em nenhum dos três, ou vault sem a seção: mande sem `de_quem`; vale o padrão do servidor.
@@ -76,12 +76,12 @@ No plano do grupo, com o quadro já lido, o **Destino** diz `<quadro> › <seç�
    | `apagado_antes` | foi, e o resumo diz que já tinha sido apagado lá antes |
    | `descartado_antes` | não foi: dúvida, "descartado antes; mando de novo?" |
 
-   A nota do Inbox só sai quando nenhum item dela ficou em `descartado_antes`, em erro ou sem resposta; senão ela fica, com uma dúvida que diz quais foram e quais não. Mandar de novo o que já foi não duplica: volta como `ja_existe` ou `ja_proposto`. Com o sim ao descartado, mande só ele, com `forcar`.
+   A nota do Inbox só sai quando nenhum item dela ficou em `descartado_antes`, em erro ou sem resposta; senão ela fica, com uma dúvida que diz quais foram e quais não. Ao mandar de novo, use a mesma seção: assim o que já foi volta como `ja_existe` ou `ja_proposto`; em outra seção, vira outro item. `ja_existe` com um `nome_existente` que não é o da nota: a nota fica e vira dúvida ("é o mesmo que <nome_existente>?"). Com o sim ao descartado, mande só ele, com `forcar`.
 6. **Erro:** a nota fica no Inbox e vira dúvida, com o motivo em palavras.
    - `NAO_ENCONTRADO` no quadro: o quadro declarado não existe, e os quadros são os do site; a correção é na nota de regras.
    - `VALIDACAO`: acerte o campo que a resposta aponta e tente mais uma vez, sem inventar dado.
    - Problema da conexão, não da nota (servidor ausente ou sem resposta, login vencido, `SO_LEITURA`, `CONEXAO_REVOGADA`, `MUITAS_CHAMADAS`, `SEM_CASA`): pare de chamar o servidor neste pedido. Todas as notas com destino nele ficam no Inbox, numa dúvida só, e as outras seguem.
-7. **Apagar a nota do Inbox** <!-- acesso: apagar_frase -->com o `B apagar` do gerente<!-- /acesso -->. O conteúdo dela já está, condensado, no quadro: não é perda de informação.
+7. **Apagar a nota do Inbox** <!-- acesso: apagar_frase -->com o `B apagar` do gerente<!-- /acesso -->. O que foi `proposto` ou `adicionado` já está, condensado, no quadro. Num `ja_existe`, o site não recebe a descrição nem os detalhes: se a nota diz algo que o item de lá não tem, ela fica no Inbox e vira dúvida.
 8. **Depois:** a linha do registro de links (se houver) recebe o status `colhido` e o destino em texto, `<servidor> › <quadro> › <seção>`, com " (para revisar)" quando foi `proposto`, ou "já estava em …". Nenhuma linha em novidades: a novidade aparece no site. O resumo junta tudo numa linha: "Para o site: 3 em `<quadro>` (2 para revisar, 1 já estava)".
 
 **Desfazer** a triagem traz a nota de volta ao Inbox, mas não tira nada do site: diga isso no resumo do desfazer e aponte onde se tira lá (o que espera revisão, ou o histórico do site).

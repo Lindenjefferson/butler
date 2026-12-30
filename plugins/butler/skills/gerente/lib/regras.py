@@ -84,6 +84,27 @@ def _explicacao(corpo):
     return re.sub(r"^\s*[—–-]*\s*", "", corpo.split("`", 2)[2]).strip()
 
 
+def _propriedades(texto):
+    """Os nomes, em minúsculas, das propriedades com valor no frontmatter. Diferente do `notas.frontmatter`, não para
+    numa linha que não entende: uma chave estranha antes não pode esconder de quem é a nota."""
+    linhas = texto.lstrip(chr(0xFEFF)).splitlines()
+    if not linhas or linhas[0].strip() != "---":
+        return set()
+    achadas, chave = set(), None
+    for linha in linhas[1:]:
+        if linha.strip() == "---":
+            break
+        valor = linha.strip()
+        if not valor or valor.startswith("#"):
+            continue
+        if not linha.startswith((" ", "\t", "-")):
+            chave, _, valor = linha.partition(":")
+            chave = chave.strip().strip("\"'").lower()
+        if chave and valor.strip().strip("\"'"):
+            achadas.add(chave)
+    return achadas
+
+
 class Regras:
     def __init__(self, texto=""):
         self.protegidas, self.rigidas = [], []
@@ -184,9 +205,9 @@ class Regras:
             if casa(caminho, [glob]):
                 return explicacao or "gerada por outro programa"
         for texto in textos if self.outro_dono_propriedades else ():
-            campos = notas.frontmatter((texto or "").lstrip(chr(0xFEFF)))[0] or {}
+            campos = _propriedades(texto or "")
             for propriedade, explicacao in self.outro_dono_propriedades:
-                if campos.get(propriedade):
+                if propriedade.lower() in campos:
                     return explicacao or "gerada por outro programa"
         return None
 

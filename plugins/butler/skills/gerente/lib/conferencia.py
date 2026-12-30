@@ -26,8 +26,8 @@ cala, em `## Exceções aprendidas` nas regras):
   listas da revisão, nos avisos das mudanças de fora e na preparação;
 - `nome_nfd`: o nome está em Unicode decomposto e convive mal com o mesmo nome composto.
 
-Nota de outro dono (ver regras.py) não é conferida, porque o Butler não a corrige: `conferir` devolve `achados` vazio e,
-em `de_outro_dono`, quem a gera. Os links quebrados e a revisão também a pulam, menos na árvore, nas cópias de conflito
+Nota de outro dono (ver regras.py) só passa pela detecção de dado sensível, porque o Butler não a corrige: `conferir`
+devolve, em `de_outro_dono`, quem a gera. Os links quebrados e a revisão também a pulam, menos na árvore, nas cópias de conflito
 e nos nomes em NFD; ela continua valendo como destino de link.
 
 O `CLAUDE.md` da raiz não é nota: passa só pela detecção de dado sensível. O arquivo também diz se a nota é protegida ou de formato rígido, para a skill aplicar a regra dela. A conferência
@@ -132,10 +132,10 @@ def conferir(vault, relativo, regras, nomes=None, bases=None, fontes_do_vault=No
     achados = resultado["achados"]
     dono = de_outro_dono(vault, relativo, regras)
     if dono:
-        return dict(resultado, de_outro_dono=dono)
-    if notas.copia_conflito(relativo):
+        resultado["de_outro_dono"] = dono
+    if not dono and notas.copia_conflito(relativo):
         achados.append(_achado("copia_conflito", "o nome tem cara de cópia de conflito do sincronizador"))
-    if notas.nome_nfd(relativo):
+    if not dono and notas.nome_nfd(relativo):
         achados.append(_achado("nome_nfd", "o nome está em Unicode decomposto (NFD)"))
     try:
         encontrados, binario, _ = sensivel.no_arquivo(notas.absoluto(vault, relativo), liberadas)
@@ -145,7 +145,7 @@ def conferir(vault, relativo, regras, nomes=None, bases=None, fontes_do_vault=No
     for item in encontrados:
         achados.append(_achado("dado_sensivel", f"possível {item['tipo']} na linha {item['linha']}",
                                tipo=item["tipo"], linha=item["linha"], digital=item["digital"]))
-    if binario or not relativo.lower().endswith(".md") or relativo == "CLAUDE.md":
+    if dono or binario or not relativo.lower().endswith(".md") or relativo == "CLAUDE.md":
         return _filtrar(resultado, regras)
     texto, _ = notas.ler_texto(vault, relativo)
     campos, erro = notas.frontmatter(texto)

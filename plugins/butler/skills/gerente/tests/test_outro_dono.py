@@ -174,5 +174,42 @@ def test_apagar_nota_de_outro_dono_avisa():
         amb.fechar()
 
 
+def test_propriedade_achada_em_frontmatter_fora_do_comum():
+    regras = _regras(OUTRO_DONO)
+    for meio in ("última revisão: x\nquadro: lazer", "criado por: x\nquadro: lazer", "quadro:\n  - lazer",
+                 "quadro:\n- lazer", '"quadro": lazer', "Quadro: lazer"):
+        assert regras.dono("Notas/X.md", f"---\ntitle: X\n{meio}\n---\n\n# X\n") == "cópia do site", meio
+    for meio in ('quadro: ""', "quadro:\ntags: [a]", "meta:\n  quadro: x", "quadros: x"):
+        assert regras.dono("Notas/X.md", f"---\ntitle: X\n{meio}\n---\n\nquadro: x\n") is None, meio
+
+
+def test_conferir_acusa_dado_sensivel_em_nota_de_outro_dono():
+    amb = _ambiente()
+    try:
+        amb.escrever("Inbox/N.md", nota("N", "senha: Xk29!pqLm7", links=("Sumida",), extra="quadro: x\n"))
+        amb.preparar()
+        conferida = amb.rodar("conferir", "Inbox/N.md")["notas"][0]
+        assert conferida["de_outro_dono"] == "cópia do site", conferida
+        assert [a["codigo"] for a in conferida["achados"]] == ["dado_sensivel"], conferida
+    finally:
+        amb.fechar()
+
+
+def test_sem_propriedade_declarada_o_historico_nao_e_lido_para_cada_apagada():
+    from lib import historico, operacoes
+    amb = _ambiente("")
+    try:
+        amb.escrever("Notas/A.md", nota("A"))
+        amb.preparar()
+        amb.apagar("Notas/A.md")
+        hist = historico.Historico(amb.vault, amb.historico)
+        lidos, original = [], hist.conteudo
+        hist.conteudo = lambda *a: lidos.append(a) or original(*a)
+        operacoes.registrar_fora(hist, regras_mod.ler(amb.vault), "x", "p1")
+        assert lidos == [], lidos
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())

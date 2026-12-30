@@ -69,7 +69,9 @@ def registrar_fora(hist, regras, rotulo, pedido, ignorar=None):
                 avisos["fora_do_historico"].append({"arquivo": caminho, "motivo": "dado sensível",
                                                     "achados": achados})
                 continue
-        texto = (hist.conteudo("HEAD", caminho) or b"").decode("utf-8", "replace") if estado == "apagado" else None
+        texto = None
+        if estado == "apagado" and regras and regras.outro_dono_propriedades:
+            texto = (hist.conteudo("HEAD", caminho) or b"").decode("utf-8", "replace")
         if de_outro_dono(hist.vault, caminho, regras, texto):
             de_fora.add(caminho)
         protegida = caminho not in de_fora and regras.protegida(caminho) if regras else caminho in SEMPRE_PROTEGIDAS
@@ -173,7 +175,7 @@ def plano_pedido(hist, pedido, regras=None):
     for sha in hist.texto("rev-list", f"{base}..{ultimo}").split():
         if sha not in do_pedido:
             intrusos.update(hist.arquivos_do_commit(sha))
-    itens = []
+    itens, sem_volta = [], []
     for caminho in caminhos:
         antes = hist.conteudo(base, caminho)
         depois = hist.conteudo(ultimo, caminho)
@@ -213,8 +215,15 @@ def plano_pedido(hist, pedido, regras=None):
             dono = de_outro_dono(hist.vault, caminho, regras,
                                  antes.decode("utf-8", "replace") if atual is None and antes is not None else None)
             if dono:
+                if antes is not None and depois is None:
+                    sem_volta.append(caminho)
                 item = {"arquivo": caminho, "acao": "pular", "conflito": False, "de_outro_dono": dono}
         itens.append(item)
+    # O pedido tirou uma nota de um nome que agora é de outro dono: ela não volta para lá, e o que ele criou pode ser
+    # essa mesma nota renomeada, o único lugar em que o texto está. Apagar passa a pedir o aceite.
+    for item in itens if sem_volta else ():
+        if item["acao"] == "apagar":
+            item.update(conflito=True, sem_volta_de=sem_volta)
     # Renomeação só de maiúsculas: o nome antigo está "ocupado" pelo novo, que o próprio desfazer apaga. Sem
     # conflito no apagar, o recriar também fica sem conflito (o `aplicar` apaga antes de recriar).
     apagaveis = {i["arquivo"] for i in itens if i["acao"] == "apagar" and not i["conflito"]}
