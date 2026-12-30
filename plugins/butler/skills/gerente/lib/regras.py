@@ -39,12 +39,25 @@ pela skill. Títulos de seção, comparados sem acento e sem maiúsculas:
 - `## Fila`: `- tamanho do lote: \\`<N>\\`` (inteiro maior que zero; outro valor conta como não declarado) e um
   `- pular: \\`<nome do bloco>\\` — <motivo>` por bloco (um nome que começa com `<` é o molde e não vale), o que a
   `butler:fila` não pergunta de novo. Devolvida em `fila`, `{"tamanho_lote": <N ou None>, "pular": [<blocos>]}`.
+- `## Notas de outro dono`: as notas que outro programa gera e o Butler nunca escreve (ver `de_outro_dono`). Um item
+  é um glob, `- \\`<glob>\\` — <explicação>`, ou uma propriedade do frontmatter, `- propriedade: \\`<nome>\\` —
+  <explicação>`, que marca toda nota em que ela tem valor. Devolvidas em `outro_dono` e `outro_dono_propriedades`.
+- Destino pelo MCP: em `## Listas para fichar`, o valor pode ser `mcp <servidor> › <quadro> [› <seção>]` no lugar de um
+  caminho (`>` também separa). O texto cru continua em `colheita`; o destino lido vem em `fichar_mcp`, como
+  `{"servidor", "quadro", "secao"}` (`secao` None sem ela).
+- `## Estágio pelo MCP`: `- <type>: \\`mcp <servidor> › <quadro>\\``, o `type` de nota cujo estágio mora num quadro e não
+  no frontmatter. Devolvido em `estagio_mcp`.
+- `## Pessoa no MCP`: `- \\`<valor da nota>\\` → \\`<de_quem>\\`` (ou `->`), o que o campo de pessoa da nota vale no MCP.
+  Vale o primeiro item de cada valor. Devolvida em `pessoa_mcp`.
+Nestas seções, um trecho que começa com `<` é o molde e não vale.
 
 O `CLAUDE.md` da raiz e a própria nota de regras são sempre protegidos, estejam ou não na lista.
 """
 import os
 import re
 import unicodedata
+
+from . import notas
 
 ARQUIVO = "Sistema/Regras do Butler.md"
 SEMPRE_PROTEGIDAS = ("CLAUDE.md", ARQUIVO)
@@ -55,6 +68,20 @@ _DIGITAL = re.compile(r"[0-9a-f]{12,64}")
 
 def sem_acento(texto):
     return "".join(c for c in unicodedata.normalize("NFD", texto) if unicodedata.category(c) != "Mn").lower().strip()
+
+
+def destino_mcp(valor):
+    """`mcp <servidor> › <quadro> [› <seção>]` lido em servidor, quadro e seção; None para um caminho ou o molde."""
+    casado = re.match(r"^mcp\s+(.+)$", valor.strip(), re.I)
+    partes = [p.strip() for p in re.split("[›>]", casado.group(1))] if casado else []
+    if len(partes) not in (2, 3) or not all(partes) or "<" in casado.group(1):
+        return None
+    return {"servidor": partes[0], "quadro": partes[1], "secao": partes[2] if len(partes) == 3 else None}
+
+
+def _explicacao(corpo):
+    """O que vem depois do trecho em código de um item, sem o travessão."""
+    return re.sub(r"^\s*[—–-]*\s*", "", corpo.split("`", 2)[2]).strip()
 
 
 class Regras:
@@ -68,6 +95,8 @@ class Regras:
         self.preferencias = []
         self.pessoa_padrao = None
         self.fila = {"tamanho_lote": None, "pular": []}
+        self.outro_dono, self.outro_dono_propriedades = [], []
+        self.fichar_mcp, self.estagio_mcp, self.pessoa_mcp = {}, {}, {}
         secao, em_codigo = None, False
         for linha in texto.splitlines():
             if linha.lstrip().startswith(("```", "~~~")):
@@ -103,13 +132,31 @@ class Regras:
                     nome, valor = sem_acento(par.group(1)), par.group(2).strip().rstrip("/")
                     # `nuvem` é absoluto: a barra do começo de um caminho do Linux fica.
                     destino[nome] = valor if nome == "nuvem" else valor.lstrip("/")
+                    if destino is self.colheita and destino_mcp(valor):
+                        self.fichar_mcp[nome] = destino_mcp(valor)
+                continue
+            if secao == "estagio pelo mcp":
+                par = re.match(r"^([^:`<]+):\s*`([^`]+)`", corpo)
+                if par and destino_mcp(par.group(2)):
+                    self.estagio_mcp[sem_acento(par.group(1))] = destino_mcp(par.group(2))
+                continue
+            if secao == "pessoa no mcp":
+                par = re.match(r"^`([^`<]+)`\s*(?:→|->)\s*`([^`<]+)`", corpo)
+                if par:
+                    self.pessoa_mcp.setdefault(par.group(1).strip(), par.group(2).strip())
                 continue
             if secao == "preferencias":
                 self.preferencias.append(corpo.strip())
                 continue
             if not codigos:
                 continue
-            if secao == "notas protegidas":
+            if secao == "notas de outro dono":
+                valor = codigos[0].strip()
+                if not valor.startswith("<"):
+                    lista = (self.outro_dono_propriedades if re.match(r"propriedade\s*:", corpo, re.I)
+                             else self.outro_dono)
+                    lista.append((valor, _explicacao(corpo)))
+            elif secao == "notas protegidas":
                 self.protegidas.append(codigos[0].strip())
             elif secao == "nuvem: pastas fora da varredura":
                 self.nuvem_ignorada.append(codigos[0].strip())
@@ -129,6 +176,19 @@ class Regras:
 
     def rigida(self, caminho):
         return casa(caminho, self.rigidas)
+
+    def dono(self, caminho, *textos):
+        """A explicação da primeira regra de `## Notas de outro dono` que casa: o caminho, ou a propriedade com valor no
+        frontmatter de um dos `textos`. None quando a nota é do Butler."""
+        for glob, explicacao in self.outro_dono:
+            if casa(caminho, [glob]):
+                return explicacao or "gerada por outro programa"
+        for texto in textos if self.outro_dono_propriedades else ():
+            campos = notas.frontmatter((texto or "").lstrip(chr(0xFEFF)))[0] or {}
+            for propriedade, explicacao in self.outro_dono_propriedades:
+                if campos.get(propriedade):
+                    return explicacao or "gerada por outro programa"
+        return None
 
     def calado(self, caminho, codigo):
         return any(cod == codigo and casa(caminho, [glob]) for glob, cod in self.excecoes)
@@ -152,7 +212,23 @@ class Regras:
                 "liberacoes": sorted(self.liberacoes),
                 "binarios_liberados": self.binarios_liberados, "caminhos": self.caminhos, "colheita": self.colheita,
                 "nuvem_ignorada": self.nuvem_ignorada, "sem_supervisao": self.sem_supervisao,
-                "preferencias": self.preferencias, "pessoa_padrao": self.pessoa_padrao, "fila": self.fila}
+                "preferencias": self.preferencias, "pessoa_padrao": self.pessoa_padrao, "fila": self.fila,
+                "outro_dono": [{"glob": g, "explicacao": e} for g, e in self.outro_dono],
+                "outro_dono_propriedades": [{"propriedade": p, "explicacao": e}
+                                            for p, e in self.outro_dono_propriedades],
+                "fichar_mcp": self.fichar_mcp, "estagio_mcp": self.estagio_mcp, "pessoa_mcp": self.pessoa_mcp}
+
+
+def de_outro_dono(vault, caminho, regras, texto=None):
+    """De quem é a nota que o Butler não escreve (a explicação da regra), ou None. A propriedade vale no arquivo do
+    disco e no `texto`, quando dado (o conteúdo que vai ser escrito, ou a versão do histórico de uma nota apagada)."""
+    if not regras:
+        return None
+    try:
+        disco = notas.ler_texto(vault, caminho)[0] if regras.outro_dono_propriedades else None
+    except OSError:
+        disco = None
+    return regras.dono(caminho, disco, texto)
 
 
 def calado(regras, caminho, codigo):

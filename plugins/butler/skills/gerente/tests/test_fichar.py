@@ -52,6 +52,18 @@ def test_sem_a_secao_a_colheita_fica_vazia():
         amb.fechar()
 
 
+def test_situacao_traz_fichar_mcp_e_colheita_crua():
+    amb = _com_listas("## Listas para fichar\n\n- filme: `mcp site › entretenimento › Filmes`\n"
+                      "- viagem: `Viagens/<destino>.md`\n\n")
+    try:
+        amb.preparar()
+        regras = amb.rodar("situacao")["regras"]
+        assert regras["colheita"]["filme"] == "mcp site › entretenimento › Filmes"
+        assert regras["fichar_mcp"] == {"filme": {"servidor": "site", "quadro": "entretenimento", "secao": "Filmes"}}
+    finally:
+        amb.fechar()
+
+
 def test_pedido_que_mexe_numa_lista_e_o_desfazer_mantem_edicao_posterior():
     """O contrato que a skill usa: a lista entra no ponto da triagem e o desfazer do pedido tira só o item, mantendo o que o usuário escreveu depois. A releitura da lista antes de gravar (edição
     durante o pedido) é da skill e não tem como ser testada aqui."""

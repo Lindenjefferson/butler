@@ -54,11 +54,30 @@ O que o Butler nunca varre na nuvem, por privacidade. Tire a seção se não há
 
 ## Listas para fichar
 
-Onde um item entra direto, no lugar do destino normal de uma nota: o garimpo classifica o link e grava a nota no Inbox, como de costume; a triagem, ao fichar, grava o item no destino daquela classificação e apaga a nota do Inbox. Caminho sem `<destino>` é uma lista compartilhada (um item por linha); caminho com `<destino>` é uma nota por assunto (ganha uma seção inteira, não uma linha — a de cada viagem, por exemplo). Vale para qualquer classificação do garimpo, não só as do exemplo abaixo — acrescente outras linhas se fizer sentido (um jogo, uma ferramenta). Classificação sem linha aqui segue o destino normal da triagem, como qualquer nota. Tire as linhas que não quiser.
+Onde um item entra direto, no lugar do destino normal de uma nota: o garimpo classifica o link e grava a nota no Inbox, como de costume; a triagem, ao fichar, grava o item no destino daquela classificação e apaga a nota do Inbox. Caminho sem `<destino>` é uma lista compartilhada (um item por linha); caminho com `<destino>` é uma nota por assunto (ganha uma seção inteira, não uma linha — a de cada viagem, por exemplo). Vale para qualquer classificação do garimpo, não só as do exemplo abaixo — acrescente outras linhas se fizer sentido (um jogo, uma ferramenta). Classificação sem linha aqui segue o destino normal da triagem, como qualquer nota. O destino também pode ser `mcp <servidor> › <quadro> › <seção>`: o item vai para o quadro pelo MCP, sem linha no vault; sem a seção, a triagem escolhe entre as do quadro. Tire as linhas que não quiser.
 
 - filme: `<pasta>/<lista de filmes>.md` — um item por filme para assistir
 - viagem: `<pasta>/<destino>.md` — a nota da viagem com o mesmo destino
 - receita: `<pasta>/<lista de receitas>.md` — um item por receita para testar
+
+## Notas de outro dono
+
+As notas que outro programa gera neste vault. O Butler lê, mas nunca escreve, move, corrige nem desfaz: a mudança é feita na origem. Tire a seção se nenhuma nota deste vault é gerada por outro programa.
+
+- `<pasta>/*.md` — <quem gera e por onde mudar>
+- propriedade: `<campo do frontmatter>` — <quem gera as notas que têm esse campo>
+
+## Estágio pelo MCP
+
+O tipo de nota cujo estágio mora num quadro, e não no frontmatter. Tire a seção se nenhum destino é `mcp`.
+
+- <type>: `mcp <servidor> › <quadro>` — <onde mora o estágio>
+
+## Pessoa no MCP
+
+O que cada valor do campo de pessoa da nota vale no servidor do MCP. Sem o par, a triagem pergunta de quem é. Tire a seção se nenhum destino é `mcp`.
+
+- `<valor da nota>` → `<de_quem>`
 
 ## Pessoa padrão
 
