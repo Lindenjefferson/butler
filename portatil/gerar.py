@@ -1,7 +1,7 @@
 """Gerador das skills portáteis: monta, a partir dos `SKILL.md` do plugin, pastas de skills para ambientes onde o plugin
-inteiro não entra (Muse, Claude Duet). Fica fora de `plugins/butler/`: é ferramenta de construção, não se instala.
+inteiro não entra (hoje, só o Muse). Fica fora de `plugins/butler/`: é ferramenta de construção, não se instala.
 
-Uso: `python portatil/gerar.py [--ambiente muse|claude-ai] [--zip PASTA] [--neutra REF]`
+Uso: `python portatil/gerar.py [--ambiente muse] [--zip PASTA] [--neutra REF]`
 
 Marcação (nos `SKILL.md` e nas `references/` do plugin; comentários HTML, que o Claude Code lê como texto neutro):
 - `<!-- acesso: <capacidade> -->` ... `<!-- /acesso -->`: o trecho é o que o plugin faz (script, hook, histórico);
@@ -85,8 +85,8 @@ CAPACIDADES = ("preambulo", "preambulo_frase", "regras_frase", "ler", "gravar", 
                "modo_direto", "sem_historico_frase", "fora_do_inbox", "lote_frase", "plano_do_grupo_frase",
                "fichar_nome_frase", "mudanca_de_fora_frase", "bastidores", "so_no_pc", "pessoa_padrao_frase",
                "depois_do_fim_frase")
-AMBIENTES = ("muse", "claude-ai")
-_USO = "uso: python portatil/gerar.py [--ambiente muse|claude-ai] [--zip PASTA] [--neutra REF]"
+AMBIENTES = ("muse",)
+_USO = "uso: python portatil/gerar.py [--ambiente muse] [--zip PASTA] [--neutra REF]"
 
 _TOKEN = r"<!--\s*(?:acesso:\s*[\w-]+|/acesso|so-plugin|/so-plugin)\s*-->"
 _RE_TOKEN = re.compile(_TOKEN)
