@@ -6,8 +6,7 @@ Toda ideia passa pelo filtro do [`CLAUDE.md`](../CLAUDE.md) e termina numa desta
 
 ## Não triadas
 
-- **"Pedido explícito já é o aval" sem canal nem identidade** (revisão do Fable, mesma rodada de "modo sem supervisão" abaixo, pensando em uso autônomo tipo o plugin de pé num Duet/bot): o gerente (§4) dispensa a parada quando o pedido nomeia o dado, pensado para o dono corrigindo na hora. Num bot (Telegram, por exemplo), qualquer mensagem que chegar é "o usuário nesta conversa" — não há como distinguir um pedido do dono de um encaminhado ou de outra pessoa no grupo. Precisa de um modo declarado com lista fechada do que pode rodar sem parada nesse canal, e isso é desenho de política (quem pode pedir o quê, por qual canal), não checagem de script — é decisão do dono antes de entrar no Backlog. Esforço: G.
-- **`fila` não guarda por quanto tempo o Instagram bloqueou** (mesma revisão, achado menor): um agendador que chamar "próximo lote" bate de novo assim que for pedido, mesmo logo depois de um bloqueio. Agora que existe o diário de pedidos (`lib/diario.py`, 0.7.0), guardar um `bloqueado_ate` ali e o `fila.py` recusar antes dessa hora é mecânico — falta só decidir o formato do evento. Esforço: P.
+- **`fila` não guarda por quanto tempo o Instagram bloqueou** (revisão do Fable, pensando em uso autônomo, achado menor): um agendador que chamar "próximo lote" bate de novo assim que for pedido, mesmo logo depois de um bloqueio. Agora que existe o diário de pedidos (`lib/diario.py`, 0.7.0), guardar um `bloqueado_ate` ali e o `fila.py` recusar antes dessa hora é mecânico — falta só decidir o formato do evento. Esforço: P.
 
 ## Backlog
 
@@ -33,7 +32,6 @@ Toda ideia passa pelo filtro do [`CLAUDE.md`](../CLAUDE.md) e termina numa desta
 - **Trava que vale entre máquinas** (revisão geral do plugin): a trava e o histórico ficam na máquina, e o vault é sincronizado; dois computadores no mesmo vault não se enxergam, e só a cópia de conflito do sincronizador acusa. Uma trava dentro do vault viajaria com atraso pelo sincronizador e deixaria um arquivo do Butler entre as notas. Volta se dois computadores passarem a escrever no mesmo vault no mesmo dia. Esforço: G.
 - **Liberar dado sensível por tipo** (revisão geral do plugin): o CPF e o RG deixam a nota fora do histórico até a liberação de cada valor; um vault que guarda documentos de propósito libera um por um. Uma linha por tipo na nota de regras resolveria, mas muda o que entra no histórico: decisão do dono. Volta se as liberações valor a valor virarem rotina. Esforço: P.
 - **Pasta do vault que é um repositório git** (revisão geral do plugin): entra no histórico como apontador, sem o conteúdo, e o desfazer não a cobre. Volta com o primeiro vault que tiver um clone dentro. Esforço: P.
-- **Captura de ideia por um bot** (a skill `ideia-para-inbox`, removida por falta de uso): gravar no Inbox uma ideia vinda de um serviço, com o token do gerente. Depende da decisão de política de "pedido explícito sem canal nem identidade" (Não triadas). Volta quando o dono tiver um canal de fora em uso. O texto da skill está no histórico do git. Esforço: P.
 
 ## Recusado
 
@@ -45,3 +43,4 @@ Toda ideia passa pelo filtro do [`CLAUDE.md`](../CLAUDE.md) e termina numa desta
 - **Painel externo** (ler as propostas do `explorar`; liberar na guarda as escritas toleradas dele): o dono deixou o painel e ficou só no terminal, e o que só o painel usava saiu do plugin. Liberar escrita sem pedido na guarda continua recusado por si só.
 - **`garimpo`, `explorar` e `consultar` portáteis** (desenho das skills portáteis, fora da primeira entrega): o Muse já vê os vídeos e escreve no vault com as skills que tem, e o `butler-garimpo` e o `butler-explorar` dele seguem mantidos à mão; no claude.ai o dono vai direto ao HomeBoards, pelo MCP; e o vault, quando é pelo Claude, é pelo Claude Code.
 - **Skills portáteis para o claude.ai** (desenho das skills portáteis; saíram na 0.14.0 e foram removidas): o Butler fica no Claude Code, com as skills portáteis só para o Muse; no claude.ai o dono usa o HomeBoards, pelo MCP dele. O adaptador está no histórico do git.
+- **Butler por um bot: pedido explícito com canal e identidade, e captura de ideia** (revisão do Fable, pensando em uso autônomo; e a skill `ideia-para-inbox`, removida por falta de uso): num bot, qualquer mensagem passaria por pedido do dono, e distinguir quem pede exigiria uma política de canal e identidade. O Butler fica no Claude Code, com as skills portáteis só para o Muse, e não há bot em uso.
