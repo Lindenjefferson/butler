@@ -2,11 +2,7 @@
 
 O vault é uma pasta no Google Drive, e o Muse lê e grava os arquivos `.md` pela API do Drive. Não há script, trava
 nem histórico git. Cada seção abaixo é o texto que entra na skill portátil no lugar do que o plugin faz; o texto de
-cada uma fica numa linha só, para servir como parágrafo ou como item de lista. As seções que não dependem do
-ambiente (`ponto`, `fim`, `conferir`, `sensivel`, `pesquisar`, `conferir_dados`, as formas `_frase` delas,
-`duvida_frase`, `duvida_pergunta_frase`, `modo_direto`, `sem_historico_frase`, `lote_frase`, `mudanca_de_fora_frase`,
-`conferir_depois_frase`, `so_no_pc`, `fora_do_inbox`, `pessoa_padrao_frase`, `depois_do_fim_frase`, `desfazer_frase`,
-`desfazer_triagem`, `liberar_sensivel`, `plano_do_grupo_frase` e `fichar_nome_frase`) são iguais às do adaptador `claude-ai`.
+cada uma fica numa linha só, para servir como parágrafo ou como item de lista.
 
 ## preambulo
 

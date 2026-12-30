@@ -18,14 +18,6 @@ from apoio import rodar_testes  # noqa: E402
 import gerar  # noqa: E402
 import test_plugin_integrity as integridade  # noqa: E402
 
-# O que não depende do ambiente: o mesmo texto nos dois adaptadores.
-CAPACIDADES_COMUNS = ("ponto", "duvida_frase", "duvida_pergunta_frase", "fim", "fim_frase", "conferir",
-                      "conferir_frase", "sensivel", "pesquisar", "conferir_dados", "conferir_dados_frase",
-                      "modo_direto", "sem_historico_frase", "lote_frase", "mudanca_de_fora_frase",
-                      "conferir_depois_frase", "so_no_pc", "fora_do_inbox", "pessoa_padrao_frase",
-                      "depois_do_fim_frase", "desfazer_frase", "desfazer_triagem", "liberar_sensivel",
-                      "plano_do_grupo_frase", "fichar_nome_frase")
-
 
 def _arquivos(raiz):
     achados = {}
@@ -86,13 +78,6 @@ def test_nenhuma_linha_gerada_termina_em_espaco():
         for relativo, caminho in _arquivos(os.path.join(PORTATIL, ambiente)).items():
             for numero, linha in enumerate(_texto(caminho).split("\n"), 1):
                 assert linha == linha.rstrip(), f"{ambiente}/{relativo}, linha {numero}: termina em espaço"
-
-
-def test_capacidades_comuns_iguais_nos_adaptadores():
-    adaptadores = [gerar.ler_adaptador(_texto(os.path.join(PORTATIL, "adaptadores", f"{a}.md")))
-                   for a in gerar.AMBIENTES]
-    for capacidade in CAPACIDADES_COMUNS:
-        assert len({a[capacidade] for a in adaptadores}) == 1, f"{capacidade} difere entre os adaptadores"
 
 
 if __name__ == "__main__":

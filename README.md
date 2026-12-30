@@ -96,7 +96,7 @@ Quem fala com quem; o detalhe da `lib/` está na [arquitetura](docs/arquitetura.
 | [`pesquisador`](plugins/butler/agents/pesquisador.md) | Agente que pesquisa sem gravar nada: lê as notas indicadas e a web e devolve um relatório com fontes, que o gerente aplica com o texto à vista |
 | [`programas`](plugins/butler/skills/programas/SKILL.md) | Atualiza o inventário de programas da máquina (com o JSON do winget) e o das ferramentas do Claude Code |
 | [`atualizar`](plugins/butler/skills/atualizar/SKILL.md) | Atualiza o plugin e aplica as notas de cada versão |
-| [`portatil/`](portatil/) | As skills `gerente`, `triagem`, `pendencias`, `novidades` e `redigir` geradas para fora do Claude Code (Muse e claude.ai), com a escrita pelo Drive ou pelo Vault MCP; o plugin não muda |
+| [`portatil/`](portatil/) | As skills `gerente`, `triagem`, `pendencias`, `novidades` e `redigir` geradas para o Muse, com a escrita pelo Drive; o plugin não muda |
 | [`butler.py`](plugins/butler/skills/gerente/butler.py) | O que se confere sem modelo: histórico, trava, pontos, desfazer, renomear, apagar, conferência, revisão, árvore, dado sensível, `estado.json`, diário de pedidos |
 | [`hooks`](plugins/butler/hooks/hooks.json) | Aviso de uma linha no início da sessão num vault do Butler; guarda que nega escrita no vault fora de um pedido do gerente; trava solta no fim |
 
