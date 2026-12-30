@@ -36,6 +36,19 @@ def rodar(vault, *args):
     return saida.returncode, json.loads(saida.stdout.decode("utf-8") or "{}")
 
 
+def test_fora_nota_de_outro_dono():
+    with tempfile.TemporaryDirectory() as vault:
+        escrever(vault, "Sistema/Regras do Butler.md",
+                 REGRAS + "\n## Notas de outro dono\n\n- `Listas/*.md` — site\n- propriedade: `quadro` — site\n")
+        escrever(vault, "Listas/L.md")
+        escrever(vault, "Listas/Sub/Minha.md")
+        escrever(vault, "Listas/Sub/Marcada.md", "---\nquadro: x\n---\n# x\n")
+        codigo, r = rodar(vault, "--pasta", "Listas")
+        assert {f["nota"]: f["motivo"] for f in r["fora"]} == {"Listas/L.md": "outro_dono",
+                                                              "Listas/Sub/Marcada.md": "outro_dono"}, r["fora"]
+        assert [g["notas"] for g in r["grupos"]] == [["Listas/Sub/Minha.md"]], r["grupos"]
+
+
 def test_pasta_agrupa_por_subpasta_ate_dez():
     with tempfile.TemporaryDirectory() as vault:
         for i in range(23):

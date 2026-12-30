@@ -98,11 +98,11 @@ Quem fala com quem; o detalhe da `lib/` está na [arquitetura](docs/arquitetura.
 | [`atualizar`](plugins/butler/skills/atualizar/SKILL.md) | Atualiza o plugin e aplica as notas de cada versão |
 | [`portatil/`](portatil/) | As skills `gerente`, `triagem`, `pendencias`, `novidades` e `redigir` geradas para o Muse, com a escrita pelo Drive; o plugin não muda |
 | [`butler.py`](plugins/butler/skills/gerente/butler.py) | O que se confere sem modelo: histórico, trava, pontos, desfazer, renomear, apagar, conferência, revisão, árvore, dado sensível, `estado.json`, diário de pedidos |
-| [`hooks`](plugins/butler/hooks/hooks.json) | Aviso de uma linha no início da sessão num vault do Butler; guarda que nega escrita no vault fora de um pedido do gerente; trava solta no fim |
+| [`hooks`](plugins/butler/hooks/hooks.json) | Aviso de uma linha no início da sessão num vault do Butler; guarda que nega escrita no vault fora de um pedido do gerente, e sempre numa nota que outro programa gera; trava solta no fim |
 
 ## O que sai da sua máquina
 
-Nada além do que o Claude Code já envia na conversa. O histórico do vault fica só nesta máquina, sem remoto: o script recusa trabalhar com um remoto configurado. Arquivos com cara de dado sensível (senha, cartão, CPF, RG, token) e binários (imagens, PDFs) ficam fora do histórico até você liberá-los, e o script nunca mostra o valor achado, só o tipo e a linha.
+Nada além do que o Claude Code já envia na conversa e, só se a sua nota de regras declarar um destino `mcp`, dos itens que a triagem manda para esse servidor. O histórico do vault fica só nesta máquina, sem remoto: o script recusa trabalhar com um remoto configurado. Arquivos com cara de dado sensível (senha, cartão, CPF, RG, token) e binários (imagens, PDFs) ficam fora do histórico até você liberá-los, e o script nunca mostra o valor achado, só o tipo e a linha.
 
 ## Uso por um serviço de fora
 

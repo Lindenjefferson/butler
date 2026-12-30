@@ -7,8 +7,8 @@ de estado (fora do vault, nunca sincronizado), guarda uma linha JSON por evento,
 
     {"quando": "2026-11-13T10:00:00-03:00", "evento": "inicio" | "trava_ocupada" | "trava_abandonada_por_prazo" |
      "fim" | "fim_recusado_sem_ponto", "pedido", "rotulo", "sessao", ...os campos que fizerem sentido no evento}
-    {"quando", "evento": "guarda_negou", "motivo": "sem_pedido" | "outra_sessao", "sessao", "ferramenta",
-     "arquivo"}  (`arquivo` relativo ao vault, com `/`)
+    {"quando", "evento": "guarda_negou", "motivo": "sem_pedido" | "outra_sessao" | "outro_dono", "sessao",
+     "ferramenta", "arquivo"}  (`arquivo` relativo ao vault, com `/`)
     {"quando", "evento": "erro_de_uso", "comando": <subcomando ou null>, "tipo": "argumentos" | "execucao",
      "opcoes": ["--token", ...]}  (só o nome das opções: nunca um valor nem a mensagem, que podem ter dado sensível)
 

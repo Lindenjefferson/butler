@@ -57,6 +57,15 @@ def test_url_no_corpo_de_uma_lista_para_fichar():
         assert rodar(vault, "https://www.youtube.com/watch?v=xyz789")[0]["notas"] == []
 
 
+def test_lista_que_e_destino_mcp_nao_atrapalha():
+    with tempfile.TemporaryDirectory() as vault:
+        os.makedirs(os.path.join(vault, "Listas"))
+        with open(os.path.join(vault, "Listas", "X.md"), "w", encoding="utf-8") as arquivo:
+            arquivo.write("# X\n\n- [a](https://exemplo.com/a)\n")
+        saida = rodar(vault, "--lista", "mcp site › lazer", "--lista", "Listas/X.md", "https://exemplo.com/a")
+        assert saida == [{"url": "https://exemplo.com/a", "chave": "exemplo.com/a", "notas": ["Listas/X.md"]}], saida
+
+
 def test_registro_com_coluna_leitura():
     with tempfile.TemporaryDirectory() as vault:
         os.makedirs(os.path.join(vault, "Sistema"))

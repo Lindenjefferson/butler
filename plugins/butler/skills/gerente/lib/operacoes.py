@@ -11,6 +11,9 @@ histórico continua funcionando. Na retomada de um pedido (`inicio` chamado de n
 ponto pode ser trabalho do próprio pedido ou uma mudança real de fora, e o git não distingue uma coisa da outra;
 `ignorar` tira do cálculo os caminhos que quem chama (o `--continuando` do `inicio`) já sabe que são do pedido.
 
+Nota de outro dono (abaixo) muda por fora por natureza: entra no mesmo ponto, mas volta em `de_outro_dono`, fora de
+`arquivos` e sem os avisos de link, título e nota protegida.
+
 **Desfazer um pedido** é uma mescla de três vias por arquivo (`git merge-file`): parte da versão atual e tira dela
 só o que o pedido mudou. Uma mudança posterior em outro trecho da mesma nota (outra triagem no `Início.md`) fica; um
 trecho que o pedido mudou e que mudou de novo depois é conflito, e o arquivo só é restaurado inteiro com `--aceitar`.
@@ -26,6 +29,11 @@ lista os pedidos que a mudaram depois: quem chama mostra as duas versões e pede
 que havia ficam; o nome novo que o YAML leria errado, como `Nota #1`, ganha aspas duplas). Um título diferente do nome
 fica como está. Uma pasta (`renomear_pasta`) vai inteira, num `os.rename` só, e os links com caminho para o que
 estava dentro dela passam a apontar para o lugar novo; o link só com o nome continua valendo.
+
+**Notas de outro dono** (`## Notas de outro dono` da nota de regras, ver lib/regras.py) são geradas por outro programa:
+o desfazer de um pedido as deixa como estão, mesmo com `--aceitar` (a versão boa é a da origem); voltar uma delas a uma
+data e mover uma delas, ou uma nota para o lugar delas, é recusado; e o renomear não reescreve o link que está dentro
+de uma: ele volta numa lista, para a pessoa acertar na origem. Apagar segue valendo, para a nota que ficou órfã.
 """
 import os
 import re
@@ -34,7 +42,7 @@ import tempfile
 import unicodedata
 
 from . import conferencia, notas, sensivel
-from .regras import SEMPRE_PROTEGIDAS, calado
+from .regras import SEMPRE_PROTEGIDAS, calado, de_outro_dono
 
 
 def registrar_fora(hist, regras, rotulo, pedido, ignorar=None):
@@ -42,7 +50,7 @@ def registrar_fora(hist, regras, rotulo, pedido, ignorar=None):
     pedido (ainda sem ponto): eles continuam sem ponto, sem entrar no relato nem no commit de fora."""
     liberadas = regras.liberacoes if regras else set()
     itens = [item for item in hist.mudancas() if item[1] not in (ignorar or ())]
-    fora, avisos = set(), {"protegidas_com_remocao": [], "copias_conflito": [], "regras_mudaram": [],
+    fora, de_fora, avisos = set(), set(), {"protegidas_com_remocao": [], "copias_conflito": [], "regras_mudaram": [],
                            "fora_do_historico": [], "nomes_nfd": []}
     for estado, caminho in itens:
         if estado != "apagado":
@@ -61,7 +69,12 @@ def registrar_fora(hist, regras, rotulo, pedido, ignorar=None):
                 avisos["fora_do_historico"].append({"arquivo": caminho, "motivo": "dado sensível",
                                                     "achados": achados})
                 continue
-        protegida = regras.protegida(caminho) if regras else caminho in SEMPRE_PROTEGIDAS
+        texto = None
+        if estado == "apagado" and regras and regras.outro_dono_propriedades:
+            texto = (hist.conteudo("HEAD", caminho) or b"").decode("utf-8", "replace")
+        if de_outro_dono(hist.vault, caminho, regras, texto):
+            de_fora.add(caminho)
+        protegida = caminho not in de_fora and regras.protegida(caminho) if regras else caminho in SEMPRE_PROTEGIDAS
         if protegida:
             removidas = hist.linhas_removidas(caminho) if estado != "novo" else 0
             if estado == "apagado" or removidas is None or removidas > 0:
@@ -80,13 +93,15 @@ def registrar_fora(hist, regras, rotulo, pedido, ignorar=None):
         avisos["fora_do_historico"].append({"arquivo": item["arquivo"], "motivo": item["motivo"]})
     avisos["links_quebrados"], avisos["titulos_diferentes"] = [], []
     if itens:  # a varredura de links só roda quando algo mudou por fora: o aviso do início fica rápido
-        presentes = [c for e, c in itens if e != "apagado" and os.path.isfile(notas.absoluto(hist.vault, c))]
+        presentes = [c for e, c in itens if e != "apagado" and c not in de_fora
+                     and os.path.isfile(notas.absoluto(hist.vault, c))]
         avisos["links_quebrados"] = conferencia.quebrados_por(hist.vault, regras, tocados=presentes,
                                                               removidos=[c for e, c in itens if e == "apagado"])
         avisos["titulos_diferentes"] = [
             c for c in presentes if c.lower().endswith(".md") and any(
                 a["codigo"] == "titulo_diferente" for a in conferencia.conferir(hist.vault, c, regras)["achados"])]
-    return {"ponto": sha, "arquivos": [{"estado": e, "arquivo": c} for e, c in itens],
+    return {"ponto": sha, "arquivos": [{"estado": e, "arquivo": c} for e, c in itens if c not in de_fora],
+            "de_outro_dono": [c for _, c in itens if c in de_fora],
             "gravados": len(gravados), **avisos}
 
 
@@ -142,7 +157,7 @@ def _mesclar(atual, depois, antes):
     return saida.stdout, saida.returncode
 
 
-def plano_pedido(hist, pedido):
+def plano_pedido(hist, pedido, regras=None):
     lista = commits_do_pedido(hist, pedido)
     if not lista:
         return None
@@ -160,7 +175,7 @@ def plano_pedido(hist, pedido):
     for sha in hist.texto("rev-list", f"{base}..{ultimo}").split():
         if sha not in do_pedido:
             intrusos.update(hist.arquivos_do_commit(sha))
-    itens = []
+    itens, sem_volta = [], []
     for caminho in caminhos:
         antes = hist.conteudo(base, caminho)
         depois = hist.conteudo(ultimo, caminho)
@@ -195,7 +210,20 @@ def plano_pedido(hist, pedido):
             item["acao"] = "nada" if not conflitos and mesclado == atual else "restaurar"
             item["conflito"] = conflitos != 0
             item["resultado"] = antes if conflitos else mesclado
+        if item["acao"] != "nada":
+            # Apagada do disco, a propriedade que diz de quem ela é só está no histórico.
+            dono = de_outro_dono(hist.vault, caminho, regras,
+                                 antes.decode("utf-8", "replace") if atual is None and antes is not None else None)
+            if dono:
+                if antes is not None and depois is None:
+                    sem_volta.append(caminho)
+                item = {"arquivo": caminho, "acao": "pular", "conflito": False, "de_outro_dono": dono}
         itens.append(item)
+    # O pedido tirou uma nota de um nome que agora é de outro dono: ela não volta para lá, e o que ele criou pode ser
+    # essa mesma nota renomeada, o único lugar em que o texto está. Apagar passa a pedir o aceite.
+    for item in itens if sem_volta else ():
+        if item["acao"] == "apagar":
+            item.update(conflito=True, sem_volta_de=sem_volta)
     # Renomeação só de maiúsculas: o nome antigo está "ocupado" pelo novo, que o próprio desfazer apaga. Sem
     # conflito no apagar, o recriar também fica sem conflito (o `aplicar` apaga antes de recriar).
     apagaveis = {i["arquivo"] for i in itens if i["acao"] == "apagar" and not i["conflito"]}
@@ -258,7 +286,7 @@ def aplicar(hist, plano, aceitar=(), manter=()):
     sair (ou mudar de nome) antes. Devolve (aplicados, pulados, ocupados)."""
     aplicados, pulados, ocupados = [], [], []
     for item in sorted(plano["itens"], key=lambda i: i["acao"] != "apagar"):
-        if item["acao"] == "nada":
+        if item["acao"] in ("nada", "pular"):
             continue
         outro = _nome_ocupado(hist.vault, item["arquivo"]) if item["acao"] != "apagar" else None
         if outro:
@@ -324,10 +352,11 @@ def tirar_vazias_do_inbox(vault, pasta, inbox):
     return saiu
 
 
-def renomear_pasta(vault, de, para):
+def renomear_pasta(vault, de, para, regras=None):
     """Move a pasta inteira e reescreve os wikilinks com caminho (`[[de/Nota]]` vira `[[para/Nota]]`). Link só com
     o nome continua valendo, porque os nomes não mudam. Recusa quando `para` já existe ou fica dentro de `de`.
-    Devolve (movidos, tocadas, ilegiveis): `movidos` é a lista de (caminho antigo, caminho novo) de cada arquivo."""
+    Devolve (movidos, tocadas, ilegiveis, de_fora): `movidos` é a lista de (caminho antigo, caminho novo) de cada
+    arquivo; `de_fora`, as notas de outro dono com um desses links, que ficam como estão."""
     de, para = de.strip("/"), para.strip("/")
     origem, destino = notas.absoluto(vault, de), notas.absoluto(vault, para)
     if not os.path.isdir(origem):
@@ -350,7 +379,7 @@ def renomear_pasta(vault, de, para):
             return inteiro
         return f"{'![[' if inteiro.startswith('!') else '[['}{para}{limpo[len(de):]}{resto}]]"
 
-    novos, ilegiveis = {}, []
+    novos, ilegiveis, de_fora = {}, [], []
     for caminho in lista:
         if not caminho.lower().endswith(".md"):
             continue
@@ -363,14 +392,16 @@ def renomear_pasta(vault, de, para):
             continue
         codigo = notas.em_codigo(texto)
         novo = re.sub(r"!?\[\[([^\]\n]+?)\]\]", lambda casado: trocar(casado, codigo), texto)
-        if novo != texto:
+        if novo != texto and de_outro_dono(vault, caminho, regras):
+            de_fora.append(caminho)
+        elif novo != texto:
             novos[novo_de.get(caminho, caminho)] = novo
     os.makedirs(os.path.dirname(destino), exist_ok=True)
     os.rename(origem, destino)  # um passo só: a pasta inteira
     for caminho, novo in novos.items():
         with open(notas.absoluto(vault, caminho), "wb") as arquivo:
             arquivo.write(novo.encode("utf-8"))
-    return movidos, list(novos), ilegiveis
+    return movidos, list(novos), ilegiveis, de_fora
 
 
 _PEDE_ASPAS = re.compile(r"""^[\[{&*!|>'"%@`-]| #|: """)  # o YAML leria outra coisa sem aspas
@@ -394,11 +425,11 @@ def _trocar_titulo(texto, antigo, novo):
     return texto[:h1.start()] + "# " + novo + texto[h1.end():] if h1 else texto
 
 
-def renomear(vault, de, para):
-    """Move `de` para `para` e reescreve os wikilinks fora de código. Devolve três listas de notas: as que tiveram
+def renomear(vault, de, para, regras=None):
+    """Move `de` para `para` e reescreve os wikilinks fora de código. Devolve quatro listas de notas: as que tiveram
     link trocado; as que não são UTF-8, que não são lidas nem tocadas; e as que têm um link só com o nome antigo
-    quando outra nota tem esse mesmo nome (o link pode ser de qualquer uma das duas, então fica como está); e, por
-último, se trocou o `title` ou o H1 da própria nota.
+    quando outra nota tem esse mesmo nome (o link pode ser de qualquer uma das duas, então fica como está); as de outro
+    dono com um link que seria trocado, que ficam como estão; e, por último, se trocou o `title` ou o H1 da própria nota.
 
     Todas as notas são lidas e os textos novos calculados antes de mover: um arquivo que não dá para ler (preso pelo
     sincronizador) interrompe a operação sem nada ter mudado."""
@@ -425,7 +456,7 @@ def renomear(vault, de, para):
         prefixo = "![[" if inteiro.startswith("!") else "[["
         return f"{prefixo}{novo_alvo}{resto}]]"
 
-    novos, ilegiveis, ambiguas, texto_de = {}, [], [], None
+    novos, ilegiveis, ambiguas, de_fora, texto_de = {}, [], [], [], None
     for caminho in lista:
         if not caminho.lower().endswith(".md"):
             continue
@@ -438,7 +469,9 @@ def renomear(vault, de, para):
             continue
         codigo = notas.em_codigo(texto)
         novo = re.sub(r"!?\[\[([^\]\n]+?)\]\]", lambda casado: trocar(casado, codigo), texto)
-        if novo != texto:
+        if novo != texto and de_outro_dono(vault, caminho, regras):
+            de_fora.append(caminho)
+        elif novo != texto:
             novos[para if caminho == de else caminho] = novo
         if caminho == de:
             texto_de = texto
@@ -455,4 +488,4 @@ def renomear(vault, de, para):
     for caminho, novo in novos.items():
         with open(notas.absoluto(vault, caminho), "wb") as arquivo:
             arquivo.write(novo.encode("utf-8"))
-    return com_link, ilegiveis, ambiguas, titulo
+    return com_link, ilegiveis, ambiguas, de_fora, titulo

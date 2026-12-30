@@ -4,7 +4,7 @@ import json
 import os
 import shlex
 
-from apoio import Ambiente, nota, rodar_testes
+from apoio import REGRAS, Ambiente, nota, rodar_testes
 
 
 def test_fim_recusa_arquivo_mudado_sem_ponto():
@@ -339,6 +339,70 @@ def test_nota_de_regras_com_a_secao_do_painel_continua_lida():
         amb.preparar()
         lidas = amb.rodar("situacao")["regras"]
         assert "toleradas" not in lidas and "Casa/Cofre.md" in lidas["protegidas"]
+    finally:
+        amb.fechar()
+
+
+def _com_copia():
+    """Um pedido aberto que gravou Notas/A.md; no meio dele, outro programa regravou Listas/L.md."""
+    amb = Ambiente()
+    amb.escrever("Sistema/Regras do Butler.md", REGRAS + "\n## Notas de outro dono\n\n- `Listas/*.md` — cópia do site\n"
+                 "- propriedade: `quadro` — cópia do site\n")
+    amb.escrever("Listas/L.md", nota("L", "versão 1"))
+    amb.escrever("Marcadas/M.md", nota("M", extra="quadro: x\n"))
+    amb.preparar()
+    inicio = amb.inicio("triagem", sessao="s")
+    amb.escrever("Notas/A.md", nota("A"))
+    amb.rodar("ponto", "--token", inicio["token"], "--rotulo", "triagem: A", "Notas/A.md")
+    amb.escrever("Listas/L.md", nota("L", "versão 2"))
+    return amb, inicio
+
+
+def test_fim_grava_sozinho_a_mudanca_em_nota_de_outro_dono():
+    amb, inicio = _com_copia()
+    try:
+        amb.apagar("Marcadas/M.md")  # sem o arquivo, a propriedade só está no histórico
+        fim = amb.rodar("fim", "--token", inicio["token"])
+        assert sorted(fim["de_outro_dono_gravados"]) == ["Listas/L.md", "Marcadas/M.md"] and fim["sem_ponto"] == [], fim
+        fora = [p for p in amb.rodar("pedidos", "--todos")["pedidos"] if "fora" in p["tipos"]]
+        assert fora[0]["rotulo"] == "notas de outro dono, durante: triagem", fora
+        assert fora[0]["pedido"] != inicio["pedido"]
+        assert amb.rodar("situacao")["mudancas_de_fora_pendentes"] == 0
+    finally:
+        amb.fechar()
+
+
+def test_fim_ainda_recusa_outra_mudanca_sem_ponto():
+    amb, inicio = _com_copia()
+    try:
+        amb.escrever("Notas/X.md", nota("X"))
+        resposta = amb.rodar("fim", "--token", inicio["token"], esperado=6)
+        assert [i["arquivo"] for i in resposta["sem_ponto"]] == ["Notas/X.md"], resposta
+        assert "Listas/L.md" not in resposta["ponto_pronto"]
+    finally:
+        amb.fechar()
+
+
+def test_desfazer_do_pedido_nao_volta_a_copia_regravada():
+    amb, inicio = _com_copia()
+    try:
+        amb.rodar("fim", "--token", inicio["token"])
+        token = amb.inicio("desfaz")["token"]
+        amb.rodar("desfazer", "--token", token, "--pedido", inicio["pedido"], "--aplicar")
+        assert "versão 2" in amb.ler("Listas/L.md") and not amb.existe("Notas/A.md")
+    finally:
+        amb.fechar()
+
+
+def test_aviso_nao_conta_nota_de_outro_dono():
+    amb, inicio = _com_copia()
+    try:
+        amb.rodar("fim", "--token", inicio["token"])
+        amb.escrever("Listas/L.md", nota("Outro título", "versão 3 [[Não Existe]]"))
+        aviso = amb.rodar("aviso", "--sessao", "t")
+        assert "mudaram por fora" not in aviso["linha"] and "título diferente" not in aviso["linha"], aviso["linha"]
+        assert aviso["mudancas_de_fora"]["de_outro_dono"] == ["Listas/L.md"]
+        assert aviso["mudancas_de_fora"]["arquivos"] == [] and aviso["mudancas_de_fora"]["gravados"] == 1
     finally:
         amb.fechar()
 

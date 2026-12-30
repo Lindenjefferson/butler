@@ -13,10 +13,12 @@ máquina (a sessão pode ter escrito num vault de outra pasta). A trava de outra
 
 `sessao.py guarda` (PreToolUse de Write, Edit, MultiEdit e NotebookEdit): confere a escrita num arquivo de um vault
 do Butler (o vault é achado pelo caminho do arquivo, não pela pasta da sessão, com a mesma busca do `butler.py`).
+- Nota de outro dono (`## Notas de outro dono` da nota de regras, ver lib/regras.py): nega sempre, com ou sem pedido,
+  e diz por onde mudar.
 - Sem pedido em andamento, ou com o pedido de outra sessão, nega (`deny`) e diz para começar pelo
   `butler:gerente`. Uma trava sem sessão (um `inicio` sem `--sessao`) não diz de quem é: não nega. Cada negação
   fica no diário (ver lib/diario.py), com o motivo e o arquivo.
-- Com o pedido desta sessão, segue: a guarda não confere o conteúdo da escrita. Nota protegida e perda de
+- Com o pedido desta sessão, segue: fora a nota de outro dono, a guarda não confere o conteúdo da escrita. Nota protegida e perda de
   informação continuam sendo paradas da skill `butler:gerente`, pelo próprio julgamento dela.
 Fora de um vault, ou com qualquer erro, não diz nada: a guarda nunca impede uma escrita fora do Butler.
 Só as ferramentas do Claude passam por aqui: escritas pelo Bash (o `butler.py`, um `mv`), não.
@@ -92,7 +94,7 @@ def _decisao(decisao, motivo):
 
 
 def _conferir_escrita(entrada):
-    from lib import config, diario, trava  # noqa: E402
+    from lib import config, diario, regras, trava  # noqa: E402
 
     ferramenta = entrada.get("tool_name")
     dados = entrada.get("tool_input") or {}
@@ -107,9 +109,16 @@ def _conferir_escrita(entrada):
     pasta = config.pasta_de_estado(vault)
     atual = trava.ler(pasta)
 
+    relativo = os.path.relpath(absoluto, vault).replace(os.sep, "/")
+
     def negar(motivo):
         diario.registrar(pasta, quando=trava.agora(), evento="guarda_negou", motivo=motivo, sessao=sessao,
-                         ferramenta=ferramenta, arquivo=os.path.relpath(absoluto, vault).replace(os.sep, "/"))
+                         ferramenta=ferramenta, arquivo=relativo)
+
+    dono = regras.de_outro_dono(vault, relativo, regras.ler(vault), dados.get("content"))
+    if dono:
+        negar("outro_dono")
+        return _decisao("deny", f"{relativo} é de outro dono: {dono}. O Butler não escreve nesta nota; mude pela origem.")
 
     if atual is None or atual.get("corrompida") or str(atual.get("sessao", "")).startswith(trava.AVISO):
         negar("sem_pedido")

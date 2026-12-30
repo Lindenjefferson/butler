@@ -3,7 +3,7 @@ import datetime
 import os
 import sys
 
-from apoio import Ambiente, nota, rodar_testes
+from apoio import REGRAS, Ambiente, nota, rodar_testes
 
 SENHA = "senha: " + "Xq7!" + "pLm2#"
 AMANHA = (datetime.date.today() + datetime.timedelta(days=1)).isoformat() + " 00:00"
@@ -223,6 +223,42 @@ def test_vault_vale_antes_e_depois_do_subcomando():
                      ("--vault", amb.raiz, "situacao", "--vault", amb.vault)):
             resposta = amb.rodar(*args, cwd=amb.raiz)
             assert os.path.samefile(resposta["vault"], amb.vault), args
+    finally:
+        amb.fechar()
+
+
+def _com_copia():
+    amb = Ambiente()
+    amb.escrever("Sistema/Regras do Butler.md", REGRAS + "\n## Notas de outro dono\n\n- `Listas/*.md` — cópia do site\n")
+    amb.escrever("Listas/L.md", "---\ntitle: Outro\nsource: https://site.exemplo/x\nquadro: x\n---\n\n# L\n\n"
+                 "[[Nao Existe]] #nd/favorito\n")
+    amb.escrever("Listas/B.md", "---\ntitle: B\n---\n\n# B\n")
+    amb.escrever("Notas/B.md", nota("B", "[[L]]").replace("source: teste", "source: https://site.exemplo/x"))
+    amb.preparar()
+    return amb
+
+
+def test_revisar_nao_acusa_nota_de_outro_dono():
+    amb = _com_copia()
+    try:
+        relatorio = amb.rodar("revisar")
+        achados = {n["arquivo"]: [a["codigo"] for a in n["achados"]] for n in relatorio["notas"]}
+        assert not [c for c in achados if c.startswith("Listas/")], achados
+        assert "Notas/B.md" not in achados, achados
+        assert not [c for c in relatorio["fora_do_indice"] if c.startswith("Listas/")], relatorio["fora_do_indice"]
+        assert relatorio["possiveis_duplicatas"] == [], relatorio["possiveis_duplicatas"]
+        assert "Listas" in [p["pasta"] for p in relatorio["arvore"]]
+        assert "quebrado" not in amb.rodar("aviso")["linha"]
+    finally:
+        amb.fechar()
+
+
+def test_conferir_nota_de_outro_dono_diz_de_quem_e():
+    amb = _com_copia()
+    try:
+        copia, propria = amb.rodar("conferir", "Listas/L.md", "Notas/B.md")["notas"]
+        assert copia["achados"] == [] and copia["de_outro_dono"] == "cópia do site", copia
+        assert "de_outro_dono" not in propria
     finally:
         amb.fechar()
 

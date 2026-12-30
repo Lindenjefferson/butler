@@ -497,7 +497,7 @@
     "repository": {
       "provider": "github",
       "link_mode": "local-only",
-      "revision": "4ded3562083e8ff7aea2e127ed0266ba465db40c",
+      "revision": "eb57ffe076c8f5fea6c3d1d5e61e32ee03d28956",
       "url": "https://github.com/Lindenjefferson/butler"
     }
   },
@@ -530,8 +530,8 @@
       "sources": [
         {
           "path": "plugins/butler/skills/gerente/SKILL.md",
-          "line": 51,
-          "end_line": 51
+          "line": 54,
+          "end_line": 54
         }
       ],
       "pos": [
@@ -565,12 +565,12 @@
       "id": "guarda",
       "type": "security",
       "label": "hooks: guarda",
-      "sublabel": "escrita só com a trava",
+      "sublabel": "trava · nota de outro dono",
       "sources": [
         {
           "path": "plugins/butler/hooks/sessao.py",
           "line": 14,
-          "end_line": 22
+          "end_line": 23
         }
       ],
       "pos": [
@@ -655,6 +655,23 @@
         560,
         395
       ]
+    },
+    {
+      "id": "mcp",
+      "type": "external",
+      "label": "MCP de um site",
+      "sublabel": "opcional: itens e estágio",
+      "sources": [
+        {
+          "path": "plugins/butler/skills/triagem/references/fichar.md",
+          "line": 52,
+          "end_line": 54
+        }
+      ],
+      "pos": [
+        560,
+        168
+      ]
     }
   ],
   "boundaries": [
@@ -728,6 +745,13 @@
       "to": "vault",
       "label": "lê",
       "variant": "dashed"
+    },
+    {
+      "id": "itens",
+      "from": "gerente",
+      "to": "mcp",
+      "label": "manda itens",
+      "variant": "dashed"
     }
   ],
   "cards": [
@@ -736,7 +760,7 @@
       "title": "Caminho de um pedido",
       "items": [
         "O gerente pega a trava (inicio), grava as notas e um ponto por nota concluída, e fecha com o fim",
-        "Os hooks só deixam escrever no vault quem tem o pedido em andamento"
+        "Os hooks só deixam escrever no vault quem tem o pedido em andamento, e nunca numa nota que outro programa gera"
       ]
     },
     {
