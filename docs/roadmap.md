@@ -15,6 +15,7 @@ Toda ideia passa pelo filtro do [`CLAUDE.md`](../CLAUDE.md) e termina numa desta
 
 - **Melhoria — melhorias do Muse na fonte das skills** (seção 6 do [desenho das skills portáteis](superpowers/specs/2026-12-13-skills-portateis-design.md); valem para o plugin e mudam o comportamento no PC, por isso vão num PR próprio): o `gerente` pergunta "corrigir agora ou só registrar?" quando o dono aponta um problema numa nota; o `garimpo` diz como viu cada vídeo (assistiu ou só leu a legenda e a página); as skills portadas ganham na descrição frases que não acionam. Esforço: M.
 - **Melhoria — `garimpo`, `explorar` e `consultar` portáteis** (desenho das skills portáteis, fora da primeira entrega): o Muse mantém hoje `butler-garimpo` e `butler-explorar` à mão. Entram na marcação num PR seguinte, junto das melhorias acima. Esforço: M.
+- **Melhoria — achados da revisão como checagens uniformes** (segunda revisão do código da 0.2.0; antes em espera, o sinal apareceu: entrou o achado `claude_md`, e o dono pôs na fila): o `revisar` monta cada achado do vault inteiro à mão numa função só; uma lista de checagens com o mesmo formato e o mesmo jeito de calar organizaria melhor. Hoje todo achado novo já é calável. Esforço: P.
 
 ## Em espera (voltam com um sinal)
 
@@ -33,7 +34,6 @@ Toda ideia passa pelo filtro do [`CLAUDE.md`](../CLAUDE.md) e termina numa desta
 - **Trava que vale entre máquinas** (revisão geral do plugin): a trava e o histórico ficam na máquina, e o vault é sincronizado; dois computadores no mesmo vault não se enxergam, e só a cópia de conflito do sincronizador acusa. Uma trava dentro do vault viajaria com atraso pelo sincronizador e deixaria um arquivo do Butler entre as notas. Volta se dois computadores passarem a escrever no mesmo vault no mesmo dia. Esforço: G.
 - **Liberar dado sensível por tipo** (revisão geral do plugin): o CPF e o RG deixam a nota fora do histórico até a liberação de cada valor; um vault que guarda documentos de propósito libera um por um. Uma linha por tipo na nota de regras resolveria, mas muda o que entra no histórico: decisão do dono. Volta se as liberações valor a valor virarem rotina. Esforço: P.
 - **Pasta do vault que é um repositório git** (revisão geral do plugin): entra no histórico como apontador, sem o conteúdo, e o desfazer não a cobre. Volta com o primeiro vault que tiver um clone dentro. Esforço: P.
-- **Achados da revisão como checagens uniformes** (segunda revisão do código da 0.2.0): o `revisar` monta cada achado do vault inteiro à mão numa função só; uma lista de checagens com o mesmo formato e o mesmo jeito de calar organizaria melhor. Hoje todo achado novo já é calável. Volta quando entrar o próximo achado da revisão. O sinal apareceu (entrou o `claude_md`); espera a decisão do dono. Esforço: P.
 - **Captura de ideia por um bot** (a skill `ideia-para-inbox`, removida por falta de uso): gravar no Inbox uma ideia vinda de um serviço, com o token do gerente. Depende da decisão de política de "pedido explícito sem canal nem identidade" (Não triadas). Volta quando o dono tiver um canal de fora em uso. O texto da skill está no histórico do git. Esforço: P.
 
 ## Recusado
