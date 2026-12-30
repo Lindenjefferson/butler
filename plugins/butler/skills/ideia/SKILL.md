@@ -34,9 +34,31 @@ Formato livre. Leia a nota, o estágio, as outras notas da ideia (a subpasta del
 - "Arquiva a ideia" (ou o estágio `arquivada`) é a rotina de arquivar do gerente (`${CLAUDE_PLUGIN_ROOT}/skills/gerente/references/arquivar.md`), que move a nota e marca o estágio junto; nunca marque `arquivada` sem mover.
 - Por pedido explícito, marque o estágio (projeto, e viável ou não viável quando o usuário der o veredito) e transcreva na seção "Veredito" o veredito que ele ditar. Transcrever é pedido explícito; inventar não.
 
+### Quando o estágio mora num quadro
+
+Só quando o `type` da nota está em `## Estágio pelo MCP` da nota de regras (`regras.estagio_mcp` no `B situacao`, com `servidor` e `quadro`). Sem a seção, nada muda: o estágio fica no frontmatter.
+
+- **O frontmatter não vale:** nunca grave nem leia lá o campo de estágio. O estágio é o `status` do item no quadro, pelas ferramentas `mcp__<servidor>__<ferramenta>`.
+- **Achar o item antes de mover qualquer nota** (o servidor só fica sabendo do caminho novo depois): `itens_buscar` com `quadro` e `nota_vault`. Ele casa por trecho do caminho: vale só o item com `nota_vault` igual ao caminho da nota. Numa ideia com várias notas, procure por cada uma.
+  - Nenhum: diga que a ideia ainda não está no quadro e não mude estágio nenhum; o resto do pedido segue.
+  - Mais de um: pergunte qual.
+- **Escolher o status pelo `papel`**, com `quadro_obter`: o primeiro da lista com o papel certo.
+
+  | Pedido | `papel` |
+  |---|---|
+  | voltar a ideia | `aberto` |
+  | viável | `andamento` |
+  | virou projeto | `feito` |
+  | não viável, arquivar | `saida` |
+
+  Nenhum status com o papel, ou mais de um `saida`: pergunte qual.
+- **Mudar:** `item_mudar_status` com o `id` do item e o `slug` do status, só com o veredito do usuário, como sempre. O "Veredito" continua transcrito na nota.
+- **Erro ou servidor ausente:** o que é do vault segue; diga no resumo que o estágio não mudou no quadro e por quê, e anote com `B duvida`.
+- Esta skill não cria item no quadro, não edita outro campo nem muda de quem ele é. O desfazer do pedido não volta o status: diga isso no resumo do desfazer.
+
 ## Promover a projeto
 
-Segue o `CLAUDE.md`: cria a nota do projeto na pasta de projetos, pelo modelo de projeto, move as notas da ideia para lá (com mais de uma nota, numa subpasta) e muda o estágio para projeto. Move várias notas, então **mostre o plano antes**. O plano diz:
+Segue o `CLAUDE.md`: cria a nota do projeto na pasta de projetos, pelo modelo de projeto, move as notas da ideia para lá (com mais de uma nota, numa subpasta) e muda o estágio para projeto (no quadro, se é lá que ele mora). Move várias notas, então **mostre o plano antes**. O plano diz:
 
 - o título com que cada nota fica;
 - para qual delas os links que já existem passam a apontar. Se a nota do projeto for ter o mesmo nome da nota de ideia, diga quantas notas têm link para esse nome e qual nota elas vão abrir depois.
