@@ -217,5 +217,23 @@ def test_aviso_nao_grava_com_pedido_em_andamento():
         amb.fechar()
 
 
+def test_escritor_de_fora_acha_a_trava_pelo_maquina_json():
+    # O contrato de quem escreve no vault de fora do Butler (docstring de lib/trava.py): fixa os nomes que ele lê.
+    amb = Ambiente()
+    try:
+        amb.preparar()
+        with open(amb.config, encoding="utf-8") as arquivo:
+            vaults = json.load(arquivo)["vaults"]
+        historico = next(v["historico"] for c, v in vaults.items() if os.path.normcase(c) == os.path.normcase(amb.vault))
+        caminho = os.path.join(historico, "trava.json")
+        token = amb.inicio("triagem", sessao="s")["token"]
+        with open(caminho, encoding="utf-8") as arquivo:
+            assert {"pedido", "sessao", "atualizado"} <= set(json.load(arquivo))
+        amb.rodar("fim", "--token", token)
+        assert not os.path.exists(caminho)
+    finally:
+        amb.fechar()
+
+
 if __name__ == "__main__":
     rodar_testes(globals())

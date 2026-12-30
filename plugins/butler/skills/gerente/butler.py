@@ -42,7 +42,8 @@ Subcomandos:
       Com histórico, confere antes se algum arquivo do vault mudou desde o último ponto (fora da `.obsidian`). Se
       mudou, sai com 6 e a lista em `sem_ponto`, sem soltar a trava: grave o ponto do que o pedido tocou e rode de
       novo; `--sem-ponto-ok` solta mesmo assim (o resto mudou por fora e entra no próximo pedido como mudança de
-      fora). Na saída 6, `ponto_pronto` traz a linha de argumentos do `ponto` com todos os arquivos sem ponto e o
+      fora). Nota de outro dono (ver lib/regras.py) não conta: o `fim` a grava num ponto `fora` à parte, fora do
+      pedido, e a devolve em `de_outro_dono_gravados`. Na saída 6, `ponto_pronto` traz a linha de argumentos do `ponto` com todos os arquivos sem ponto e o
       rótulo do pedido, com aspas do POSIX: tire dela o que o pedido não tocou. Depois grava o resumo no estado.json
       (campos `notas`, `perguntas`, estas somadas às `duvidas` anotadas e às de pedidos anteriores ainda sem resposta), limpa os avisos já mostrados e
       solta a trava. `respondidas` no resumo (itens com `pergunta` e/ou `nota`) tira da lista as perguntas de
@@ -54,7 +55,8 @@ Subcomandos:
   aviso [--sessao ID]
       O aviso do início da sessão: com a trava livre, pega a trava em nome da sessão, grava as mudanças de fora e
       solta; devolve `linha`, que conta os links quebrados do vault de agora (`N links quebrados em M notas`), sem
-      guardar nada; um erro de leitura nessa contagem só tira a parte da linha. Com BUTLER_SO_LEITURA=1 (uma consulta por um serviço de fora, por exemplo), não grava nada.
+      guardar nada; nota de outro dono que mudou não entra na linha, só em
+      `mudancas_de_fora.de_outro_dono`; um erro de leitura nessa contagem só tira a parte da linha. Com BUTLER_SO_LEITURA=1 (uma consulta por um serviço de fora, por exemplo), não grava nada.
   soltar-sessao --sessao ID
       Solta a trava se for daquela sessão (hook de fim de sessão).
   liberar-trava --forcar
@@ -453,6 +455,16 @@ def _sem_ponto(ctx):
         return []
 
 
+def _gravar_de_outro_dono(ctx, caminhos, rotulo):
+    """O que outro programa regravou durante o pedido vai para um ponto `fora` próprio, sem o id do pedido: o desfazer
+    dele não o alcança. O que o filtro recusa fica sem ponto, e o próximo `inicio` avisa."""
+    gravar = ctx.filtrar(caminhos)[0]
+    try:
+        return ctx.hist.gravar(gravar, "fora", f"notas de outro dono, durante: {rotulo}", "")[1] if gravar else []
+    except ErroGit:
+        return []
+
+
 def cmd_fim(args):
     _rotulo_limpo(args.rotulo)
     ctx = Contexto(args.vault)
@@ -461,7 +473,9 @@ def cmd_fim(args):
     if args.arquivos:
         ponto = (_gravar_ponto(ctx, atual, args.arquivos, args.rotulo or atual["rotulo"]) if ctx.ok
                  else {"ponto": None, "gravados": [], "recusados": [], "conferencia": []})
-    sem_ponto = _sem_ponto(ctx)
+    sem_ponto, de_fora = [], []
+    for item in _sem_ponto(ctx):
+        (de_fora if _dono(ctx, item["arquivo"]) else sem_ponto).append(item)
     if sem_ponto and not args.sem_ponto_ok:
         diario.registrar(ctx.pasta_estado, quando=trava.agora(), evento="fim_recusado_sem_ponto",
                          pedido=atual["pedido"], rotulo=atual["rotulo"], sem_ponto=sem_ponto)
@@ -507,6 +521,7 @@ def cmd_fim(args):
     penduradas = _pendurar(ctx, atual, [p for p in perguntas if estado.vencida(p, hoje)], sem_ponto)
     perguntas = [p for p in perguntas if not any(p is q for q in penduradas)]
     viraram = [{"pergunta": p.get("pergunta"), "nota": p.get("nota")} for p in penduradas]
+    copias = _gravar_de_outro_dono(ctx, [item["arquivo"] for item in de_fora], atual["rotulo"])
     trava.soltar(ctx.pasta_estado, args.token)
     gravado = ctx.gravar_estado(trava=None, ultimo_pedido=ultimo, perguntas=perguntas,
                                 avisos={chave: [] for chave in AVISOS})
@@ -515,7 +530,7 @@ def cmd_fim(args):
                      rotulo=atual["rotulo"], pontos=pontos, perguntas_pendentes=len(perguntas),
                      viraram_pendencia=len(viraram))
     return saida(dict({"ok": True, "pedido": atual["pedido"], "pontos": pontos, "sem_ponto": sem_ponto,
-                       "viraram_pendencia": viraram,
+                       "de_outro_dono_gravados": copias, "viraram_pendencia": viraram,
                        "links_quebrados_novos": _quebrados_do_pedido(ctx, atual["pedido"]),
                        "estado_gravado": gravado}, **ponto))
 

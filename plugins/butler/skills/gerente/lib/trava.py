@@ -17,6 +17,11 @@ fim de um Lote, guardadas aqui para não se perderem numa compactação).
   solta, e o próximo `inicio` da mesma sessão a toma.
 - Trava ilegível (a sessão caiu no meio da escrita) conta como ocupada, com `corrompida: true`.
 
+**Contrato de quem escreve no vault de fora do Butler** (um programa que gera notas): ele acha o histórico do vault em
+`maquina.json` (ver config.py), adia a escrita enquanto `<historico>/trava.json` existir, mesmo ilegível, velho ou do
+aviso (`aviso:`), nunca o apaga, e só escreve nas notas de outro dono (`## Notas de outro dono`, ver regras.py). Se
+ainda assim uma escrita cair no meio de um pedido, nada quebra: o `fim` a grava à parte.
+
 `trava.json` é a fonte. O `estado.json` repete a trava para um leitor de fora, regravado a cada mudança dela.
 """
 import datetime

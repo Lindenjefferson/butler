@@ -11,6 +11,9 @@ histórico continua funcionando. Na retomada de um pedido (`inicio` chamado de n
 ponto pode ser trabalho do próprio pedido ou uma mudança real de fora, e o git não distingue uma coisa da outra;
 `ignorar` tira do cálculo os caminhos que quem chama (o `--continuando` do `inicio`) já sabe que são do pedido.
 
+Nota de outro dono (abaixo) muda por fora por natureza: entra no mesmo ponto, mas volta em `de_outro_dono`, fora de
+`arquivos` e sem os avisos de link, título e nota protegida.
+
 **Desfazer um pedido** é uma mescla de três vias por arquivo (`git merge-file`): parte da versão atual e tira dela
 só o que o pedido mudou. Uma mudança posterior em outro trecho da mesma nota (outra triagem no `Início.md`) fica; um
 trecho que o pedido mudou e que mudou de novo depois é conflito, e o arquivo só é restaurado inteiro com `--aceitar`.
@@ -47,7 +50,7 @@ def registrar_fora(hist, regras, rotulo, pedido, ignorar=None):
     pedido (ainda sem ponto): eles continuam sem ponto, sem entrar no relato nem no commit de fora."""
     liberadas = regras.liberacoes if regras else set()
     itens = [item for item in hist.mudancas() if item[1] not in (ignorar or ())]
-    fora, avisos = set(), {"protegidas_com_remocao": [], "copias_conflito": [], "regras_mudaram": [],
+    fora, de_fora, avisos = set(), set(), {"protegidas_com_remocao": [], "copias_conflito": [], "regras_mudaram": [],
                            "fora_do_historico": [], "nomes_nfd": []}
     for estado, caminho in itens:
         if estado != "apagado":
@@ -66,7 +69,10 @@ def registrar_fora(hist, regras, rotulo, pedido, ignorar=None):
                 avisos["fora_do_historico"].append({"arquivo": caminho, "motivo": "dado sensível",
                                                     "achados": achados})
                 continue
-        protegida = regras.protegida(caminho) if regras else caminho in SEMPRE_PROTEGIDAS
+        texto = (hist.conteudo("HEAD", caminho) or b"").decode("utf-8", "replace") if estado == "apagado" else None
+        if de_outro_dono(hist.vault, caminho, regras, texto):
+            de_fora.add(caminho)
+        protegida = caminho not in de_fora and regras.protegida(caminho) if regras else caminho in SEMPRE_PROTEGIDAS
         if protegida:
             removidas = hist.linhas_removidas(caminho) if estado != "novo" else 0
             if estado == "apagado" or removidas is None or removidas > 0:
@@ -85,13 +91,15 @@ def registrar_fora(hist, regras, rotulo, pedido, ignorar=None):
         avisos["fora_do_historico"].append({"arquivo": item["arquivo"], "motivo": item["motivo"]})
     avisos["links_quebrados"], avisos["titulos_diferentes"] = [], []
     if itens:  # a varredura de links só roda quando algo mudou por fora: o aviso do início fica rápido
-        presentes = [c for e, c in itens if e != "apagado" and os.path.isfile(notas.absoluto(hist.vault, c))]
+        presentes = [c for e, c in itens if e != "apagado" and c not in de_fora
+                     and os.path.isfile(notas.absoluto(hist.vault, c))]
         avisos["links_quebrados"] = conferencia.quebrados_por(hist.vault, regras, tocados=presentes,
                                                               removidos=[c for e, c in itens if e == "apagado"])
         avisos["titulos_diferentes"] = [
             c for c in presentes if c.lower().endswith(".md") and any(
                 a["codigo"] == "titulo_diferente" for a in conferencia.conferir(hist.vault, c, regras)["achados"])]
-    return {"ponto": sha, "arquivos": [{"estado": e, "arquivo": c} for e, c in itens],
+    return {"ponto": sha, "arquivos": [{"estado": e, "arquivo": c} for e, c in itens if c not in de_fora],
+            "de_outro_dono": [c for _, c in itens if c in de_fora],
             "gravados": len(gravados), **avisos}
 
 
