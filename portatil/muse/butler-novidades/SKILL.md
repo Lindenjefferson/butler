@@ -23,7 +23,7 @@ Seção `## Itens`, com um subtítulo por nota de destino (`### [[Nota de destin
 
 ## Entrar
 
-- **Pela triagem,** logo depois de mover uma nota. A escrita entra no mesmo pedido.
+- **Pela triagem,** logo depois de mover uma nota. A escrita entra no mesmo pedido. O que ela fichou pelo MCP não entra: aparece no site.
 - **Por pedido explícito do usuário,** para o que já está numa nota do vault: releitura do `CLAUDE.md` e da nota de regras (versão atual, baixada do Drive), uma linha sob o subtítulo da nota (`### [[Nota]]`, ou `### [[Nota#Seção]]` quando ele nomear um trecho), com um resumo de 1 frase tirado da nota, edição gravada no mesmo arquivo, mantendo a quebra de linha e o UTF-8 e sem sobrescrever se a nota mudou desde a leitura (aí releia e pergunte). É acréscimo: segue direto.
 - O que não é uma nota do vault (uma coisa a fazer, uma ideia solta) não entra aqui: ofereça, em uma linha, guardar como pendência (`butler-pendencias`).
 - Outra skill nunca acrescenta por conta própria.
